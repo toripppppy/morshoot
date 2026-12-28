@@ -39,6 +39,12 @@ namespace Morshoot.Game
             return Points(-half, 0, half, 0);
         }
 
+        /// <summary>誤りを示す斜線</summary>
+        public static Vector3[] Slash()
+        {
+            return Points(-0.5f, -0.6f, 0.5f, 0.6f);
+        }
+
         private static Vector3[] Points(params float[] xy)
         {
             var points = new Vector3[xy.Length / 2];

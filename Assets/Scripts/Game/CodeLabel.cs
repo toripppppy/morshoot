@@ -47,9 +47,7 @@ namespace Morshoot.Game
 
         private float Width(MorseSymbol symbol)
         {
-            return symbol == MorseSymbol.Dot
-                ? _symbolPrefab.widthMultiplier * LineView.DotThickness
-                : LineShapes.Symbol(symbol)[1].x * 2 * _scale;
+            return _symbolPrefab.SymbolWidth(symbol, _scale);
         }
     }
 }

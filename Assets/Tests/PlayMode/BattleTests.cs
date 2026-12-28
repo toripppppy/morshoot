@@ -201,6 +201,92 @@ namespace Morshoot.Tests
         }
 
         [UnityTest]
+        public IEnumerator 打った符号が自機の横に並び打ち終えると少し残って消える()
+        {
+            yield return LoadGame();
+            SpawnAbovePlayer('A', 8);
+            yield return null;
+            Assert.That(KeyedLines(), Is.Empty);
+
+            yield return Tap(0.05);
+            Assert.That(KeyedLines().Length, Is.EqualTo(1));
+            var player = _gun.transform.position;
+            Assert.That(KeyedLines()[0].transform.position.x, Is.InRange(player.x + 0.3f, player.x + 2));
+            Assert.That(KeyedLines()[0].transform.position.y, Is.EqualTo(player.y).Within(0.001f));
+
+            yield return Tap(_tuning.DashThreshold + 0.05);
+            var lines = KeyedLines();
+            Assert.That(lines.Length, Is.EqualTo(2));
+            Assert.That(Length(lines[1]), Is.GreaterThan(Length(lines[0]) * 2), "打った順に、短点、長点と並んでいない");
+            Assert.That(lines[1].transform.position.x, Is.GreaterThan(lines[0].transform.position.x));
+            Assert.That(lines[1].startColor, Is.EqualTo(lines[0].startColor));
+
+            yield return new WaitForSeconds(_tuning.KeyedCodeLinger / 2);
+            Assert.That(KeyedLines().Length, Is.EqualTo(2), "設定した時間より早く消えた");
+
+            yield return new WaitForSeconds((_tuning.KeyedCodeLinger / 2) + 0.05f);
+            yield return null;
+            Assert.That(KeyedLines(), Is.Empty);
+        }
+
+        [UnityTest]
+        public IEnumerator 誤った1打には色と斜線が付き次を打つと新しい並びになる()
+        {
+            yield return LoadGame();
+            var enemy = SpawnAbovePlayer('S', 8);
+            yield return null;
+
+            yield return Tap(0.05);
+            var color = KeyedLines().Single().startColor;
+            yield return Tap(_tuning.DashThreshold + 0.05);
+            var lines = KeyedLines();
+            Assert.That(lines.Length, Is.EqualTo(3), "短点、誤った長点、斜線");
+            Assert.That(lines[0].startColor, Is.EqualTo(color));
+            Assert.That(lines[1].startColor, Is.Not.EqualTo(color));
+            Assert.That(lines[2].startColor, Is.EqualTo(lines[1].startColor));
+            Assert.That(lines[2].transform.position, Is.EqualTo(lines[1].transform.position));
+
+            // 残る時間が過ぎるのを待たずに打つ
+            yield return Tap(0.05);
+            Assert.That(enemy.Target.Progress, Is.EqualTo(1));
+            Assert.That(KeyedLines().Single().startColor, Is.EqualTo(color));
+        }
+
+        [UnityTest]
+        public IEnumerator 狙った敵が画面から出ると打ちかけの符号も消える()
+        {
+            yield return LoadGame();
+            var enemy = SpawnAbovePlayer('S', 5);
+            yield return null;
+            yield return Tap(0.05);
+            Assert.That(KeyedLines().Length, Is.EqualTo(1));
+
+            enemy.transform.position = new Vector3(0, _tuning.Field.yMin - 2);
+            yield return null;
+            yield return null;
+            yield return null;
+            Assert.That(KeyedLines(), Is.Empty);
+        }
+
+        [UnityTest]
+        public IEnumerator 打った符号は領域の右端でもはみ出さない()
+        {
+            yield return LoadGame();
+            var edge = _tuning.Field.xMax - _tuning.PlayerRadius;
+            _gun.transform.position = new Vector3(edge, -4);
+            SpawnAbovePlayer('O', 8).enabled = false;
+            yield return null;
+
+            yield return Tap(_tuning.DashThreshold + 0.05);
+            yield return Tap(_tuning.DashThreshold + 0.05);
+            Assert.That(KeyedLines().Length, Is.EqualTo(2));
+            foreach (var line in KeyedLines())
+            {
+                Assert.That(line.bounds.max.x, Is.LessThan(edge), "自機か領域の端に重なっている");
+            }
+        }
+
+        [UnityTest]
         public IEnumerator 射程内に敵がいなければ弾は前へ飛んで消える()
         {
             yield return LoadGame();
@@ -209,6 +295,7 @@ namespace Morshoot.Tests
             Assert.That(_gun.TargetEnemy == null, Is.True);
 
             yield return Tap(0.1);
+            Assert.That(KeyedLines(), Is.Empty, "標的がないのに、打った符号が並んだ");
             var bullet = Bullets().Single();
             var from = bullet.transform.position;
             yield return null;
@@ -532,6 +619,12 @@ namespace Morshoot.Tests
         private static Bullet[] Bullets()
         {
             return Object.FindObjectsByType<Bullet>();
+        }
+
+        /// <summary>自機のそばに並ぶ線を、打った順に返す。</summary>
+        private static LineRenderer[] KeyedLines()
+        {
+            return Object.FindAnyObjectByType<KeyedCodeView>().GetComponentsInChildren<LineRenderer>();
         }
 
         private static float Length(LineRenderer line)

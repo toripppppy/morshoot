@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Morshoot.Core;
 using UnityEngine;
@@ -18,6 +19,9 @@ namespace Morshoot.Game
         private readonly List<TargetCandidate> _candidates = new();
         private MorseGun _gun;
         private double _inputTime;
+
+        /// <summary>1打を撃つたびに、撃った順に知らせる。</summary>
+        public event Action<Shot> Fired;
 
         /// <summary>いま狙っている敵。いなければ null</summary>
         public Enemy TargetEnemy { get; private set; }
@@ -125,6 +129,7 @@ namespace Morshoot.Game
 
             var bullet = Instantiate(_bulletPrefab, transform.position, Quaternion.identity);
             bullet.Launch(fired.Symbol, FindEnemy(fired.Target), fired.Result);
+            Fired?.Invoke(fired);
         }
 
         private Enemy FindEnemy(CodedTarget target)

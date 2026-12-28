@@ -20,6 +20,14 @@ namespace Morshoot.Game
             }
         }
 
+        /// <summary>SetSymbol で描いたときの横幅</summary>
+        public static float SymbolWidth(this LineRenderer prefab, MorseSymbol symbol, float scale)
+        {
+            return symbol == MorseSymbol.Dot
+                ? prefab.widthMultiplier * DotThickness
+                : LineShapes.Symbol(symbol)[1].x * 2 * scale;
+        }
+
         public static void SetShape(this LineRenderer line, Vector3[] points)
         {
             line.positionCount = points.Length;
