@@ -12,6 +12,9 @@ namespace Morshoot.Core
 
         /// <summary>左右に揺れて下りる。</summary>
         Weave,
+
+        /// <summary>上部で止まって弾を撃ち、しばらくすると下りる。</summary>
+        Shooter,
     }
 
     /// <summary>敵1体の出現</summary>

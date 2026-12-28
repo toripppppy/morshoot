@@ -11,6 +11,7 @@ namespace Morshoot.Game
 
         [SerializeField] private GameTuning _tuning;
         [SerializeField] private EnemySpawner _spawner;
+        [SerializeField] private EnemyShots _shots;
 
         private LineRenderer _shape;
 
@@ -33,6 +34,15 @@ namespace Morshoot.Game
                 if (enemy.Touches(transform.position, _tuning.HitRadius))
                 {
                     Life.TakeHit(Time.time);
+                    break;
+                }
+            }
+
+            foreach (var shot in _shots.Shots)
+            {
+                if (shot.Touches(transform.position, _tuning.HitRadius) && Life.TakeHit(Time.time))
+                {
+                    Destroy(shot.gameObject);
                     break;
                 }
             }

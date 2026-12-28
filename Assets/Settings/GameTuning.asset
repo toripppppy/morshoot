@@ -28,6 +28,11 @@ MonoBehaviour:
   _enemySpeed: 1.2
   _weaveWidth: 1
   _weavePeriod: 4
+  _shooterDepth: 2
+  _shooterStay: 6
+  _shotInterval: 1.8
+  _shotSpeed: 3
+  _shotRadius: 0.15
   _pointsPerSymbol: 100
   _comboPerMultiplier: 10
   _maxMultiplier: 5

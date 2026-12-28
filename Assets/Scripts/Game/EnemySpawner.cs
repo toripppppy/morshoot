@@ -9,6 +9,7 @@ namespace Morshoot.Game
     {
         [SerializeField] private GameTuning _tuning;
         [SerializeField] private Enemy _enemyPrefab;
+        [SerializeField] private EnemyShots _shots;
         [SerializeField] private TextAsset _stage;
 
         private readonly List<Enemy> _enemies = new();
@@ -56,7 +57,7 @@ namespace Morshoot.Game
         public Enemy Spawn(char letter, Vector2 position, EnemyMotion motion = EnemyMotion.Straight)
         {
             var enemy = Instantiate(_enemyPrefab, position, Quaternion.identity, transform);
-            enemy.Spawn(letter, motion);
+            enemy.Spawn(letter, motion, _shots);
             _enemies.Add(enemy);
             return enemy;
         }

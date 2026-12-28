@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Morshoot.Core;
 using Morshoot.Game;
@@ -72,6 +73,16 @@ namespace Morshoot.Tests
         }
 
         [Test]
+        public void 射手は3つ目の区間の最後から出る()
+        {
+            var spawns = Stage().Spawns;
+
+            Assert.That(spawns.Last(s => s.Time < 100).Motion, Is.EqualTo(EnemyMotion.Shooter));
+            Assert.That(spawns.Count(s => s.Time < 100 && s.Motion == EnemyMotion.Shooter), Is.EqualTo(1));
+            Assert.That(spawns.Where(s => s.Time >= 100).Select(s => s.Motion), Does.Contain(EnemyMotion.Shooter));
+        }
+
+        [Test]
         public void 新しい文字は直進で単独で出る()
         {
             var spawns = Stage().Spawns;
@@ -93,6 +104,54 @@ namespace Morshoot.Tests
                 var reach = Mathf.Abs(x) + 0.5f + (spawn.Motion == EnemyMotion.Weave ? tuning.WeaveWidth : 0);
                 Assert.That(reach, Is.LessThanOrEqualTo(tuning.Field.xMax), $"{spawn.Time}秒の {spawn.Letter}");
             }
+        }
+
+        /// <summary>どの敵も倒さなくても、文字と符号がほかの敵に重ならず読めることを確かめる。</summary>
+        [Test]
+        public void 敵どうしが重ならず文字と符号を読める()
+        {
+            // 文字は幅0.8、高さ1。符号は文字の中心から0.85下に並び、一番長い O では幅が約1.4になる
+            const float width = (0.8f + 1.4f) / 2;
+            const float height = 0.5f + 1;
+            var tuning = AssetDatabase.LoadAssetAtPath<GameTuning>("Assets/Settings/GameTuning.asset");
+            var spawns = Stage().Spawns;
+            var overlaps = new SortedSet<string>();
+            for (var time = 0.0; time < spawns[^1].Time + 20; time += 0.1)
+            {
+                var shown = spawns.Where(s => s.Time <= time)
+                    .Select(s => (Spawn: s, At: PositionAt(s, (float)(time - s.Time), tuning)))
+                    .Where(e => e.At.y > tuning.Field.yMin - Enemy.HalfHeight).ToArray();
+                for (var i = 0; i < shown.Length; i++)
+                {
+                    foreach (var other in shown.Skip(i + 1))
+                    {
+                        var gap = shown[i].At - other.At;
+                        if (Mathf.Abs(gap.x) < width && Mathf.Abs(gap.y) < height)
+                        {
+                            overlaps.Add($"{shown[i].Spawn.Time}秒の {shown[i].Spawn.Letter} と {other.Spawn.Time}秒の {other.Spawn.Letter}");
+                        }
+                    }
+                }
+            }
+
+            Assert.That(overlaps, Is.Empty);
+        }
+
+        /// <summary>仕様どおりに動いたときの、出現から age 秒後の位置</summary>
+        private static Vector2 PositionAt(EnemySpawn spawn, float age, GameTuning tuning)
+        {
+            var field = tuning.Field;
+            var top = field.yMax + Enemy.HalfHeight;
+            var moving = age;
+            if (spawn.Motion == EnemyMotion.Shooter)
+            {
+                var untilStop = (top - tuning.ShooterStop) / tuning.EnemySpeed;
+                moving = age - Mathf.Clamp(age - untilStop, 0, tuning.ShooterStay);
+            }
+
+            var sway = spawn.Motion == EnemyMotion.Weave ? tuning.WeaveWidth * Mathf.Sin(2 * Mathf.PI * age / tuning.WeavePeriod) : 0;
+            var x = Mathf.Lerp(field.xMin + 1, field.xMax - 1, spawn.Position) + spawn.Offset + sway;
+            return new Vector2(x, top - (tuning.EnemySpeed * moving));
         }
 
         private static StageScript Stage()

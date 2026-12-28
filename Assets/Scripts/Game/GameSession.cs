@@ -9,6 +9,7 @@ namespace Morshoot.Game
     {
         [SerializeField] private PlayerBody _player;
         [SerializeField] private EnemySpawner _spawner;
+        [SerializeField] private EnemyShots _shots;
 
         // 連打の勢いで再挑戦しないよう、符号のボタンとは分ける
         [SerializeField] private InputActionReference _retry;
@@ -42,11 +43,13 @@ namespace Morshoot.Game
                 IsOver = true;
                 _player.gameObject.SetActive(false);
                 _spawner.enabled = false;
+                _shots.enabled = false;
             }
             else if (_spawner.IsFinished)
             {
                 IsOver = true;
                 IsCleared = true;
+                _shots.Clear();
             }
         }
 

@@ -1,5 +1,5 @@
 # 秒 文字 動き 左右の位置(0が左端、1が右端)。仕様: docs/core/04-stage-and-progression.md
-# 動きは straight(直進)か weave(蛇行)。2文字以上を続けて書くと、横一列の隊列になる。
+# 動きは straight(直進)、weave(蛇行)、shooter(上部で止まって撃つ)。2文字以上を続けて書くと、横一列の隊列になる。
 
 # 区間1: E T
 1     E     straight  0.5
@@ -44,18 +44,18 @@
 93    O     straight  0.3
 94.5  S     weave     0.6
 96    M     straight  0.7
-97.5  T     straight  0.2
+97.5  T     shooter   0
 
 # 区間4: 全8文字と、単語の隊列
 101   SOS   straight  0.5
 106   A     straight  0.2
 107   N     straight  0.8
 108.5 I     weave     0.5
-110   M     straight  0.3
+110   M     shooter   0
 111.5 E     straight  0.7
 114   TEAM  straight  0.5
+118   S     shooter   1
 120   O     weave     0.3
-121.5 S     straight  0.7
 123   T     straight  0.5
 124   E     straight  0.2
 125   A     straight  0.8

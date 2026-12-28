@@ -45,6 +45,12 @@ namespace Morshoot.Game
             return Points(-0.5f, -0.6f, 0.5f, 0.6f);
         }
 
+        /// <summary>敵の弾</summary>
+        public static Vector3[] Diamond()
+        {
+            return Points(0, 0.5f, 0.5f, 0, 0, -0.5f, -0.5f, 0, 0, 0.5f);
+        }
+
         private static Vector3[] Points(params float[] xy)
         {
             var points = new Vector3[xy.Length / 2];

@@ -43,6 +43,17 @@ namespace Morshoot.Game
         [Tooltip("蛇行する敵が、1往復する時間(秒)")]
         [SerializeField, Min(0.5f)] private float _weavePeriod = 4;
 
+        [Header("射手と敵弾")]
+        [Tooltip("射手が止まる、領域の上端からの距離")]
+        [SerializeField, Range(0.5f, 6)] private float _shooterDepth = 2;
+        [Tooltip("射手が止まっている時間(秒)")]
+        [SerializeField, Min(0)] private float _shooterStay = 6;
+        [Tooltip("射手が撃つ間隔(秒)。止まってから1発目までの時間でもある")]
+        [SerializeField, Min(0.1f)] private float _shotInterval = 1.8f;
+        [Tooltip("敵弾が1秒に進む距離")]
+        [SerializeField, Min(0.1f)] private float _shotSpeed = 3;
+        [SerializeField, Min(0.01f)] private float _shotRadius = 0.15f;
+
         [Header("得点")]
         [Tooltip("符号1打あたりの基本点")]
         [SerializeField, Min(0)] private int _pointsPerSymbol = 100;
@@ -84,6 +95,17 @@ namespace Morshoot.Game
         public float WeaveWidth => _weaveWidth;
 
         public float WeavePeriod => _weavePeriod;
+
+        /// <summary>射手が止まる高さ</summary>
+        public float ShooterStop => Field.yMax - _shooterDepth;
+
+        public float ShooterStay => _shooterStay;
+
+        public float ShotInterval => _shotInterval;
+
+        public float ShotSpeed => _shotSpeed;
+
+        public float ShotRadius => _shotRadius;
 
         public ScoreRules ScoreRules => new(_pointsPerSymbol, _comboPerMultiplier, _maxMultiplier);
 
