@@ -76,15 +76,13 @@ namespace Morshoot.Tests
         }
 
         [Test]
-        public void 整数と組と文字列も変えられる()
+        public void 整数と組も変えられ名前の大文字小文字は問わない()
         {
-            _store.Set("toneFrequency", "700");
+            _store.Set("TONEFREQUENCY", "700");
             _store.Set("fieldSize", "8,10.5");
-            _store.Set("SPAWNLETTERS", "SOS");
 
             Assert.That(_tuning.ToneFrequency, Is.EqualTo(700));
             Assert.That(_tuning.Field.size, Is.EqualTo(new Vector2(8, 10.5f)));
-            Assert.That(_tuning.SpawnLetters, Is.EqualTo("SOS"));
             Assert.That(_store.Get("fieldSize"), Is.EqualTo("8,10.5"));
         }
 
@@ -96,7 +94,7 @@ namespace Morshoot.Tests
         [TestCase("toneFrequency", "600.5")]
         [TestCase("fieldSize", "9")]
         [TestCase("fieldSize", "0,12")]
-        [TestCase("spawnLetters", "EX")]
+        [TestCase("maxLife", "11")]
         public void 使えない値は断り元の値を保つ(string name, string value)
         {
             var before = _store.Get(name);
@@ -114,7 +112,7 @@ namespace Morshoot.Tests
         [Test]
         public void 設定の数値がすべて並び範囲も分かる()
         {
-            Assert.That(_store.Names, Does.Contain("playerSpeed").And.Contain("spawnLetters"));
+            Assert.That(_store.Names, Does.Contain("playerSpeed").And.Contain("maxMultiplier"));
             Assert.That(_store.Names.Count(), Is.EqualTo(File.ReadLines(TemporaryPath).Count(line => line.StartsWith("  _"))));
             Assert.That(_store.Describe("dashThreshold"), Does.Contain("境界").And.Contain("0.05〜1"));
         }

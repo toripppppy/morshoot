@@ -15,7 +15,7 @@ namespace Morshoot.Game
         private void LateUpdate()
         {
             _status.text = $"SCORE\n{_score.Score.Points}\n\nCOMBO  {_score.Score.Combo}\nx{_score.Multiplier}\n\nLIFE  {_player.Life.Remaining}";
-            _message.text = _session.IsOver ? "GAME OVER\n\nPRESS ENTER" : "";
+            _message.text = _session.IsOver ? $"{(_session.IsCleared ? "STAGE CLEAR" : "GAME OVER")}\n\nPRESS ENTER" : "";
         }
     }
 }

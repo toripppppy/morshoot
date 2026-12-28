@@ -26,8 +26,8 @@ MonoBehaviour:
   _toneVolume: 0.25
   _minToneTime: 0.04
   _enemySpeed: 1.2
-  _spawnInterval: 2
-  _spawnLetters: ETETIANIANMSOMSO
+  _weaveWidth: 1
+  _weavePeriod: 4
   _pointsPerSymbol: 100
   _comboPerMultiplier: 10
   _maxMultiplier: 5

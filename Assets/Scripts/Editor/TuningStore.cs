@@ -127,11 +127,6 @@ namespace Morshoot.EditorTools
 
         private static object Parse(FieldInfo field, string text)
         {
-            if (field.FieldType == typeof(string))
-            {
-                return text;
-            }
-
             if (field.FieldType == typeof(Vector2))
             {
                 var parts = text.Split(',');

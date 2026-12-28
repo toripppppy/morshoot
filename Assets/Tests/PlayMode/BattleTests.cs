@@ -583,27 +583,48 @@ namespace Morshoot.Tests
         public IEnumerator 設定した順と間隔で領域の上から敵が出る()
         {
             yield return LoadGame();
+            var field = _tuning.Field;
+            _spawner.Begin(StageScript.Parse("0.5 E straight 0\n1.5 T straight 1\n2.5 SO straight 0.5"));
             _spawner.enabled = true;
             Time.timeScale = 10;
-            var seen = new System.Collections.Generic.List<Enemy>();
+            var seen = new System.Collections.Generic.List<(Enemy Enemy, float Time)>();
             var since = Time.time;
-            var last = since;
             while (seen.Count < 4 && Time.time - since < 30)
             {
                 yield return null;
-                foreach (var enemy in _spawner.Enemies.Where(e => !seen.Contains(e)))
+                foreach (var enemy in _spawner.Enemies.Where(e => seen.All(s => s.Enemy != e)))
                 {
-                    seen.Add(enemy);
-                    last = Time.time;
-                    Assert.That(enemy.transform.position.y, Is.GreaterThan(_tuning.Field.yMax - 1));
-                    Assert.That(enemy.transform.position.x, Is.InRange(_tuning.Field.xMin, _tuning.Field.xMax));
+                    seen.Add((enemy, Time.time - since));
+                    Assert.That(enemy.transform.position.y, Is.GreaterThan(field.yMax - 1));
                 }
             }
 
-            // LoadGame で最初の1体が出ているため、2体目から数える
-            var letters = new string(seen.Select(e => e.Letter).ToArray());
-            Assert.That(letters, Is.EqualTo(_tuning.SpawnLetters.Substring(1, 4)));
-            Assert.That(last - since, Is.EqualTo(_tuning.SpawnInterval * 4).Within(1));
+            Assert.That(new string(seen.Select(s => s.Enemy.Letter).ToArray()), Is.EqualTo("ETSO"));
+            Assert.That(seen.Select(s => s.Time), Is.EqualTo(new[] { 0.5f, 1.5f, 2.5f, 2.5f }).Within(0.4f));
+            var expected = new[] { field.xMin + 1, field.xMax - 1, -StageScript.FormationSpacing / 2, StageScript.FormationSpacing / 2 };
+            Assert.That(seen.Select(s => s.Enemy.transform.position.x), Is.EqualTo(expected).Within(0.001f));
+        }
+
+        [UnityTest]
+        public IEnumerator 蛇行する敵は決めた幅で左右に揺れて元の位置に戻る()
+        {
+            yield return LoadGame();
+            var enemy = _spawner.Spawn('E', new Vector2(1, 5), EnemyMotion.Weave);
+            Time.timeScale = 5;
+            var start = Time.time;
+            var min = float.MaxValue;
+            var max = float.MinValue;
+            while (Time.time - start < _tuning.WeavePeriod)
+            {
+                yield return null;
+                min = Mathf.Min(min, enemy.transform.position.x);
+                max = Mathf.Max(max, enemy.transform.position.x);
+            }
+
+            Assert.That(max, Is.EqualTo(1 + _tuning.WeaveWidth).Within(0.05f));
+            Assert.That(min, Is.EqualTo(1 - _tuning.WeaveWidth).Within(0.05f));
+            Assert.That(enemy.transform.position.x, Is.EqualTo(1).Within(0.3f));
+            Assert.That(enemy.transform.position.y, Is.EqualTo(5 - (_tuning.EnemySpeed * (Time.time - start))).Within(0.01f));
         }
 
         [UnityTest]

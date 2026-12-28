@@ -818,6 +818,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Morshoot.Game::Morshoot.Game.EnemySpawner
   _tuning: {fileID: 11400000, guid: 4824415b8ac834a8e9e526eeeff3b457, type: 2}
   _enemyPrefab: {fileID: 575079494870192085, guid: 46d784cd52c67454fa5aab86e8f52047, type: 3}
+  _stage: {fileID: 4900000, guid: 208e7041879d44f6abba5ff1d334369b, type: 3}
 --- !u!4 &1743099105
 Transform:
   m_ObjectHideFlags: 0

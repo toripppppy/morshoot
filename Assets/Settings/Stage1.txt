@@ -1,0 +1,63 @@
+# 秒 文字 動き 左右の位置(0が左端、1が右端)。仕様: docs/core/04-stage-and-progression.md
+# 動きは straight(直進)か weave(蛇行)。2文字以上を続けて書くと、横一列の隊列になる。
+
+# 区間1: E T
+1     E     straight  0.5
+6     T     straight  0.5
+10    E     straight  0.3
+12    T     straight  0.7
+14    E     straight  0.6
+16    E     straight  0.3
+18    T     straight  0.5
+20    T     straight  0.2
+22    E     straight  0.8
+24    T     straight  0.4
+25.5  E     straight  0.6
+27    T     straight  0.3
+
+# 区間2: I A N を追加
+31    I     straight  0.5
+35    I     straight  0.3
+36.5  E     straight  0.7
+38    I     weave     0.5
+42    A     straight  0.5
+46    A     straight  0.3
+47.5  T     straight  0.7
+49    A     weave     0.5
+53    N     straight  0.5
+57    N     straight  0.7
+58.5  A     straight  0.3
+60    I     weave     0.6
+61.5  N     weave     0.4
+63    E     straight  0.2
+
+# 区間3: M S O を追加
+67    M     straight  0.5
+71    M     straight  0.3
+72.5  T     straight  0.7
+74    N     weave     0.5
+78    S     straight  0.5
+82    S     straight  0.7
+83.5  I     straight  0.3
+85    E     weave     0.5
+89    O     straight  0.5
+93    O     straight  0.3
+94.5  S     weave     0.6
+96    M     straight  0.7
+97.5  T     straight  0.2
+
+# 区間4: 全8文字と、単語の隊列
+101   SOS   straight  0.5
+106   A     straight  0.2
+107   N     straight  0.8
+108.5 I     weave     0.5
+110   M     straight  0.3
+111.5 E     straight  0.7
+114   TEAM  straight  0.5
+120   O     weave     0.3
+121.5 S     straight  0.7
+123   T     straight  0.5
+124   E     straight  0.2
+125   A     straight  0.8
+127   TIME  weave     0.5
+133   SOS   straight  0.5

@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Morshoot.Game
 {
-    /// <summary>文字の姿をした敵。まっすぐ下りる。</summary>
+    /// <summary>文字の姿をした敵。上から下りてくる。</summary>
     public sealed class Enemy : MonoBehaviour
     {
         /// <summary>文字の中心から上下の端までの長さ</summary>
@@ -14,6 +14,9 @@ namespace Morshoot.Game
         [SerializeField] private GameTuning _tuning;
         [SerializeField] private LineRenderer _strokePrefab;
         [SerializeField] private CodeLabel _label;
+
+        private EnemyMotion _motion;
+        private float _age;
 
         public char Letter { get; private set; }
 
@@ -39,7 +42,7 @@ namespace Morshoot.Game
         }
 
         /// <summary>生成の直後に、1回だけ呼ぶ。</summary>
-        public void Spawn(char letter)
+        public void Spawn(char letter, EnemyMotion motion)
         {
             if (!MorseCode.TryGet(letter, out var code))
             {
@@ -47,6 +50,7 @@ namespace Morshoot.Game
             }
 
             Letter = letter;
+            _motion = motion;
             Target = new CodedTarget(code);
             foreach (var stroke in LineShapes.Letter(letter))
             {
@@ -64,13 +68,21 @@ namespace Morshoot.Game
 
         private void Update()
         {
-            transform.position += Vector3.down * (_tuning.EnemySpeed * Time.deltaTime);
+            var before = Sway();
+            _age += Time.deltaTime;
+            transform.position += new Vector3(Sway() - before, -_tuning.EnemySpeed * Time.deltaTime);
 
             // 撃破が確定した敵は、弾が届くまで残す
             if (!Target.IsDefeated && transform.position.y < _tuning.Field.yMin - 1)
             {
                 Destroy(gameObject);
             }
+        }
+
+        /// <summary>出現した位置から左右にずれる距離</summary>
+        private float Sway()
+        {
+            return _motion == EnemyMotion.Weave ? _tuning.WeaveWidth * Mathf.Sin(2 * Mathf.PI * _age / _tuning.WeavePeriod) : 0;
         }
     }
 }

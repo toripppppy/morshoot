@@ -13,7 +13,10 @@ namespace Morshoot.Game
         // 連打の勢いで再挑戦しないよう、符号のボタンとは分ける
         [SerializeField] private InputActionReference _retry;
 
+        /// <summary>体力が尽きたか、クリアしたら true</summary>
         public bool IsOver { get; private set; }
+
+        public bool IsCleared { get; private set; }
 
         private void OnEnable()
         {
@@ -29,11 +32,21 @@ namespace Morshoot.Game
 
         private void LateUpdate()
         {
-            if (!IsOver && _player.Life.IsGone)
+            if (IsOver)
+            {
+                return;
+            }
+
+            if (_player.Life.IsGone)
             {
                 IsOver = true;
                 _player.gameObject.SetActive(false);
                 _spawner.enabled = false;
+            }
+            else if (_spawner.IsFinished)
+            {
+                IsOver = true;
+                IsCleared = true;
             }
         }
 

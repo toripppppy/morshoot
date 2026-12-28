@@ -1,0 +1,1 @@
+Morshoot.Tests.TuningStoreTests.整数と組と文字列も変えられる  # 文字列の設定(spawnLetters)がなくなるため、「整数と組も変えられ名前の大文字小文字は問わない」に改名。2026-12-28 にユーザーが許可

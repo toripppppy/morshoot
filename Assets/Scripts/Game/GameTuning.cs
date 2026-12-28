@@ -1,4 +1,3 @@
-using System.Linq;
 using Morshoot.Core;
 using UnityEngine;
 
@@ -39,9 +38,10 @@ namespace Morshoot.Game
 
         [Header("敵")]
         [SerializeField, Min(0.1f)] private float _enemySpeed = 1.2f;
-        [SerializeField, Min(0.1f)] private float _spawnInterval = 2;
-        [Tooltip("出現する文字の順。最後まで出たら最初に戻る")]
-        [SerializeField] private string _spawnLetters = "ETETIANIANMSOMSO";
+        [Tooltip("蛇行する敵が、中心から左右に揺れる距離")]
+        [SerializeField, Range(0, 3)] private float _weaveWidth = 1;
+        [Tooltip("蛇行する敵が、1往復する時間(秒)")]
+        [SerializeField, Min(0.5f)] private float _weavePeriod = 4;
 
         [Header("得点")]
         [Tooltip("符号1打あたりの基本点")]
@@ -81,9 +81,9 @@ namespace Morshoot.Game
 
         public float EnemySpeed => _enemySpeed;
 
-        public float SpawnInterval => _spawnInterval;
+        public float WeaveWidth => _weaveWidth;
 
-        public string SpawnLetters => _spawnLetters;
+        public float WeavePeriod => _weavePeriod;
 
         public ScoreRules ScoreRules => new(_pointsPerSymbol, _comboPerMultiplier, _maxMultiplier);
 
@@ -91,15 +91,7 @@ namespace Morshoot.Game
         public string FindProblem()
         {
             // 敵は領域の左右の端から1ずつ内側に出る
-            if (_fieldSize.x < 3 || _fieldSize.y < 3)
-            {
-                return "プレイ領域は縦横とも3以上にする";
-            }
-
-            var unknown = _spawnLetters.Where(letter => !MorseCode.TryGet(letter, out _)).ToArray();
-            return unknown.Length > 0
-                ? $"符号表にない文字がある: {new string(unknown)}。使える文字: {MorseCode.Letters}"
-                : null;
+            return _fieldSize.x < 3 || _fieldSize.y < 3 ? "プレイ領域は縦横とも3以上にする" : null;
         }
     }
 }

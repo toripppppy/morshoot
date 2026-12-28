@@ -1,17 +1,20 @@
 using System.Collections.Generic;
+using Morshoot.Core;
 using UnityEngine;
 
 namespace Morshoot.Game
 {
-    /// <summary>設定した順に、一定の間隔で敵を出す。毎回同じ順、同じ位置に出る。</summary>
+    /// <summary>出現表のとおりに敵を出す。毎回同じ順、同じ位置に出る。</summary>
     public sealed class EnemySpawner : MonoBehaviour
     {
         [SerializeField] private GameTuning _tuning;
         [SerializeField] private Enemy _enemyPrefab;
+        [SerializeField] private TextAsset _stage;
 
         private readonly List<Enemy> _enemies = new();
-        private float _untilNext;
-        private int _count;
+        private StageScript _script;
+        private double _elapsed;
+        private int _next;
 
         /// <summary>画面にいる敵。出現した順に並ぶ。</summary>
         public IReadOnlyList<Enemy> Enemies
@@ -23,34 +26,45 @@ namespace Morshoot.Game
             }
         }
 
+        /// <summary>出現表の敵がすべて出て、画面からいなくなったら true</summary>
+        public bool IsFinished => _next == _script.Spawns.Count && Enemies.Count == 0;
+
+        private void Awake()
+        {
+            Begin(StageScript.Parse(_stage.text));
+        }
+
+        /// <summary>出現表の最初から始める。すでに出ている敵は残る。</summary>
+        public void Begin(StageScript script)
+        {
+            _script = script;
+            _elapsed = 0;
+            _next = 0;
+        }
+
         private void Update()
         {
-            _untilNext -= Time.deltaTime;
-            if (_untilNext > 0 || _tuning.SpawnLetters.Length == 0)
+            _elapsed += Time.deltaTime;
+            for (; _next < _script.Spawns.Count && _script.Spawns[_next].Time <= _elapsed; _next++)
             {
-                return;
+                var spawn = _script.Spawns[_next];
+                Spawn(spawn.Letter, new Vector2(HorizontalPosition(spawn), _tuning.Field.yMax + Enemy.HalfHeight), spawn.Motion);
             }
-
-            _untilNext += _tuning.SpawnInterval;
-            var field = _tuning.Field;
-            var x = Mathf.Lerp(field.xMin + 1, field.xMax - 1, HorizontalPosition(_count));
-            Spawn(_tuning.SpawnLetters[_count % _tuning.SpawnLetters.Length], new Vector2(x, field.yMax + Enemy.HalfHeight));
-            _count++;
         }
 
         /// <summary>敵を1体出す。</summary>
-        public Enemy Spawn(char letter, Vector2 position)
+        public Enemy Spawn(char letter, Vector2 position, EnemyMotion motion = EnemyMotion.Straight)
         {
             var enemy = Instantiate(_enemyPrefab, position, Quaternion.identity, transform);
-            enemy.Spawn(letter);
+            enemy.Spawn(letter, motion);
             _enemies.Add(enemy);
             return enemy;
         }
 
-        /// <summary>左右に散らばりつつ、毎回同じになる位置(0〜1)</summary>
-        private static float HorizontalPosition(int index)
+        private float HorizontalPosition(EnemySpawn spawn)
         {
-            return Mathf.Repeat(0.5f + (index * 0.618f), 1);
+            var field = _tuning.Field;
+            return Mathf.Lerp(field.xMin + 1, field.xMax - 1, spawn.Position) + spawn.Offset;
         }
     }
 }

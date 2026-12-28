@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Linq;
 using System.Reflection;
+using Morshoot.Core;
 using Morshoot.Game;
 using NUnit.Framework;
 using UnityEngine;
@@ -123,7 +124,7 @@ namespace Morshoot.Tests
         {
             yield return LoadGame();
             var enemy = SpawnOnPlayer();
-            enemy.Target.Strike(Core.MorseSymbol.Dot);
+            enemy.Target.Strike(MorseSymbol.Dot);
             Assert.That(enemy.Target.IsDefeated, Is.True);
             yield return null;
             yield return null;
@@ -154,6 +155,7 @@ namespace Morshoot.Tests
             yield return null;
             yield return null;
             Assert.That(_session.IsOver, Is.True);
+            Assert.That(_session.IsCleared, Is.False);
             Assert.That(_player.gameObject.activeSelf, Is.False);
             Assert.That(_spawner.enabled, Is.False);
             Assert.That(marker.enabled, Is.False, "自機が消えた後も標的の枠が残っている");
@@ -173,6 +175,30 @@ namespace Morshoot.Tests
 
             yield return Tap(_keyboard.spaceKey);
             Assert.That(Object.FindObjectsByType<Bullet>(), Is.Not.Empty, "再挑戦の後に符号を打てない");
+        }
+
+        [UnityTest]
+        public IEnumerator 敵がすべて出ていなくなるとクリアになり最初からにできる()
+        {
+            yield return LoadGame();
+            _spawner.Begin(StageScript.Parse("0 E straight 0"));
+            Assert.That(_spawner.IsFinished, Is.False);
+            _spawner.enabled = true;
+            yield return null;
+            yield return null;
+            Assert.That(_spawner.Enemies.Count, Is.EqualTo(1));
+            Assert.That(_session.IsOver, Is.False, "敵が残っているのに終わった");
+
+            Object.Destroy(_spawner.Enemies[0].gameObject);
+            yield return null;
+            yield return null;
+            Assert.That(_session.IsCleared, Is.True);
+            Assert.That(ShownText(), Does.Contain("STAGE CLEAR").And.Not.Contain("GAME OVER"));
+
+            yield return Tap(_keyboard.enterKey);
+            yield return null;
+            FindObjects();
+            Assert.That(_session.IsOver, Is.False);
         }
 
         private Enemy SpawnOnPlayer()
