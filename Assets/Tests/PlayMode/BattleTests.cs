@@ -1,0 +1,390 @@
+using System;
+using System.Collections;
+using System.Linq;
+using Morshoot.Core;
+using Morshoot.Game;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using Object = UnityEngine.Object;
+
+namespace Morshoot.Tests
+{
+    /// <summary>実際のシーンで、キーの入力から弾の着弾までを確かめる。敵はテストから1体ずつ出す。</summary>
+    public class BattleTests : InputTestFixture
+    {
+        private Keyboard _keyboard;
+        private EnemySpawner _spawner;
+        private PlayerGun _gun;
+        private GameTuning _tuning;
+        private Action _afterInput;
+
+        [UnityTest]
+        public IEnumerator 短く押すと短点が飛び着弾した時に敵が消える()
+        {
+            yield return LoadGame();
+            var enemy = SpawnAbovePlayer('E', 5);
+            yield return null;
+
+            yield return Tap(0.1);
+            Assert.That(Bullets().Single().Symbol, Is.EqualTo(MorseSymbol.Dot));
+            Assert.That(enemy.Target.IsDefeated, Is.True);
+            Assert.That(enemy != null, Is.True, "着弾する前に敵が消えた");
+            Assert.That(_gun.TargetEnemy == null, Is.True, "撃破が確定した敵を狙っている");
+
+            yield return WaitForBullets();
+            Assert.That(enemy == null, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator 押し続けると離す前に長点が1発だけ飛ぶ()
+        {
+            yield return LoadGame();
+            var enemy = SpawnAbovePlayer('M', 5);
+            yield return null;
+
+            var start = currentTime;
+            Press(_keyboard.spaceKey);
+            yield return null;
+            Assert.That(Bullets(), Is.Empty);
+
+            currentTime = start + _tuning.DashThreshold + 0.05;
+            yield return null;
+            yield return null;
+            Assert.That(Bullets().Single().Symbol, Is.EqualTo(MorseSymbol.Dash));
+
+            currentTime += 1;
+            yield return null;
+            yield return null;
+            Assert.That(enemy.Target.Progress, Is.EqualTo(1));
+        }
+
+        [UnityTest]
+        public IEnumerator 入力を取り込んだ後に時間が過ぎても長点と決めつけない()
+        {
+            yield return LoadGame();
+            SpawnAbovePlayer('E', 5);
+            yield return null;
+
+            var start = currentTime;
+            Press(_keyboard.spaceKey);
+            var skipped = false;
+            _afterInput = () =>
+            {
+                // 入力の取り込みから Update までの間に、処理が大きく遅れた状況
+                if (!skipped && _keyboard.spaceKey.isPressed)
+                {
+                    skipped = true;
+                    currentTime = start + _tuning.DashThreshold + 0.1;
+                }
+            };
+            InputSystem.onAfterUpdate += _afterInput;
+            yield return null;
+            Release(_keyboard.spaceKey, start + 0.1);
+            Assert.That(skipped, Is.True);
+            Assert.That(Bullets(), Is.Empty);
+
+            yield return null;
+            yield return null;
+            Assert.That(Bullets().Single().Symbol, Is.EqualTo(MorseSymbol.Dot));
+        }
+
+        [UnityTest]
+        public IEnumerator 誤った弾は跳ね返り敵は最初から打ち直しになる()
+        {
+            yield return LoadGame();
+            var enemy = SpawnAbovePlayer('A', 5);
+            yield return null;
+
+            yield return Tap(0.1);
+            Assert.That(enemy.Target.Progress, Is.EqualTo(1));
+            yield return WaitForBullets();
+
+            yield return Tap(0.1);
+            Assert.That(enemy.Target.Progress, Is.Zero);
+            var bullet = Bullets().Single();
+            var color = bullet.GetComponent<LineRenderer>().startColor;
+            for (var i = 0; i < 600 && !bullet.IsBouncing; i++)
+            {
+                yield return null;
+            }
+
+            Assert.That(bullet.IsBouncing, Is.True);
+            Assert.That(bullet.GetComponent<LineRenderer>().startColor, Is.Not.EqualTo(color));
+            var distance = Vector2.Distance(bullet.transform.position, enemy.transform.position);
+            yield return null;
+            yield return null;
+            Assert.That(Vector2.Distance(bullet.transform.position, enemy.transform.position), Is.GreaterThan(distance));
+
+            yield return WaitForBullets();
+            Assert.That(enemy != null, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator 撃った直後に敵がいなくなると弾は最後にいた位置まで飛ぶ()
+        {
+            yield return LoadGame();
+            var enemy = _spawner.Spawn('I', new Vector2(3, 0));
+            enemy.enabled = false;
+            yield return null;
+
+            yield return TapUntilFired(0.1);
+            var bullet = Bullets().Single();
+            var destination = enemy.transform.position;
+            Object.Destroy(enemy.gameObject);
+
+            var last = bullet.transform.position;
+            for (var i = 0; i < 600 && bullet != null; i++)
+            {
+                last = bullet.transform.position;
+                yield return null;
+            }
+
+            Assert.That(bullet == null, Is.True, "弾が消えない");
+
+            // 着弾したフレームで消えるため、見えるのは1フレーム前の位置まで
+            var lastStep = _tuning.BulletSpeed * Time.deltaTime;
+            Assert.That(lastStep, Is.LessThan(1), "フレームが遅すぎて、行き先を見分けられない");
+            Assert.That(Vector2.Distance(last, destination), Is.LessThanOrEqualTo(lastStep + 0.001f));
+        }
+
+        [UnityTest]
+        public IEnumerator 撃破が確定した敵は画面の下に出ても着弾まで残る()
+        {
+            yield return LoadGame();
+            var enemy = SpawnAbovePlayer('E', 5);
+            yield return null;
+
+            yield return TapUntilFired(0.1);
+            Assert.That(enemy.Target.IsDefeated, Is.True);
+            enemy.transform.position = new Vector3(0, _tuning.Field.yMin - 2);
+            yield return null;
+            yield return null;
+            Assert.That(Bullets(), Is.Not.Empty);
+            Assert.That(enemy != null, Is.True, "着弾する前に敵が消えた");
+
+            yield return WaitForBullets();
+            Assert.That(enemy == null, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator 射程内に敵がいなければ弾は前へ飛んで消える()
+        {
+            yield return LoadGame();
+            var enemy = SpawnAbovePlayer('E', _tuning.Range + 1);
+            yield return null;
+            Assert.That(_gun.TargetEnemy == null, Is.True);
+
+            yield return Tap(0.1);
+            var bullet = Bullets().Single();
+            var from = bullet.transform.position;
+            yield return null;
+            Assert.That(bullet.transform.position.y, Is.GreaterThan(from.y));
+            Assert.That(bullet.transform.position.x, Is.EqualTo(from.x));
+
+            yield return WaitForBullets();
+            Assert.That(enemy.Target.IsDefeated, Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator ゲームパッドの南ボタンでも打てる()
+        {
+            yield return LoadGame();
+            SpawnAbovePlayer('E', 5);
+            yield return null;
+
+            yield return Tap(0.1, InputSystem.AddDevice<Gamepad>().buttonSouth);
+            Assert.That(Bullets().Single().Symbol, Is.EqualTo(MorseSymbol.Dot));
+        }
+
+        [UnityTest]
+        public IEnumerator 画面から離れると押しかけの1打は取り消される()
+        {
+            yield return LoadGame();
+            SpawnAbovePlayer('T', 5);
+            yield return null;
+
+            Press(_keyboard.spaceKey);
+            yield return null;
+            yield return null;
+            _gun.SendMessage("OnApplicationFocus", false);
+            currentTime += 1;
+            yield return null;
+            yield return null;
+            Assert.That(Bullets(), Is.Empty);
+        }
+
+        [UnityTest]
+        public IEnumerator 枠は狙っている敵に付き固定すると太くなる()
+        {
+            yield return LoadGame();
+            var marker = Object.FindAnyObjectByType<TargetMarker>().GetComponent<LineRenderer>();
+            yield return null;
+            Assert.That(marker.enabled, Is.False);
+
+            var enemy = SpawnAbovePlayer('I', 5);
+            enemy.enabled = false; // 位置を比べるため、その場に止める
+            yield return null;
+            yield return null;
+            Assert.That(marker.enabled, Is.True);
+            Assert.That(marker.transform.position, Is.EqualTo(enemy.transform.position));
+            var width = marker.widthMultiplier;
+
+            yield return Tap(0.1);
+            Assert.That(marker.widthMultiplier, Is.GreaterThan(width));
+        }
+
+        [UnityTest]
+        public IEnumerator 敵の符号は打ち終えた分だけ光る()
+        {
+            yield return LoadGame();
+            var enemy = SpawnAbovePlayer('A', 5);
+            yield return null;
+            var symbols = enemy.GetComponentInChildren<CodeLabel>().GetComponentsInChildren<LineRenderer>();
+            Assert.That(symbols.Length, Is.EqualTo(2));
+            Assert.That(Length(symbols[1]), Is.GreaterThan(Length(symbols[0]) * 2), "短点と長点を見分けられない");
+            Assert.That(symbols[0].transform.position.x, Is.LessThan(symbols[1].transform.position.x));
+            Assert.That(symbols[0].startColor, Is.EqualTo(symbols[1].startColor));
+            var waiting = symbols[1].startColor;
+
+            yield return Tap(0.1);
+            Assert.That(symbols[0].startColor, Is.Not.EqualTo(waiting));
+            Assert.That(symbols[1].startColor, Is.EqualTo(waiting));
+        }
+
+        [UnityTest]
+        public IEnumerator 敵は設定の速さで下り画面の下で消える()
+        {
+            yield return LoadGame();
+            var enemy = _spawner.Spawn('E', new Vector2(0, 0));
+            var elapsed = 0f;
+            for (var i = 0; i < 10; i++)
+            {
+                yield return null;
+                elapsed += Time.deltaTime;
+            }
+
+            Assert.That(enemy.transform.position.y, Is.EqualTo(-_tuning.EnemySpeed * elapsed).Within(0.001f));
+            Assert.That(enemy.transform.position.x, Is.Zero);
+
+            enemy.transform.position = new Vector3(0, _tuning.Field.yMin - 2);
+            yield return null;
+            yield return null;
+            Assert.That(enemy == null, Is.True);
+            Assert.That(_spawner.Enemies, Is.Empty);
+        }
+
+        [UnityTest]
+        public IEnumerator 設定した順と間隔で領域の上から敵が出る()
+        {
+            yield return LoadGame();
+            _spawner.enabled = true;
+            Time.timeScale = 10;
+            var seen = new System.Collections.Generic.List<Enemy>();
+            var since = Time.time;
+            var last = since;
+            while (seen.Count < 4 && Time.time - since < 30)
+            {
+                yield return null;
+                foreach (var enemy in _spawner.Enemies.Where(e => !seen.Contains(e)))
+                {
+                    seen.Add(enemy);
+                    last = Time.time;
+                    Assert.That(enemy.transform.position.y, Is.GreaterThan(_tuning.Field.yMax - 1));
+                    Assert.That(enemy.transform.position.x, Is.InRange(_tuning.Field.xMin, _tuning.Field.xMax));
+                }
+            }
+
+            // LoadGame で最初の1体が出ているため、2体目から数える
+            var letters = new string(seen.Select(e => e.Letter).ToArray());
+            Assert.That(letters, Is.EqualTo(_tuning.SpawnLetters.Substring(1, 4)));
+            Assert.That(last - since, Is.EqualTo(_tuning.SpawnInterval * 4).Within(1));
+        }
+
+        [UnityTest]
+        public IEnumerator 符号表のどの文字でも敵を出せる()
+        {
+            yield return LoadGame();
+            foreach (var letter in MorseCode.Letters)
+            {
+                var enemy = _spawner.Spawn(letter, Vector2.zero);
+                var label = enemy.GetComponentInChildren<CodeLabel>().transform;
+                var strokes = enemy.GetComponentsInChildren<LineRenderer>().Where(l => !l.transform.IsChildOf(label));
+                Assert.That(strokes.Count(), Is.EqualTo(LineShapes.Letter(letter).Length), $"{letter}");
+            }
+        }
+
+        public override void TearDown()
+        {
+            Time.timeScale = 1;
+            InputSystem.onAfterUpdate -= _afterInput;
+            _afterInput = null;
+            base.TearDown();
+        }
+
+        private IEnumerator LoadGame()
+        {
+            _keyboard = InputSystem.AddDevice<Keyboard>();
+            yield return SceneManager.LoadSceneAsync(0);
+            yield return null;
+            _spawner = Object.FindAnyObjectByType<EnemySpawner>();
+            _gun = Object.FindAnyObjectByType<PlayerGun>();
+            _tuning = Resources.FindObjectsOfTypeAll<GameTuning>().Single();
+            _spawner.enabled = false;
+            foreach (var enemy in _spawner.Enemies)
+            {
+                Object.Destroy(enemy.gameObject);
+            }
+
+            yield return null;
+        }
+
+        private Enemy SpawnAbovePlayer(char letter, float distance)
+        {
+            return _spawner.Spawn(letter, _gun.transform.position + (Vector3.up * distance));
+        }
+
+        /// <summary>ボタンを指定した秒数だけ押して離し、表示に反映されるまで進める。</summary>
+        private IEnumerator Tap(double seconds, ButtonControl button = null)
+        {
+            yield return TapUntilFired(seconds, button);
+            yield return null;
+        }
+
+        /// <summary>ボタンを指定した秒数だけ押して離し、弾が出たフレームで止める。</summary>
+        private IEnumerator TapUntilFired(double seconds, ButtonControl button = null)
+        {
+            button ??= _keyboard.spaceKey;
+            var start = currentTime;
+            Press(button, start);
+            yield return null;
+            yield return null;
+            currentTime = start + seconds;
+            Release(button, start + seconds);
+            yield return null;
+        }
+
+        private static IEnumerator WaitForBullets()
+        {
+            for (var i = 0; i < 600 && Bullets().Length > 0; i++)
+            {
+                yield return null;
+            }
+
+            Assert.That(Bullets(), Is.Empty, "弾が消えない");
+        }
+
+        private static Bullet[] Bullets()
+        {
+            return Object.FindObjectsByType<Bullet>();
+        }
+
+        private static float Length(LineRenderer line)
+        {
+            return Vector3.Distance(line.GetPosition(0), line.GetPosition(1));
+        }
+    }
+}

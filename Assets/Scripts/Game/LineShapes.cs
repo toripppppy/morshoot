@@ -1,0 +1,53 @@
+using System;
+using Morshoot.Core;
+using UnityEngine;
+
+namespace Morshoot.Game
+{
+    /// <summary>文字や符号を線で表す。大きさは縦横およそ1で、中心が原点。</summary>
+    public static class LineShapes
+    {
+        /// <summary>文字を作る線の一覧。1本の中で折り返すと線の先が歪むため、分けて描く。</summary>
+        public static Vector3[][] Letter(char letter)
+        {
+            return letter switch
+            {
+                'E' => new[] { Points(0.4f, 0.5f, -0.35f, 0.5f, -0.35f, -0.5f, 0.4f, -0.5f), Points(-0.35f, 0, 0.25f, 0) },
+                'T' => new[] { Points(-0.4f, 0.5f, 0.4f, 0.5f), Points(0, 0.5f, 0, -0.5f) },
+                'I' => new[] { Points(-0.2f, 0.5f, 0.2f, 0.5f), Points(0, 0.5f, 0, -0.5f), Points(-0.2f, -0.5f, 0.2f, -0.5f) },
+                'A' => new[] { Points(-0.4f, -0.5f, 0, 0.5f, 0.4f, -0.5f), Points(-0.24f, -0.1f, 0.24f, -0.1f) },
+                'N' => new[] { Points(-0.35f, -0.5f, -0.35f, 0.5f, 0.35f, -0.5f, 0.35f, 0.5f) },
+                'M' => new[] { Points(-0.4f, -0.5f, -0.4f, 0.5f, 0, -0.1f, 0.4f, 0.5f, 0.4f, -0.5f) },
+                'S' => new[]
+                {
+                    Points(0.35f, 0.35f, 0.2f, 0.5f, -0.2f, 0.5f, -0.35f, 0.35f, -0.35f, 0.15f, -0.2f, 0, 0.2f, 0,
+                        0.35f, -0.15f, 0.35f, -0.35f, 0.2f, -0.5f, -0.2f, -0.5f, -0.35f, -0.35f),
+                },
+                'O' => new[]
+                {
+                    Points(-0.2f, 0.5f, 0.2f, 0.5f, 0.4f, 0.3f, 0.4f, -0.3f, 0.2f, -0.5f, -0.2f, -0.5f, -0.4f, -0.3f,
+                        -0.4f, 0.3f, -0.2f, 0.5f),
+                },
+                _ => throw new ArgumentOutOfRangeException(nameof(letter), letter, "形が決まっていない文字"),
+            };
+        }
+
+        /// <summary>短点は短い線、長点はその3倍の線。線の太さは表示する側で決める。</summary>
+        public static Vector3[] Symbol(MorseSymbol symbol)
+        {
+            var half = symbol == MorseSymbol.Dot ? 0.17f : 0.5f;
+            return Points(-half, 0, half, 0);
+        }
+
+        private static Vector3[] Points(params float[] xy)
+        {
+            var points = new Vector3[xy.Length / 2];
+            for (var i = 0; i < points.Length; i++)
+            {
+                points[i] = new Vector3(xy[2 * i], xy[(2 * i) + 1]);
+            }
+
+            return points;
+        }
+    }
+}

@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Morshoot は、文字の姿をした敵を、その文字のモールス符号を打って倒す縦スクロールシューティング。Unity 6000.7.1f1(URP 2D、Input System)で、対象は PC と WebGL。
 
-いまは試作の途中で、判定のロジックと、自機が動く画面(`Assets/Scenes/Prototype.unity`)がある。コードを追加したら、このファイルの構成も更新する。
+いまは試作の途中で、判定のロジックと、文字の敵を符号で倒せる画面(`Assets/Scenes/Prototype.unity`)がある。コードを追加したら、このファイルの構成も更新する。
 
 ## 作業ループ
 

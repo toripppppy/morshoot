@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 4634303096211590454}
   - component: {fileID: 5912816735253271764}
   - component: {fileID: 325286848139628017}
+  - component: {fileID: 1716564602337868796}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -168,3 +169,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Morshoot.Game::Morshoot.Game.PlayerMover
   _tuning: {fileID: 11400000, guid: 4824415b8ac834a8e9e526eeeff3b457, type: 2}
   _move: {fileID: -1680190386980627800, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
+--- !u!114 &1716564602337868796
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 514064323265095205}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e7468fea8f6c4619b472052a8001f79, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Morshoot.Game::Morshoot.Game.PlayerGun
+  _tuning: {fileID: 11400000, guid: 4824415b8ac834a8e9e526eeeff3b457, type: 2}
+  _key: {fileID: -2099379676528639254, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
+  _spawner: {fileID: 0}
+  _bulletPrefab: {fileID: 1889340325090846464, guid: 24f9a642634d44a528edb49ad213b740, type: 3}
