@@ -63,6 +63,29 @@ namespace Morshoot.Tests
         }
 
         [Test]
+        public void 符号の表示なしで倒すと倍率に加えて得点が1点5倍になる()
+        {
+            var rules = new ScoreRules(100, 1, 5, 1.5);
+            var score = new Score();
+            score.Record(new Shot(MorseSymbol.Dot, Target('E'), StrikeResult.Defeated), rules, fromMemory: true);
+            Assert.That(score.Points, Is.EqualTo(150));
+
+            score.Record(new Shot(MorseSymbol.Dash, Target('A'), StrikeResult.Defeated), rules, fromMemory: true);
+            Assert.That(score.Points, Is.EqualTo(150 + 600));
+
+            score.Record(new Shot(MorseSymbol.Dot, Target('E'), StrikeResult.Defeated), rules, fromMemory: false);
+            Assert.That(score.Points, Is.EqualTo(750 + 300));
+        }
+
+        [Test]
+        public void 割り増しの小数の誤差で得点が減らない()
+        {
+            var score = new Score();
+            score.Record(new Shot(MorseSymbol.Dot, Target('E'), StrikeResult.Defeated), new ScoreRules(100, 10, 5, 1.3f), fromMemory: true);
+            Assert.That(score.Points, Is.EqualTo(130));
+        }
+
+        [Test]
         public void 標的がない1打は得点にもコンボにも影響しない()
         {
             var score = new Score();

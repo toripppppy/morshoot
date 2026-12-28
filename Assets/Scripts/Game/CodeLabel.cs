@@ -1,10 +1,11 @@
+using System;
 using System.Collections.Generic;
 using Morshoot.Core;
 using UnityEngine;
 
 namespace Morshoot.Game
 {
-    /// <summary>標的の符号を並べ、打ち終えた分を光らせる。</summary>
+    /// <summary>標的の符号を並べ、打ち終えた分を光らせる。慣れた文字では、打ち終えた分だけを見せる。</summary>
     public sealed class CodeLabel : MonoBehaviour
     {
         [SerializeField] private LineRenderer _symbolPrefab;
@@ -15,9 +16,11 @@ namespace Morshoot.Game
 
         private readonly List<LineRenderer> _symbols = new();
         private CodedTarget _target;
+        private Func<bool> _isMastered;
 
-        public void Show(CodedTarget target)
+        public void Show(CodedTarget target, Func<bool> isMastered)
         {
+            _isMastered = isMastered;
             _target = target;
             var width = -_gap;
             foreach (var symbol in target.Code)
@@ -39,8 +42,11 @@ namespace Morshoot.Game
 
         private void LateUpdate()
         {
+            // 誤ると再び表示するため、毎フレーム確かめる
+            var isMastered = _isMastered();
             for (var i = 0; i < _symbols.Count; i++)
             {
+                _symbols[i].enabled = !isMastered || i < _target.Progress;
                 _symbols[i].SetColor(i < _target.Progress ? _done : _waiting);
             }
         }

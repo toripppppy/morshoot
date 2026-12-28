@@ -10,6 +10,7 @@ namespace Morshoot.Game
         [SerializeField] private GameTuning _tuning;
         [SerializeField] private Enemy _enemyPrefab;
         [SerializeField] private EnemyShots _shots;
+        [SerializeField] private ScoreKeeper _score;
         [SerializeField] private TextAsset _stage;
 
         private readonly List<Enemy> _enemies = new();
@@ -74,7 +75,7 @@ namespace Morshoot.Game
             {
                 parts[i] = Instantiate(_enemyPrefab, boss.transform);
                 parts[i].transform.localPosition = new Vector3(StageScript.FormationOffset(i, letters.Length), 0);
-                parts[i].SpawnAsPart(letters[i], boss);
+                parts[i].SpawnAsPart(letters[i], boss, _score);
                 _enemies.Add(parts[i]);
             }
 
@@ -86,7 +87,7 @@ namespace Morshoot.Game
         public Enemy Spawn(char letter, Vector2 position, EnemyMotion motion = EnemyMotion.Straight)
         {
             var enemy = Instantiate(_enemyPrefab, position, Quaternion.identity, transform);
-            enemy.Spawn(letter, motion, _shots);
+            enemy.Spawn(letter, motion, _shots, _score);
             _enemies.Add(enemy);
             return enemy;
         }

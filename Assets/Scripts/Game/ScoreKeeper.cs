@@ -1,13 +1,19 @@
 using Morshoot.Core;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace Morshoot.Game
 {
-    /// <summary>撃った結果から、得点とコンボ、打鍵の正確さを数える。</summary>
-    public sealed class ScoreKeeper : MonoBehaviour
+    /// <summary>撃った結果から、得点とコンボ、打鍵の正確さ、文字ごとの慣れを数える。</summary>
+    [AutoStaticsCleanup]
+    public sealed partial class ScoreKeeper : MonoBehaviour
     {
+        private static LetterStudy _carried;
+
         [SerializeField] private GameTuning _tuning;
         [SerializeField] private PlayerGun _gun;
+
+        private LetterStudy _study;
 
         public Score Score { get; } = new();
 
@@ -15,6 +21,24 @@ namespace Morshoot.Game
 
         /// <summary>次に倒したときの倍率</summary>
         public int Multiplier => Score.Multiplier(_tuning.ScoreRules);
+
+        /// <summary>慣れていて、符号の表示を消す文字なら true</summary>
+        public bool IsMastered(char letter)
+        {
+            return _study.IsMastered(letter, _tuning.DefeatsToMaster);
+        }
+
+        /// <summary>再挑戦の直前に呼び、文字の慣れを次の挑戦へ引き継ぐ。ほかは引き継がない。</summary>
+        public void CarryOverStudy()
+        {
+            _carried = _study;
+        }
+
+        private void Awake()
+        {
+            _study = _carried ?? new LetterStudy();
+            _carried = null;
+        }
 
         private void OnEnable()
         {
@@ -28,8 +52,11 @@ namespace Morshoot.Game
 
         private void OnFired(Shot shot)
         {
-            Score.Record(shot, _tuning.ScoreRules);
+            // 慣れを数える前に見る。表示を消すきっかけになった撃破では、まだ符号が見えていたため
+            var fromMemory = shot.Target != null && IsMastered(MorseCode.LetterOf(shot.Target.Code));
+            Score.Record(shot, _tuning.ScoreRules, fromMemory);
             Keying.Record(shot);
+            _study.Record(shot);
         }
     }
 }

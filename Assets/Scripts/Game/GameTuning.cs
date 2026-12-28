@@ -68,6 +68,12 @@ namespace Morshoot.Game
         [Tooltip("撃つ間隔が短くなる、残りの文字数")]
         [SerializeField, Min(0)] private int _bossAngryParts = 2;
 
+        [Header("文字の学習")]
+        [Tooltip("誤らずに何回倒すと、その文字の符号の表示を消すか")]
+        [SerializeField, Min(1)] private int _defeatsToMaster = 3;
+        [Tooltip("符号の表示なしで倒したときに、得点に掛ける数")]
+        [SerializeField, Min(1)] private float _memoryBonus = 1.5f;
+
         [Header("得点")]
         [Tooltip("符号1打あたりの基本点")]
         [SerializeField, Min(0)] private int _pointsPerSymbol = 100;
@@ -134,7 +140,9 @@ namespace Morshoot.Game
 
         public int BossAngryParts => _bossAngryParts;
 
-        public ScoreRules ScoreRules => new(_pointsPerSymbol, _comboPerMultiplier, _maxMultiplier);
+        public ScoreRules ScoreRules => new(_pointsPerSymbol, _comboPerMultiplier, _maxMultiplier, _memoryBonus);
+
+        public int DefeatsToMaster => _defeatsToMaster;
 
         /// <summary>1つずつの範囲だけでは分からない問題を返す。なければ null</summary>
         public string FindProblem()

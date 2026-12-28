@@ -58,6 +58,9 @@ namespace Morshoot.Tests
 
             yield return Until(() => _session.IsOver, 5);
             Assert.That(_session.IsCleared, Is.True);
+
+            // 消えるのはフレームの終わりで、クリアを見た瞬間にはまだ残っていることがある
+            yield return null;
             Assert.That(Object.FindObjectsByType<Boss>(), Is.Empty);
         }
 

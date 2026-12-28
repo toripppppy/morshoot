@@ -10,6 +10,7 @@ namespace Morshoot.Game
         [SerializeField] private PlayerBody _player;
         [SerializeField] private EnemySpawner _spawner;
         [SerializeField] private EnemyShots _shots;
+        [SerializeField] private ScoreKeeper _score;
 
         // 連打の勢いで再挑戦しないよう、符号のボタンとは分ける
         [SerializeField] private InputActionReference _retry;
@@ -57,6 +58,7 @@ namespace Morshoot.Game
         {
             if (IsOver)
             {
+                _score.CarryOverStudy();
                 SceneManager.LoadScene(gameObject.scene.buildIndex);
             }
         }

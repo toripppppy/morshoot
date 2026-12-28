@@ -49,21 +49,21 @@ namespace Morshoot.Game
         }
 
         /// <summary>生成の直後に、1回だけ呼ぶ。</summary>
-        public void Spawn(char letter, EnemyMotion motion, EnemyShots shots)
+        public void Spawn(char letter, EnemyMotion motion, EnemyShots shots, ScoreKeeper score)
         {
             _motion = motion;
             _shots = shots;
-            Show(letter);
+            Show(letter, score);
         }
 
         /// <summary>生成の直後に、Spawn の代わりに1回だけ呼ぶ。自分では動かず、ボスに付いて動く。</summary>
-        public void SpawnAsPart(char letter, Boss boss)
+        public void SpawnAsPart(char letter, Boss boss, ScoreKeeper score)
         {
             _boss = boss;
-            Show(letter);
+            Show(letter, score);
         }
 
-        private void Show(char letter)
+        private void Show(char letter, ScoreKeeper score)
         {
             if (!MorseCode.TryGet(letter, out var code))
             {
@@ -77,7 +77,7 @@ namespace Morshoot.Game
                 Instantiate(_strokePrefab, transform).SetShape(stroke);
             }
 
-            _label.Show(Target);
+            _label.Show(Target, () => score.IsMastered(letter));
         }
 
         /// <summary>最後の弾が着弾したとき、弾から呼ばれる。</summary>

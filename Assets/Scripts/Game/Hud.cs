@@ -13,6 +13,15 @@ namespace Morshoot.Game
         [SerializeField] private ScoreKeeper _score;
         [SerializeField] private Text _status;
         [SerializeField] private Text _message;
+        [SerializeField] private Text _codeTable;
+
+        private void Awake()
+        {
+            // 縦長の画面でもプレイ領域の下に収まるよう、3文字ずつ並べる
+            const int columns = 3;
+            var cells = MorseCode.Letters.Select((letter, i) => $"{letter} {MorseCode.Notation(letter)}{(i % columns == columns - 1 ? "\n" : "      ")}");
+            _codeTable.text = string.Concat(cells).TrimEnd();
+        }
 
         private void LateUpdate()
         {
@@ -27,7 +36,7 @@ namespace Morshoot.Game
             var accuracy = _score.Keying.AccuracyPercent is { } percent ? $"{percent}%" : "-";
             var mistakes = _score.Keying.Mistakes.Select(mistake => $"{mistake.Letter}  {MorseCode.Notation(mistake.Letter)}  x{mistake.Count}");
             return (_session.IsCleared ? "STAGE CLEAR" : "GAME OVER")
-                + $"\n<size=44>\nSCORE  {_score.Score.Points}\nMAX COMBO  {_score.Score.MaxCombo}\nACCURACY  {accuracy}"
+                + $"\n<size=40>\nSCORE  {_score.Score.Points}\nMAX COMBO  {_score.Score.MaxCombo}\nACCURACY  {accuracy}"
                 + $"\n\nMISTAKES\n{string.Join("\n", mistakes.DefaultIfEmpty("NONE"))}\n\nPRESS ENTER</size>";
         }
     }
