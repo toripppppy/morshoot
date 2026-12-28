@@ -1,9 +1,20 @@
 {
     "name": "Morshoot.Tests.PlayMode",
     "rootNamespace": "Morshoot.Tests",
-    "references": ["Morshoot.Core", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+    "references": [
+        "Morshoot.Core",
+        "Morshoot.Game",
+        "Unity.InputSystem",
+        "Unity.InputSystem.TestFramework",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
     "overrideReferences": true,
-    "precompiledReferences": ["nunit.framework.dll"],
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
     "autoReferenced": false,
-    "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ]
 }

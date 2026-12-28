@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Morshoot は、文字の姿をした敵を、その文字のモールス符号を打って倒す縦スクロールシューティング。Unity 6000.7.1f1(URP 2D、Input System)で、対象は PC と WebGL。
 
-ゲームコードは、判定の土台(`Assets/Scripts/Core/` の符号表、長短と正誤の判定、標的の選択と固定)だけがある。コードを追加したら、このファイルの構成も更新する。
+いまは試作の途中で、判定のロジックと、自機が動く画面(`Assets/Scenes/Prototype.unity`)がある。コードを追加したら、このファイルの構成も更新する。
 
 ## 作業ループ
 
@@ -62,6 +62,8 @@ unity command build run --target WebGL --output-path Builds/WebGL --confirm true
 | 場所 | 役割 |
 |---|---|
 | `Assets/Scripts/Core/`(`Morshoot.Core`) | 判定のロジック。Unity に依存しない |
+| `Assets/Scripts/Game/`(`Morshoot.Game`) | 入力、表示、動き。判定は Core に任せる |
+| `Assets/Settings/GameTuning.asset` | 遊びながら調整する数値 |
 | `Assets/Tests/EditMode/`、`Assets/Tests/PlayMode/` | テスト |
 | `tools/check.py` | 品質チェック。Claude、reviewer、フックが共通で使う |
 | `tools/test-baseline.json` | 実行されたテストの一覧。`check.py` が合格時に更新する。手で編集せず、コミットに含める |
