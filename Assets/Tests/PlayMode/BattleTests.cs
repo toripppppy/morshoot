@@ -171,6 +171,36 @@ namespace Morshoot.Tests
         }
 
         [UnityTest]
+        public IEnumerator 誤った直後でも着弾を待たずに連射できる([Values('T', 'I')] char letter)
+        {
+            yield return LoadGame();
+            var enemy = SpawnAbovePlayer(letter, 9);
+            enemy.enabled = false;
+            yield return null;
+
+            // T には短点、I には長点が誤り
+            var wrong = letter == 'T' ? 0.05 : _tuning.DashThreshold + 0.01;
+            var time = currentTime;
+            Press(_keyboard.spaceKey, time);
+            Release(_keyboard.spaceKey, time + wrong);
+            time += wrong + 0.01;
+            foreach (var symbol in enemy.Target.Code)
+            {
+                var hold = symbol == MorseSymbol.Dot ? 0.05 : _tuning.DashThreshold + 0.01;
+                Press(_keyboard.spaceKey, time);
+                Release(_keyboard.spaceKey, time + hold);
+                time += hold + 0.01;
+            }
+
+            currentTime = time;
+            yield return null;
+            yield return null;
+            Assert.That(Bullets().Length, Is.EqualTo(enemy.Target.Code.Count + 1), "弾が出ていない1打がある");
+            Assert.That(Bullets().Any(b => b.IsBouncing), Is.False, "誤った弾が着弾してから確かめている");
+            Assert.That(enemy.Target.IsDefeated, Is.True);
+        }
+
+        [UnityTest]
         public IEnumerator 射程内に敵がいなければ弾は前へ飛んで消える()
         {
             yield return LoadGame();

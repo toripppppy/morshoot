@@ -18,6 +18,7 @@
   "Morshoot.Tests.BattleTests.素早い連打も1打ずつすべて届く": 3,
   "Morshoot.Tests.BattleTests.設定した順と間隔で領域の上から敵が出る": 1,
   "Morshoot.Tests.BattleTests.誤った弾は跳ね返り敵は最初から打ち直しになる": 1,
+  "Morshoot.Tests.BattleTests.誤った直後でも着弾を待たずに連射できる": 2,
   "Morshoot.Tests.CodedTargetTests.一打の符号も正誤を判定する": 2,
   "Morshoot.Tests.CodedTargetTests.打ちかけの入力を最初に戻せる": 1,
   "Morshoot.Tests.CodedTargetTests.撃破が確定した標的は戻らず再び打てない": 1,

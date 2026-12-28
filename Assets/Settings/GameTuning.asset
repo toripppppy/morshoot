@@ -16,7 +16,7 @@ MonoBehaviour:
   _playerSpeed: 6
   _playerRadius: 0.35
   _dashThreshold: 0.15
-  _errorLockout: 0.15
+  _errorLockout: 0
   _bulletFlightTime: 0.5
   _enemySpeed: 1.2
   _spawnInterval: 2

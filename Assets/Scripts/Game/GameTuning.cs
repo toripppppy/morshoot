@@ -16,8 +16,8 @@ namespace Morshoot.Game
         [Header("符号")]
         [Tooltip("短点と長点の境界(秒)")]
         [SerializeField, Range(0.05f, 1)] private float _dashThreshold = 0.15f;
-        [Tooltip("誤入力の直後に入力を無視する長さ(秒)")]
-        [SerializeField, Range(0, 1)] private float _errorLockout = 0.15f;
+        [Tooltip("誤入力の直後に入力を無視する長さ(秒)。0なら無視しない")]
+        [SerializeField, Range(0, 1)] private float _errorLockout = 0;
         [Tooltip("弾がプレイ領域の下から上まで飛ぶ時間(秒)")]
         [SerializeField, Range(0.05f, 2)] private float _bulletFlightTime = 0.5f;
 
