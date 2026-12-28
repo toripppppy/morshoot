@@ -54,6 +54,7 @@ namespace Morshoot.Game
             _key.Released -= OnReleased;
             _key.Cancelled -= CancelPress;
             InputSystem.onBeforeUpdate -= RecordInputTime;
+            TargetEnemy = null;
             CancelPress();
         }
 

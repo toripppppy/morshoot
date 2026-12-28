@@ -1,6 +1,6 @@
 {
     "name": "Morshoot.Game",
     "rootNamespace": "Morshoot.Game",
-    "references": ["Morshoot.Core", "Unity.InputSystem"],
+    "references": ["Morshoot.Core", "Unity.InputSystem", "UnityEngine.UI"],
     "autoReferenced": true
 }

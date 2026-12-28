@@ -9,6 +9,8 @@ namespace Morshoot.Game
         /// <summary>文字の中心から上下の端までの長さ</summary>
         public const float HalfHeight = 0.5f;
 
+        private const float HalfWidth = 0.4f;
+
         [SerializeField] private GameTuning _tuning;
         [SerializeField] private LineRenderer _strokePrefab;
         [SerializeField] private CodeLabel _label;
@@ -25,6 +27,15 @@ namespace Morshoot.Game
                 var y = transform.position.y;
                 return y - HalfHeight <= _tuning.Field.yMax && y + HalfHeight >= _tuning.Field.yMin;
             }
+        }
+
+        /// <summary>自機の当たり判定の円に触れていれば true。撃破が確定した敵には触れない。</summary>
+        public bool Touches(Vector2 center, float radius)
+        {
+            var offset = center - (Vector2)transform.position;
+            var half = new Vector2(HalfWidth, HalfHeight);
+            var nearest = Vector2.Max(-half, Vector2.Min(half, offset));
+            return !Target.IsDefeated && (offset - nearest).sqrMagnitude <= radius * radius;
         }
 
         /// <summary>生成の直後に、1回だけ呼ぶ。</summary>

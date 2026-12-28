@@ -5,6 +5,7 @@
         "Morshoot.Core",
         "Morshoot.Game",
         "Morshoot.Editor",
+        "UnityEngine.UI",
         "Unity.InputSystem",
         "Unity.InputSystem.TestFramework",
         "UnityEngine.TestRunner",

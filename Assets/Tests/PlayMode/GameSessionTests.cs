@@ -1,0 +1,223 @@
+using System.Collections;
+using System.Linq;
+using System.Reflection;
+using Morshoot.Game;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
+
+namespace Morshoot.Tests
+{
+    /// <summary>被弾から終了、再挑戦までを、実際のシーンで確かめる。</summary>
+    public class GameSessionTests : InputTestFixture
+    {
+        private Keyboard _keyboard;
+        private PlayerBody _player;
+        private EnemySpawner _spawner;
+        private GameSession _session;
+        private GameTuning _tuning;
+        private GameTuning _trialTuning;
+
+        public override void TearDown()
+        {
+            Object.DestroyImmediate(_trialTuning);
+            base.TearDown();
+        }
+
+        [UnityTest]
+        public IEnumerator 敵に触れると体力が1減り無敵の間は減らない()
+        {
+            yield return LoadGame();
+            Assert.That(_player.Life.Remaining, Is.EqualTo(_tuning.MaxLife));
+
+            var enemy = SpawnOnPlayer();
+            yield return null;
+            yield return null;
+            yield return null;
+
+            Assert.That(_player.Life.Remaining, Is.EqualTo(_tuning.MaxLife - 1));
+            Assert.That(ShownText(), Does.Contain($"LIFE  {_tuning.MaxLife - 1}"));
+            Assert.That(enemy != null, Is.True, "触れた敵が消えた");
+        }
+
+        [UnityTest]
+        public IEnumerator 無敵の間は点滅し終わると元に戻る()
+        {
+            yield return LoadGame();
+            var shape = _player.GetComponent<LineRenderer>();
+            var enemy = SpawnOnPlayer();
+            yield return null;
+            yield return null;
+            Object.Destroy(enemy.gameObject);
+
+            var hidden = 0;
+            var shown = 0;
+            while (_player.Life.IsInvincible(Time.time))
+            {
+                _ = shape.enabled ? shown++ : hidden++;
+                yield return null;
+            }
+
+            Assert.That(hidden, Is.Positive);
+            Assert.That(shown, Is.Positive);
+            yield return null;
+            yield return null;
+            Assert.That(shape.enabled, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator 当たり判定の円に届くまでは触れない()
+        {
+            yield return LoadGame();
+            var enemy = SpawnOnPlayer();
+            var center = (Vector2)enemy.transform.position;
+            var reach = _tuning.HitRadius;
+
+            Assert.That(enemy.Touches(center + new Vector2(0.4f + reach - 0.01f, 0), reach), Is.True);
+            Assert.That(enemy.Touches(center + new Vector2(0.4f + reach + 0.01f, 0), reach), Is.False);
+            Assert.That(enemy.Touches(center + new Vector2(0, 0.5f + reach - 0.01f), reach), Is.True);
+            Assert.That(enemy.Touches(center + new Vector2(0, -0.5f - reach - 0.01f), reach), Is.False);
+
+            // 角は円で判定する
+            Assert.That(enemy.Touches(center + new Vector2(0.4f + (reach * 0.9f), 0.5f + (reach * 0.9f)), reach), Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator 自機は設定した半径の円で敵に当たる()
+        {
+            yield return LoadGame();
+            var enemy = SpawnOnPlayer();
+            enemy.transform.position += Vector3.right * (0.4f + _tuning.HitRadius + 0.02f);
+            yield return null;
+            yield return null;
+            Assert.That(_player.Life.Remaining, Is.EqualTo(_tuning.MaxLife));
+
+            enemy.transform.position += Vector3.left * 0.04f;
+            yield return null;
+            yield return null;
+            Assert.That(_player.Life.Remaining, Is.EqualTo(_tuning.MaxLife - 1));
+        }
+
+        [UnityTest]
+        public IEnumerator 再生中に変えた無敵の長さがすぐ効く()
+        {
+            yield return LoadGame();
+            _trialTuning = Object.Instantiate(_tuning);
+            typeof(PlayerBody).GetField("_tuning", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(_player, _trialTuning);
+            SpawnOnPlayer();
+            yield return null;
+            yield return null;
+            Assert.That(_player.Life.Remaining, Is.EqualTo(_tuning.MaxLife - 1));
+
+            JsonUtility.FromJsonOverwrite("{\"_invincibleTime\":0}", _trialTuning);
+            yield return null;
+            yield return null;
+            Assert.That(_player.Life.Remaining, Is.LessThan(_tuning.MaxLife - 1));
+        }
+
+        [UnityTest]
+        public IEnumerator 撃破が確定した敵に触れても減らない()
+        {
+            yield return LoadGame();
+            var enemy = SpawnOnPlayer();
+            enemy.Target.Strike(Core.MorseSymbol.Dot);
+            Assert.That(enemy.Target.IsDefeated, Is.True);
+            yield return null;
+            yield return null;
+
+            Assert.That(_player.Life.Remaining, Is.EqualTo(_tuning.MaxLife));
+        }
+
+        [UnityTest]
+        public IEnumerator 体力が尽きると終わり専用のボタンで最初からになる()
+        {
+            yield return LoadGame();
+            _spawner.enabled = true;
+            _spawner.Spawn('O', _player.transform.position + (Vector3.up * 5)).enabled = false;
+            yield return null;
+            yield return null;
+            var marker = Object.FindAnyObjectByType<TargetMarker>().GetComponent<LineRenderer>();
+            Assert.That(marker.enabled, Is.True);
+
+            // 終わる前は、再挑戦のボタンが効かない
+            yield return Tap(_keyboard.enterKey);
+            Assert.That(_session != null, Is.True);
+
+            for (var i = 1; !_player.Life.IsGone; i++)
+            {
+                _player.Life.TakeHit(Time.time + (i * 100));
+            }
+
+            yield return null;
+            yield return null;
+            Assert.That(_session.IsOver, Is.True);
+            Assert.That(_player.gameObject.activeSelf, Is.False);
+            Assert.That(_spawner.enabled, Is.False);
+            Assert.That(marker.enabled, Is.False, "自機が消えた後も標的の枠が残っている");
+            Assert.That(ShownText(), Does.Contain("GAME OVER"));
+
+            // 符号を連打していても、再挑戦にはならず、弾も出ない
+            yield return Tap(_keyboard.spaceKey);
+            Assert.That(_session != null, Is.True);
+            Assert.That(Object.FindObjectsByType<Bullet>(), Is.Empty);
+
+            yield return Tap(_keyboard.enterKey);
+            yield return null;
+            FindObjects();
+            Assert.That(_session.IsOver, Is.False);
+            Assert.That(_player.Life.Remaining, Is.EqualTo(_tuning.MaxLife));
+            Assert.That(ShownText(), Does.Not.Contain("GAME OVER"));
+
+            yield return Tap(_keyboard.spaceKey);
+            Assert.That(Object.FindObjectsByType<Bullet>(), Is.Not.Empty, "再挑戦の後に符号を打てない");
+        }
+
+        private Enemy SpawnOnPlayer()
+        {
+            var enemy = _spawner.Spawn('E', _player.transform.position);
+            enemy.enabled = false;
+            return enemy;
+        }
+
+        private IEnumerator Tap(UnityEngine.InputSystem.Controls.ButtonControl button)
+        {
+            Press(button);
+            yield return null;
+            yield return null;
+            Release(button);
+            yield return null;
+            yield return null;
+        }
+
+        private static string ShownText()
+        {
+            return string.Join("\n", Object.FindObjectsByType<Text>().Select(text => text.text));
+        }
+
+        private IEnumerator LoadGame()
+        {
+            _keyboard = InputSystem.AddDevice<Keyboard>();
+            yield return SceneManager.LoadSceneAsync(0);
+            yield return null;
+            FindObjects();
+            _spawner.enabled = false;
+            foreach (var enemy in _spawner.Enemies)
+            {
+                Object.Destroy(enemy.gameObject);
+            }
+
+            yield return null;
+        }
+
+        private void FindObjects()
+        {
+            _player = Object.FindAnyObjectByType<PlayerBody>();
+            _spawner = Object.FindAnyObjectByType<EnemySpawner>();
+            _session = Object.FindAnyObjectByType<GameSession>();
+            _tuning = Resources.FindObjectsOfTypeAll<GameTuning>().Single();
+        }
+    }
+}
