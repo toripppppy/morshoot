@@ -10,6 +10,7 @@ namespace Morshoot.Core
     {
         private readonly double _dashThreshold;
         private double _dashAt;
+        private double _ignoreUntil = double.NegativeInfinity;
         private State _state = State.Up;
 
         public MorseKey(double dashThreshold)
@@ -31,7 +32,7 @@ namespace Morshoot.Core
 
         public void Press(double time)
         {
-            if (_state != State.Up)
+            if (_state != State.Up || time < _ignoreUntil)
             {
                 return;
             }
@@ -63,6 +64,14 @@ namespace Morshoot.Core
 
             _state = State.DashSent;
             return MorseSymbol.Dash;
+        }
+
+        /// <summary>
+        /// 誤入力の直後など、この時刻より前に押し始めた入力を無視する。離すのが後になっても、その1打は出ない。
+        /// </summary>
+        public void IgnorePressesUntil(double time)
+        {
+            _ignoreUntil = time;
         }
 
         /// <summary>画面の切り替えなどで離したことが分からなくなったとき、何も打たずに離した状態へ戻す。</summary>

@@ -138,6 +138,29 @@ namespace Morshoot.Tests
             Assert.That(key.Release(Start + 1.1), Is.EqualTo(MorseSymbol.Dot));
         }
 
+        [Test]
+        public void 無視の間に押し始めた入力は後で離しても出ない()
+        {
+            var key = new MorseKey(0.2);
+            key.IgnorePressesUntil(Start + 0.25);
+            key.Press(Start + 0.25 - Margin);
+
+            Assert.That(key.Tick(Start + 1), Is.Null);
+            Assert.That(key.Release(Start + 1.1), Is.Null);
+        }
+
+        [Test]
+        public void 無視が終わった瞬間から打てる()
+        {
+            var key = new MorseKey(0.2);
+            key.IgnorePressesUntil(Start + 0.25);
+            key.Press(Start + 0.1);
+            key.Release(Start + 0.15);
+
+            key.Press(Start + 0.25);
+            Assert.That(key.Release(Start + 0.3), Is.EqualTo(MorseSymbol.Dot));
+        }
+
         [TestCase(0)]
         [TestCase(-0.2)]
         [TestCase(double.NaN)]
