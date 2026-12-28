@@ -9,7 +9,6 @@ namespace Morshoot.Core
     public sealed class MorseKey
     {
         private readonly double _dashThreshold;
-        private double _dashAt;
         private double _ignoreUntil = double.NegativeInfinity;
         private State _state = State.Up;
 
@@ -30,6 +29,9 @@ namespace Morshoot.Core
             DashSent,
         }
 
+        /// <summary>最後の押下が長点になる時刻(押した時刻 + 境界)</summary>
+        public double DashAt { get; private set; }
+
         public void Press(double time)
         {
             if (_state != State.Up || time < _ignoreUntil)
@@ -37,7 +39,7 @@ namespace Morshoot.Core
                 return;
             }
 
-            _dashAt = time + _dashThreshold;
+            DashAt = time + _dashThreshold;
             _state = State.Held;
         }
 
@@ -51,13 +53,13 @@ namespace Morshoot.Core
                 return null;
             }
 
-            return time < _dashAt ? MorseSymbol.Dot : MorseSymbol.Dash;
+            return time < DashAt ? MorseSymbol.Dot : MorseSymbol.Dash;
         }
 
         /// <summary>押したまま境界に達していれば、長点を1回だけ返す。</summary>
         public MorseSymbol? Tick(double time)
         {
-            if (_state != State.Held || time < _dashAt)
+            if (_state != State.Held || time < DashAt)
             {
                 return null;
             }
