@@ -96,6 +96,7 @@
   "Morshoot.Tests.ScoreTests.標的がない1打は得点にもコンボにも影響しない": 1,
   "Morshoot.Tests.ScoreTests.誤入力でコンボと倍率が元に戻り得点と最大コンボは残る": 1,
   "Morshoot.Tests.SidetoneTests.シーンでは設定した高さの音を繰り返す": 1,
+  "Morshoot.Tests.SidetoneTests.テストの間はエディタが消音されている": 1,
   "Morshoot.Tests.SidetoneTests.一瞬の1打も鳴ってから止まる": 1,
   "Morshoot.Tests.SidetoneTests.押している間だけ鳴る": 1,
   "Morshoot.Tests.SidetoneTests.画面から離れると止まる": 1,

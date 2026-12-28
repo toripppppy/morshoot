@@ -54,6 +54,7 @@ unity command build run --target WebGL --output-path Builds/WebGL --confirm true
 
 - コマンドを探すときは `unity command --query <語>`、グループ内の引数を見るときは `unity command <グループ>`。
 - エディタが背面にあると更新が止まることがある。操作の前に `unity command editor set_auto_tick --enabled true` を実行し、終わったら `false` に戻す。
+- 動作確認で再生するときは、先に消音する。`unity command script eval --code 'UnityEditor.EditorUtility.audioMasterMute = true;'` を実行し、終わったら `false` に戻す。PlayMode テストの間は自動で消音される。
 - シーン、プレハブ、アセットの YAML は直接編集せず、エディタ経由で変更する。
 - 起動時にコンパイルエラーがあると Safe Mode になり、CLI がつながらない。`unity status` でエラーを確認し、コードを直す。
 

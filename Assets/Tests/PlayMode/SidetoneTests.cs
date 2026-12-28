@@ -18,6 +18,12 @@ namespace Morshoot.Tests
         private GameTuning _tuning;
         private GameTuning _trialTuning;
 
+        [Test]
+        public void テストの間はエディタが消音されている()
+        {
+            Assert.That(UnityEditor.EditorUtility.audioMasterMute, Is.True);
+        }
+
         [UnityTest]
         public IEnumerator 押している間だけ鳴る()
         {
