@@ -1,0 +1,32 @@
+{
+  "permissions": {
+    "ask": [
+      "Edit(/tools/**)",
+      "Edit(/.claude/hooks/**)",
+      "Edit(/.githooks/**)",
+      "Edit(/.claude/agents/**)",
+      "Edit(/.claude/settings.json)",
+      "Edit(/.claude/approved-test-changes.txt)",
+      "Edit(/.editorconfig)",
+      "Edit(/Directory.Build.props)",
+      "Edit(/Directory.Build.targets)"
+    ]
+  },
+  "hooks": {
+    "Stop": [
+      { "hooks": [{ "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/gate.py\" stop", "timeout": 590, "statusMessage": "品質チェックを実行中" }] }
+    ],
+    "PreToolUse": [
+      { "matcher": "Bash", "hooks": [{ "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/gate.py\" pre-bash", "timeout": 30 }] }
+    ],
+    "SubagentStart": [
+      { "matcher": "reviewer", "hooks": [{ "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/gate.py\" review-start", "timeout": 30 }] }
+    ],
+    "SubagentStop": [
+      { "matcher": "reviewer", "hooks": [{ "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/gate.py\" review-stop", "timeout": 30 }] }
+    ],
+    "UserPromptSubmit": [
+      { "hooks": [{ "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/gate.py\" prompt", "timeout": 30 }] }
+    ]
+  }
+}

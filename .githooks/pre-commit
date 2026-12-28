@@ -1,0 +1,4 @@
+#!/bin/sh
+# Claude Code からのコミットだけを検査する。ユーザー自身のコミットは止めない。
+[ -n "$CLAUDECODE" ] || exit 0
+exec python3 "$(git rev-parse --show-toplevel)/.claude/hooks/gate.py" git-commit

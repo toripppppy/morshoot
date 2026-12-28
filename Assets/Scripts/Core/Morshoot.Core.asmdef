@@ -1,0 +1,7 @@
+{
+    "name": "Morshoot.Core",
+    "rootNamespace": "Morshoot.Core",
+    "references": [],
+    "autoReferenced": true,
+    "noEngineReferences": true
+}
