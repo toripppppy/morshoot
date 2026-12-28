@@ -1,0 +1,47 @@
+# 6. 開発環境
+
+## 構成
+| 項目 | 内容 |
+|---|---|
+| Unity | 6000.7.1f1(URP 2D、Input System) |
+| Unity CLI | 常に最新版を使う(`unity self-update`) |
+| Pipeline パッケージ | `com.unity.pipeline`。CLI からエディタを操作するために使う |
+
+## Unity CLI の使い方 [決定]
+開いているエディタを CLI から操作し、実装のたびに次の順で確かめる。
+1. スクリプトをコンパイルし、エラーがないことを見る。
+2. テストを実行する。
+3. ゲームを再生し、画面を撮影して見た目を確かめる。
+
+コマンドの一覧は `unity command`、検索は `unity command --query <語>` で見られる。
+
+### 注意点
+- Pipeline パッケージは、公式ブログ(2026年7月)で実験的とされている。仕様が変わる可能性がある。
+- 任意の C# を実行できるため、手元の開発だけで使う。公開版には含めない。
+- ブラウザで動くゲームへの直接接続は、対応の記載を確認できていない。ブラウザ版は実際に遊んで確かめる。
+
+## 専用コマンド
+試作と一緒に、次の2つを作る。**[決定]** コマンド名と引数は **[仮]**。
+
+### 符号の自動演奏: `morse play --text TITAN`
+- 文字列を渡すと、正確な長短で符号入力を再現する。
+- 長さはエディタ内で制御する。CLI からキーを1つずつ送ると、通信のぶん時間がずれるため。
+- 長さのばらつきや誤打を混ぜられるようにし、慣れていない人の打ち方も試す。
+
+### プレイ中の数値調整: `tune get` / `tune set`
+- [長短の境界](02-morse-combat.md#長短の判定)、弾速、射程などを、再生中に変える。
+- 調整する数値は、1つの設定アセットに集める。
+- 気に入った値だけを保存し、仕様書にも反映する。
+
+どちらもエディタ専用のアセンブリに置き、ゲーム本体は Pipeline に依存させない。**[仮]**
+
+## ブランチ運用 [決定]
+`main <- feature/prototype`
+
+- 試作の作業は `feature/prototype` で行う。
+- [合否基準](01-overview.md#試作の合否基準-仮)を満たしたら、PR で `main` に取り込む。
+- Git LFS は使わない。大きな画像や音源を追加する段階で検討する。**[仮]**
+
+## 参考
+- [Meet the Unity CLI](https://unity.com/blog/meet-the-unity-cli)
+- [Unity Pipeline package and Unity CLI walkthrough](https://unity.com/resources/unity-pipeline-cli-technical-walkthrough)
