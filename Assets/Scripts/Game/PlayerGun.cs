@@ -8,15 +8,16 @@ using UnityEngine.InputSystem.LowLevel;
 namespace Morshoot.Game
 {
     /// <summary>符号のボタンを MorseGun につなぎ、打った弾を出す。</summary>
+    [RequireComponent(typeof(KeyInput))]
     public sealed class PlayerGun : MonoBehaviour
     {
         [SerializeField] private GameTuning _tuning;
-        [SerializeField] private InputActionReference _key;
         [SerializeField] private EnemySpawner _spawner;
         [SerializeField] private Bullet _bulletPrefab;
 
         private readonly List<(bool Pressed, double Time)> _inputs = new();
         private readonly List<TargetCandidate> _candidates = new();
+        private KeyInput _key;
         private MorseGun _gun;
         private double _inputTime;
 
@@ -28,8 +29,13 @@ namespace Morshoot.Game
 
         public bool IsLocked => _gun.IsLocked;
 
+        /// <summary>いま効いている、短点と長点の境界(秒)</summary>
+        public double DashThreshold => _gun.DashThreshold;
+
         private void Awake()
         {
+            _key = GetComponent<KeyInput>();
+
             // 見えている敵はすべて狙えるため、距離では絞らない
             _gun = new MorseGun(_tuning.DashThreshold, _tuning.ErrorLockout, double.PositiveInfinity);
         }
@@ -37,26 +43,18 @@ namespace Morshoot.Game
         private void OnEnable()
         {
             InputSystem.onBeforeUpdate += RecordInputTime;
-            _key.action.performed += OnPressed;
-            _key.action.canceled += OnReleased;
-            _key.action.Enable();
+            _key.Pressed += OnPressed;
+            _key.Released += OnReleased;
+            _key.Cancelled += CancelPress;
         }
 
         private void OnDisable()
         {
-            _key.action.Disable();
-            _key.action.performed -= OnPressed;
-            _key.action.canceled -= OnReleased;
+            _key.Pressed -= OnPressed;
+            _key.Released -= OnReleased;
+            _key.Cancelled -= CancelPress;
             InputSystem.onBeforeUpdate -= RecordInputTime;
             CancelPress();
-        }
-
-        private void OnApplicationFocus(bool focused)
-        {
-            if (!focused)
-            {
-                CancelPress();
-            }
         }
 
         private void Update()
@@ -91,14 +89,14 @@ namespace Morshoot.Game
             _inputTime = InputState.currentTime;
         }
 
-        private void OnPressed(InputAction.CallbackContext context)
+        private void OnPressed(double time)
         {
-            _inputs.Add((true, context.time));
+            _inputs.Add((true, time));
         }
 
-        private void OnReleased(InputAction.CallbackContext context)
+        private void OnReleased(double time)
         {
-            _inputs.Add((false, context.time));
+            _inputs.Add((false, time));
         }
 
         private void CancelPress()

@@ -4,6 +4,7 @@
     "references": [
         "Morshoot.Core",
         "Morshoot.Game",
+        "Morshoot.Editor",
         "Unity.InputSystem",
         "Unity.InputSystem.TestFramework",
         "UnityEngine.TestRunner",

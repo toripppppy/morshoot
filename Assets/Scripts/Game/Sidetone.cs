@@ -1,6 +1,5 @@
 using System;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace Morshoot.Game
 {
@@ -8,12 +7,12 @@ namespace Morshoot.Game
     /// 符号のボタンを押している間だけ、信号音を鳴らす。
     /// 鳴り始めを遅らせないため、音は無音のまま流し続け、音量だけを変える。
     /// </summary>
-    [RequireComponent(typeof(AudioSource))]
+    [RequireComponent(typeof(AudioSource), typeof(KeyInput))]
     public sealed class Sidetone : MonoBehaviour
     {
         [SerializeField] private GameTuning _tuning;
-        [SerializeField] private InputActionReference _key;
 
+        private KeyInput _key;
         private AudioSource _source;
         private AudioClip _clip;
         private int _frequency;
@@ -22,6 +21,7 @@ namespace Morshoot.Game
 
         private void Awake()
         {
+            _key = GetComponent<KeyInput>();
             _source = GetComponent<AudioSource>();
             _source.loop = true;
             _source.volume = 0;
@@ -29,16 +29,18 @@ namespace Morshoot.Game
 
         private void OnEnable()
         {
-            _key.action.performed += OnPressed;
-            _key.action.canceled += OnReleased;
+            _key.Pressed += OnPressed;
+            _key.Released += OnReleased;
+            _key.Cancelled += Silence;
             AudioSettings.OnAudioConfigurationChanged += OnAudioConfigurationChanged;
             StartTone();
         }
 
         private void OnDisable()
         {
-            _key.action.performed -= OnPressed;
-            _key.action.canceled -= OnReleased;
+            _key.Pressed -= OnPressed;
+            _key.Released -= OnReleased;
+            _key.Cancelled -= Silence;
             AudioSettings.OnAudioConfigurationChanged -= OnAudioConfigurationChanged;
             Silence();
             _source.Stop();
@@ -47,14 +49,6 @@ namespace Morshoot.Game
         private void OnDestroy()
         {
             Destroy(_clip);
-        }
-
-        private void OnApplicationFocus(bool focused)
-        {
-            if (!focused)
-            {
-                Silence();
-            }
         }
 
         private void Update()
@@ -97,7 +91,7 @@ namespace Morshoot.Game
             Destroy(old);
         }
 
-        private void OnPressed(InputAction.CallbackContext context)
+        private void OnPressed(double time)
         {
             _held = true;
 
@@ -105,7 +99,7 @@ namespace Morshoot.Game
             _soundUntil = Time.unscaledTime + _tuning.MinToneTime;
         }
 
-        private void OnReleased(InputAction.CallbackContext context)
+        private void OnReleased(double time)
         {
             _held = false;
         }

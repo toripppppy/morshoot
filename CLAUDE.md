@@ -63,7 +63,7 @@ unity command build run --target WebGL --output-path Builds/WebGL --confirm true
 |---|---|
 | `Assets/Scripts/Core/`(`Morshoot.Core`) | 判定のロジック。Unity に依存しない |
 | `Assets/Scripts/Game/`(`Morshoot.Game`) | 入力、表示、動き。判定は Core に任せる |
-| `Assets/Scripts/Editor/`(`Morshoot.Editor`) | 開発用コマンド。Unity CLI から `unity command tune` などで使う |
+| `Assets/Scripts/Editor/`(`Morshoot.Editor`) | 開発用コマンド。Unity CLI から `unity command tune`、`unity command morse play` として使う |
 | `Assets/Settings/GameTuning.asset` | 遊びながら調整する数値 |
 | `Assets/Tests/EditMode/`、`Assets/Tests/PlayMode/` | テスト |
 | `tools/check.py` | 品質チェック。Claude、reviewer、フックが共通で使う |
@@ -81,7 +81,7 @@ unity command build run --target WebGL --output-path Builds/WebGL --confirm true
 - **正誤の確定は発射時**: 弾の着弾は見た目の処理。最後の1打を撃った時点で、敵を標的から外す。
 - **打鍵の長さ**: フレーム数ではなく、入力の発生時刻で測る。
 - **調整する数値**: 1つの設定アセットに集める。
-- **開発用コマンド**: `tune` と `morse`(予定)はエディタ専用アセンブリに置く。ゲーム本体は `com.unity.pipeline` に依存させない。
+- **開発用コマンド**: `tune` と `morse` はエディタ専用アセンブリに置く。ゲーム本体は `com.unity.pipeline` に依存させない。
 
 ## ブランチ
 

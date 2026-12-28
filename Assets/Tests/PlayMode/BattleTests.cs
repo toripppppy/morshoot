@@ -313,6 +313,23 @@ namespace Morshoot.Tests
         }
 
         [UnityTest]
+        public IEnumerator 押している途中でフォーカスを失うとその1打は出ない()
+        {
+            yield return LoadGame();
+            var start = currentTime;
+            Press(_keyboard.spaceKey);
+            yield return null;
+            yield return null;
+
+            _gun.SendMessage("OnApplicationFocus", false);
+            currentTime = start + (_tuning.DashThreshold * 2);
+            yield return null;
+            yield return null;
+
+            Assert.That(Bullets(), Is.Empty);
+        }
+
+        [UnityTest]
         public IEnumerator 射程内に敵がいなければ弾は前へ飛んで消える()
         {
             yield return LoadGame();
