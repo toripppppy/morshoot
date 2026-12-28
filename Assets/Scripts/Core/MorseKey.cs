@@ -1,0 +1,74 @@
+using System;
+
+namespace Morshoot.Core
+{
+    /// <summary>
+    /// 1つのボタンの長短を、短点と長点に分ける。仕様: docs/core/02-morse-combat.md
+    /// 時刻は入力の発生時刻(秒)で渡す。フレームごとに、届いた入力を発生順に渡してから Tick を呼ぶ。
+    /// </summary>
+    public sealed class MorseKey
+    {
+        private readonly double _dashThreshold;
+        private double _dashAt;
+        private State _state = State.Up;
+
+        public MorseKey(double dashThreshold)
+        {
+            if (!(dashThreshold > 0))
+            {
+                throw new ArgumentOutOfRangeException(nameof(dashThreshold), dashThreshold, "境界は正の秒数にする");
+            }
+
+            _dashThreshold = dashThreshold;
+        }
+
+        private enum State
+        {
+            Up,
+            Held,
+            DashSent,
+        }
+
+        public void Press(double time)
+        {
+            if (_state != State.Up)
+            {
+                return;
+            }
+
+            _dashAt = time + _dashThreshold;
+            _state = State.Held;
+        }
+
+        /// <summary>境界より前に離すと短点になる。Tick より先に境界を超えて離した場合は長点になる。</summary>
+        public MorseSymbol? Release(double time)
+        {
+            var wasHeld = _state == State.Held;
+            _state = State.Up;
+            if (!wasHeld)
+            {
+                return null;
+            }
+
+            return time < _dashAt ? MorseSymbol.Dot : MorseSymbol.Dash;
+        }
+
+        /// <summary>押したまま境界に達していれば、長点を1回だけ返す。</summary>
+        public MorseSymbol? Tick(double time)
+        {
+            if (_state != State.Held || time < _dashAt)
+            {
+                return null;
+            }
+
+            _state = State.DashSent;
+            return MorseSymbol.Dash;
+        }
+
+        /// <summary>画面の切り替えなどで離したことが分からなくなったとき、何も打たずに離した状態へ戻す。</summary>
+        public void Cancel()
+        {
+            _state = State.Up;
+        }
+    }
+}

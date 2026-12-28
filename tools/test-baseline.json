@@ -2,5 +2,17 @@
   "Morshoot.Tests.MorseCodeTests.符号が国際モールス符号と一致する": 8,
   "Morshoot.Tests.MorseCodeTests.表にない文字は見つからない": 1,
   "Morshoot.Tests.MorseCodeTests.試作の文字は8文字だけ": 1,
+  "Morshoot.Tests.MorseKeyTests.フレームの間に境界に達して離しても長点になる": 2,
+  "Morshoot.Tests.MorseKeyTests.一度離せば次を打てる": 1,
+  "Morshoot.Tests.MorseKeyTests.取り消すと何も打たれず次を打てる": 1,
+  "Morshoot.Tests.MorseKeyTests.境界が正の数でなければ作れない": 3,
+  "Morshoot.Tests.MorseKeyTests.境界の直前に離すと短点になる": 2,
+  "Morshoot.Tests.MorseKeyTests.押したまま境界に達した瞬間に長点になる": 2,
+  "Morshoot.Tests.MorseKeyTests.押していなければ何も出ない": 1,
+  "Morshoot.Tests.MorseKeyTests.押している間に重ねて押しても最初の時刻で測る": 1,
+  "Morshoot.Tests.MorseKeyTests.押し続けても長点は1発だけで離しても何も出ない": 1,
+  "Morshoot.Tests.MorseKeyTests.遅いフレームでも離した時刻で短点と判定する": 1,
+  "Morshoot.Tests.MorseKeyTests.長点が出た後に取り消しても次を打てる": 1,
+  "Morshoot.Tests.MorseKeyTests.長点が出た後に重ねて押しても離すまで次は出ない": 1,
   "Morshoot.Tests.StartupTests.最初のシーンがカメラ付きで起動する": 1
 }
