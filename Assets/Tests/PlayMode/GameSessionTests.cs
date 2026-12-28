@@ -218,6 +218,70 @@ namespace Morshoot.Tests
             yield return null;
         }
 
+        [UnityTest]
+        public IEnumerator 結果画面に得点と正確さと文字ごとの誤りが出る()
+        {
+            yield return LoadGame();
+            var keeper = Object.FindAnyObjectByType<ScoreKeeper>();
+            Assert.That(ShownText(), Does.Not.Contain("ACCURACY"));
+
+            // 実際に撃った結果が記録に届くことを確かめる
+            var gun = Object.FindAnyObjectByType<PlayerGun>();
+            var enemy = _spawner.Spawn('E', new Vector2(0, 2), EnemyMotion.Straight);
+            yield return null;
+            yield return null;
+            Press(_keyboard.spaceKey);
+            yield return null;
+            currentTime += gun.DashThreshold / 2;
+            Release(_keyboard.spaceKey);
+            yield return null;
+            yield return null;
+            Assert.That(enemy == null || enemy.Target.IsDefeated, Is.True);
+            Assert.That(keeper.Keying.AccuracyPercent, Is.EqualTo(100));
+
+            Miss(keeper, 'T', 1);
+            Miss(keeper, 'A', 2);
+            _player.Life.TakeHit(Time.time);
+            _player.Life.TakeHit(Time.time + 100);
+            _player.Life.TakeHit(Time.time + 200);
+            yield return null;
+            yield return null;
+
+            Assert.That(ShownText(), Does.Contain("SCORE  100\nMAX COMBO  1\nACCURACY  25%\n\nMISTAKES\nA  .-  x2\nT  -  x1\n\nPRESS ENTER"));
+            Assert.That(ShownText(), Does.Not.Contain("LIFE"), "プレイ中の表示が結果に重なっている");
+        }
+
+        [UnityTest]
+        public IEnumerator 誤りがなければNONEと出て全文字を誤っても画面に収まる()
+        {
+            yield return LoadGame();
+            var keeper = Object.FindAnyObjectByType<ScoreKeeper>();
+            _spawner.Begin(StageScript.Parse(""));
+            yield return null;
+            yield return null;
+            Assert.That(ShownText(), Does.Contain("ACCURACY  -\n\nMISTAKES\nNONE\n"));
+
+            foreach (var letter in MorseCode.Letters)
+            {
+                Miss(keeper, letter, 100);
+            }
+
+            yield return null;
+            yield return null;
+            var message = Object.FindObjectsByType<Text>().Single(text => text.text.Contains("STAGE CLEAR"));
+            Assert.That(message.text, Does.Contain("O  ---  x100"));
+            Assert.That(message.preferredHeight, Is.LessThanOrEqualTo(message.rectTransform.rect.height));
+        }
+
+        private static void Miss(ScoreKeeper keeper, char letter, int count)
+        {
+            MorseCode.TryGet(letter, out var code);
+            for (var i = 0; i < count; i++)
+            {
+                keeper.Keying.Record(new Shot(MorseSymbol.Dot, new CodedTarget(code), StrikeResult.Rejected));
+            }
+        }
+
         private static string ShownText()
         {
             return string.Join("\n", Object.FindObjectsByType<Text>().Select(text => text.text));

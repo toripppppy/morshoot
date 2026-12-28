@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Morshoot.Core
 {
@@ -15,12 +16,19 @@ namespace Morshoot.Core
 
         public static bool TryGet(char letter, out IReadOnlyList<MorseSymbol> symbols)
         {
-            var code = Find(letter);
+            var code = Notation(letter);
             symbols = code == null ? null : Parse(code);
             return code != null;
         }
 
-        private static string Find(char letter)
+        /// <summary>符号表にある符号から、その文字を返す。</summary>
+        public static char LetterOf(IEnumerable<MorseSymbol> code)
+        {
+            return Letters.First(letter => Parse(Notation(letter)).SequenceEqual(code));
+        }
+
+        /// <summary>短点を「.」、長点を「-」で書いた符号。符号表になければ null</summary>
+        public static string Notation(char letter)
         {
             return letter switch
             {

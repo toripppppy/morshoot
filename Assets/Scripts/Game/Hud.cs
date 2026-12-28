@@ -1,3 +1,5 @@
+using System.Linq;
+using Morshoot.Core;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -14,8 +16,19 @@ namespace Morshoot.Game
 
         private void LateUpdate()
         {
-            _status.text = $"SCORE\n{_score.Score.Points}\n\nCOMBO  {_score.Score.Combo}\nx{_score.Multiplier}\n\nLIFE  {_player.Life.Remaining}";
-            _message.text = _session.IsOver ? $"{(_session.IsCleared ? "STAGE CLEAR" : "GAME OVER")}\n\nPRESS ENTER" : "";
+            // 結果に重なって読めなくなるため、終わったら消す
+            _status.text = _session.IsOver ? "" : $"SCORE\n{_score.Score.Points}\n\nCOMBO  {_score.Score.Combo}\nx{_score.Multiplier}\n\nLIFE  {_player.Life.Remaining}";
+            _message.text = _session.IsOver ? Result() : "";
+        }
+
+        /// <summary>結果画面。誤りの多い文字を、正しい符号と一緒に並べ、次に練習する文字が分かるようにする。</summary>
+        private string Result()
+        {
+            var accuracy = _score.Keying.AccuracyPercent is { } percent ? $"{percent}%" : "-";
+            var mistakes = _score.Keying.Mistakes.Select(mistake => $"{mistake.Letter}  {MorseCode.Notation(mistake.Letter)}  x{mistake.Count}");
+            return (_session.IsCleared ? "STAGE CLEAR" : "GAME OVER")
+                + $"\n<size=44>\nSCORE  {_score.Score.Points}\nMAX COMBO  {_score.Score.MaxCombo}\nACCURACY  {accuracy}"
+                + $"\n\nMISTAKES\n{string.Join("\n", mistakes.DefaultIfEmpty("NONE"))}\n\nPRESS ENTER</size>";
         }
     }
 }
