@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Morshoot.Core;
 using UnityEngine;
 
@@ -30,9 +31,12 @@ namespace Morshoot.Game
         }
 
         /// <summary>出現表の敵がボスまですべて出て、画面からいなくなったら true</summary>
-        public bool IsFinished => HasNoEnemyLeft && (_script.Boss == null || _bossAppeared);
+        public bool IsFinished => HasAllAppeared && Enemies.Count == 0;
 
-        private bool HasNoEnemyLeft => _next == _script.Spawns.Count && Enemies.Count == 0;
+        /// <summary>出現表の敵がボスまですべて出て、残りの撃破もすべて確定したら true。弾の着弾を待たない。</summary>
+        public bool IsWon => HasAllAppeared && Enemies.All(enemy => enemy.Target.IsDefeated);
+
+        private bool HasAllAppeared => _next == _script.Spawns.Count && (_script.Boss == null || _bossAppeared);
 
         private void Awake()
         {
@@ -57,7 +61,7 @@ namespace Morshoot.Game
                 Spawn(spawn.Letter, new Vector2(HorizontalPosition(spawn), _tuning.Field.yMax + Enemy.HalfHeight), spawn.Motion);
             }
 
-            if (!_bossAppeared && _script.Boss is { } boss && _elapsed >= boss.Time && HasNoEnemyLeft)
+            if (!_bossAppeared && _script.Boss is { } boss && _elapsed >= boss.Time && _next == _script.Spawns.Count && Enemies.Count == 0)
             {
                 _bossAppeared = true;
                 SpawnBoss(boss.Letters);

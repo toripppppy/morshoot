@@ -39,18 +39,18 @@ namespace Morshoot.Game
                 return;
             }
 
-            if (_player.Life.IsGone)
+            if (_spawner.IsWon)
+            {
+                // 最後の1打を撃った時点で勝ちが決まる。着弾を待つ間に弾に当たって負けないよう、残りの弾を消す
+                _shots.Clear();
+                IsOver = IsCleared = _spawner.IsFinished;
+            }
+            else if (_player.Life.IsGone)
             {
                 IsOver = true;
                 _player.gameObject.SetActive(false);
                 _spawner.enabled = false;
                 _shots.enabled = false;
-            }
-            else if (_spawner.IsFinished)
-            {
-                IsOver = true;
-                IsCleared = true;
-                _shots.Clear();
             }
         }
 

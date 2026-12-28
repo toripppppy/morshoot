@@ -31,6 +31,7 @@
   "Morshoot.Tests.BossTests.ボスは時間が来てもほかの敵がいなくなるまで出ない": 1,
   "Morshoot.Tests.BossTests.一度に何打も届いても続けて次の文字を打てる": 1,
   "Morshoot.Tests.BossTests.左の文字から順に狙い全部壊すとクリアになる": 1,
+  "Morshoot.Tests.BossTests.最後の1打を撃てば着弾の前に弾に当たっても負けない": 1,
   "Morshoot.Tests.BossTests.決めた高さで止まり文字と一緒に左右へ揺れる": 1,
   "Morshoot.Tests.BossTests.狙える文字から撃ち残り2文字で間隔が短くなる": 1,
   "Morshoot.Tests.BossTests.誤入力で戻るのはその文字だけで壊した文字は戻らない": 1,

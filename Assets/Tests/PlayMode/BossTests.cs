@@ -192,6 +192,49 @@ namespace Morshoot.Tests
             Assert.That(Time.time - start, Is.EqualTo(2).Within(0.2f));
         }
 
+        [UnityTest]
+        public IEnumerator 最後の1打を撃てば着弾の前に弾に当たっても負けない()
+        {
+            yield return LoadGame();
+            _spawner.Begin(StageScript.Parse("0 TI boss"));
+            _spawner.enabled = true;
+            yield return Until(() => _spawner.Enemies.Count == 2, 1);
+            for (var i = 0; _player.Life.Remaining > 1; i++)
+            {
+                _player.Life.TakeHit(Time.time - 1000 + (i * 100));
+            }
+
+            // まだ1文字残っている間は、勝ちにならず弾も残る
+            var boss = Object.FindAnyObjectByType<Boss>();
+            var last = _spawner.Enemies[1];
+            Defeat(boss, 1);
+            _shots.Fire(new Vector2(-3, 4));
+            yield return null;
+            yield return null;
+            Assert.That(_shots.Shots.Count, Is.EqualTo(1));
+
+            // 最後の1打と同じフレームに当たる弾と、後から届く弾
+            _shots.Fire(_player.transform.position);
+            Defeat(boss, 1);
+            for (var i = 0; i < 5; i++)
+            {
+                yield return null;
+                Assert.That(_session.IsOver, Is.False, "着弾の前に終わった");
+            }
+
+            Assert.That(_shots.Shots, Is.Empty);
+            Assert.That(_player.gameObject.activeSelf, Is.True);
+
+            foreach (var part in _spawner.Enemies)
+            {
+                part.Shatter();
+            }
+
+            Assert.That(last != null, Is.True);
+            yield return Until(() => _session.IsOver, 1);
+            Assert.That(_session.IsCleared, Is.True);
+        }
+
         /// <summary>弾が2発出るのを待ち、その間隔を _interval に入れる。1発目は狙える文字から出たことも確かめる。</summary>
         private IEnumerator MeasureInterval(Boss boss)
         {
