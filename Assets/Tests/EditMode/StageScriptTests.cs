@@ -32,6 +32,31 @@ namespace Morshoot.Tests
             Assert.That(spawns.Select(s => s.Offset), Is.EqualTo(new[] { -gap, 0, gap, -gap / 2, gap / 2 }).Within(0.0001f));
         }
 
+        [Test]
+        public void 最後の行にボスを書ける()
+        {
+            var script = StageScript.Parse("1 E straight 0.5\n2 TITAN boss\n# 終わり");
+
+            Assert.That(script.Boss, Is.EqualTo(new BossSpawn(2, "TITAN")));
+            Assert.That(script.Spawns.Count, Is.EqualTo(1));
+            Assert.That(StageScript.Parse("1 E straight 0.5").Boss, Is.Null);
+            Assert.That(() => StageScript.Parse("2 TITAN boss\n3 E straight 0.5"), Throws.TypeOf<FormatException>().With.Message.Contains("2行目"));
+        }
+
+        [Test]
+        public void ステージの最後はTITANで揺れても領域に収まる()
+        {
+            var tuning = AssetDatabase.LoadAssetAtPath<GameTuning>("Assets/Settings/GameTuning.asset");
+            var boss = Stage().Boss.Value;
+
+            Assert.That(boss, Is.EqualTo(new BossSpawn(135, "TITAN")));
+            var reach = StageScript.FormationOffset(boss.Letters.Length - 1, boss.Letters.Length) + 0.5f + tuning.BossSwayWidth;
+            Assert.That(reach, Is.LessThanOrEqualTo(tuning.Field.xMax));
+        }
+
+        [TestCase("1 E boss 0.5")]
+        [TestCase("1 TIX boss")]
+        [TestCase("0.5 E boss")]
         [TestCase("1 E straight")]
         [TestCase("1 E straight 0.5 0.5")]
         [TestCase("-1 E straight 0.5")]

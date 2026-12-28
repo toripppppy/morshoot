@@ -21,7 +21,8 @@ namespace Morshoot.Core
     }
 
     /// <summary>
-    /// ボタンの入力を、標的への1打に変える。フレームごとに UpdateCandidates、届いた入力(発生順)、Tick の順に呼ぶ。
+    /// ボタンの入力を、標的への1打に変える。フレームごとに、届いた入力(発生順)、Tick の順に呼ぶ。
+    /// 1打で標的が変わるため、どちらもその直前に UpdateCandidates を呼ぶ。
     /// </summary>
     public sealed class MorseGun
     {

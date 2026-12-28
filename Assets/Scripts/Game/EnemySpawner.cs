@@ -16,6 +16,7 @@ namespace Morshoot.Game
         private StageScript _script;
         private double _elapsed;
         private int _next;
+        private bool _bossAppeared;
 
         /// <summary>画面にいる敵。出現した順に並ぶ。</summary>
         public IReadOnlyList<Enemy> Enemies
@@ -27,8 +28,10 @@ namespace Morshoot.Game
             }
         }
 
-        /// <summary>出現表の敵がすべて出て、画面からいなくなったら true</summary>
-        public bool IsFinished => _next == _script.Spawns.Count && Enemies.Count == 0;
+        /// <summary>出現表の敵がボスまですべて出て、画面からいなくなったら true</summary>
+        public bool IsFinished => HasNoEnemyLeft && (_script.Boss == null || _bossAppeared);
+
+        private bool HasNoEnemyLeft => _next == _script.Spawns.Count && Enemies.Count == 0;
 
         private void Awake()
         {
@@ -41,6 +44,7 @@ namespace Morshoot.Game
             _script = script;
             _elapsed = 0;
             _next = 0;
+            _bossAppeared = false;
         }
 
         private void Update()
@@ -51,6 +55,31 @@ namespace Morshoot.Game
                 var spawn = _script.Spawns[_next];
                 Spawn(spawn.Letter, new Vector2(HorizontalPosition(spawn), _tuning.Field.yMax + Enemy.HalfHeight), spawn.Motion);
             }
+
+            if (!_bossAppeared && _script.Boss is { } boss && _elapsed >= boss.Time && HasNoEnemyLeft)
+            {
+                _bossAppeared = true;
+                SpawnBoss(boss.Letters);
+            }
+        }
+
+        /// <summary>文字を横に並べたボスを出す。</summary>
+        public Boss SpawnBoss(string letters)
+        {
+            var boss = new GameObject("Boss").AddComponent<Boss>();
+            boss.transform.SetParent(transform);
+            boss.transform.position = new Vector3(0, _tuning.Field.yMax + Enemy.HalfHeight);
+            var parts = new Enemy[letters.Length];
+            for (var i = 0; i < letters.Length; i++)
+            {
+                parts[i] = Instantiate(_enemyPrefab, boss.transform);
+                parts[i].transform.localPosition = new Vector3(StageScript.FormationOffset(i, letters.Length), 0);
+                parts[i].SpawnAsPart(letters[i], boss);
+                _enemies.Add(parts[i]);
+            }
+
+            boss.Begin(_tuning, _shots, parts);
+            return boss;
         }
 
         /// <summary>敵を1体出す。</summary>

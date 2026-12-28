@@ -64,9 +64,10 @@ namespace Morshoot.Game
             _gun.DashThreshold = _tuning.DashThreshold;
             _gun.ErrorLockout = _tuning.ErrorLockout;
 
-            UpdateCandidates();
             foreach (var (pressed, time) in _inputs)
             {
+                // 1打ごとに選び直す。1フレームに何打も届いても、ボスの次の文字を続けて打てるようにするため。
+                UpdateCandidates();
                 if (pressed)
                 {
                     _gun.Press(time);
@@ -78,6 +79,8 @@ namespace Morshoot.Game
             }
 
             _inputs.Clear();
+
+            UpdateCandidates();
 
             // いまの時刻ではなく、入力を取り込んだ時刻を渡す。
             // 取り込んだ後に離されたボタンを、先に長点と判定しないため。
@@ -111,7 +114,7 @@ namespace Morshoot.Game
             _candidates.Clear();
             foreach (var enemy in _spawner.Enemies)
             {
-                if (!enemy.IsInField)
+                if (!enemy.IsTargetable)
                 {
                     continue;
                 }

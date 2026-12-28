@@ -17,6 +17,7 @@ namespace Morshoot.Game
 
         private EnemyMotion _motion;
         private EnemyShots _shots;
+        private Boss _boss;
         private float _age;
         private float _stayed;
         private float _sinceShot;
@@ -35,6 +36,9 @@ namespace Morshoot.Game
             }
         }
 
+        /// <summary>いま狙えるなら true。ボスの文字は、順番が来るまで狙えない。</summary>
+        public bool IsTargetable => IsInField && (_boss == null || _boss.OpenPart == this);
+
         /// <summary>自機の当たり判定の円に触れていれば true。撃破が確定した敵には触れない。</summary>
         public bool Touches(Vector2 center, float radius)
         {
@@ -47,14 +51,26 @@ namespace Morshoot.Game
         /// <summary>生成の直後に、1回だけ呼ぶ。</summary>
         public void Spawn(char letter, EnemyMotion motion, EnemyShots shots)
         {
+            _motion = motion;
+            _shots = shots;
+            Show(letter);
+        }
+
+        /// <summary>生成の直後に、Spawn の代わりに1回だけ呼ぶ。自分では動かず、ボスに付いて動く。</summary>
+        public void SpawnAsPart(char letter, Boss boss)
+        {
+            _boss = boss;
+            Show(letter);
+        }
+
+        private void Show(char letter)
+        {
             if (!MorseCode.TryGet(letter, out var code))
             {
                 throw new System.ArgumentOutOfRangeException(nameof(letter), letter, "符号表にない文字");
             }
 
             Letter = letter;
-            _motion = motion;
-            _shots = shots;
             Target = new CodedTarget(code);
             foreach (var stroke in LineShapes.Letter(letter))
             {
@@ -72,6 +88,11 @@ namespace Morshoot.Game
 
         private void Update()
         {
+            if (_boss != null)
+            {
+                return;
+            }
+
             if (_motion == EnemyMotion.Shooter && transform.position.y <= _tuning.ShooterStop && _stayed < _tuning.ShooterStay)
             {
                 StayAndShoot();

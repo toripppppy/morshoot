@@ -54,6 +54,20 @@ namespace Morshoot.Game
         [SerializeField, Min(0.1f)] private float _shotSpeed = 3;
         [SerializeField, Min(0.01f)] private float _shotRadius = 0.15f;
 
+        [Header("ボス")]
+        [Tooltip("ボスが止まる、領域の上端からの距離")]
+        [SerializeField, Range(0.5f, 6)] private float _bossDepth = 2.5f;
+        [Tooltip("中心から左右に揺れる距離")]
+        [SerializeField, Range(0, 3)] private float _bossSwayWidth = 1.2f;
+        [Tooltip("1往復する時間(秒)")]
+        [SerializeField, Min(0.5f)] private float _bossSwayPeriod = 8;
+        [Tooltip("撃つ間隔(秒)")]
+        [SerializeField, Min(0.1f)] private float _bossShotInterval = 2.4f;
+        [Tooltip("残りの文字が少なくなった後に、撃つ間隔(秒)")]
+        [SerializeField, Min(0.1f)] private float _bossAngryShotInterval = 1.4f;
+        [Tooltip("撃つ間隔が短くなる、残りの文字数")]
+        [SerializeField, Min(0)] private int _bossAngryParts = 2;
+
         [Header("得点")]
         [Tooltip("符号1打あたりの基本点")]
         [SerializeField, Min(0)] private int _pointsPerSymbol = 100;
@@ -106,6 +120,19 @@ namespace Morshoot.Game
         public float ShotSpeed => _shotSpeed;
 
         public float ShotRadius => _shotRadius;
+
+        /// <summary>ボスが止まる高さ</summary>
+        public float BossStop => Field.yMax - _bossDepth;
+
+        public float BossSwayWidth => _bossSwayWidth;
+
+        public float BossSwayPeriod => _bossSwayPeriod;
+
+        public float BossShotInterval => _bossShotInterval;
+
+        public float BossAngryShotInterval => _bossAngryShotInterval;
+
+        public int BossAngryParts => _bossAngryParts;
 
         public ScoreRules ScoreRules => new(_pointsPerSymbol, _comboPerMultiplier, _maxMultiplier);
 

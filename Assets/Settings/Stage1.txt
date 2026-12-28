@@ -1,5 +1,6 @@
 # 秒 文字 動き 左右の位置(0が左端、1が右端)。仕様: docs/core/04-stage-and-progression.md
 # 動きは straight(直進)、weave(蛇行)、shooter(上部で止まって撃つ)。2文字以上を続けて書くと、横一列の隊列になる。
+# 最後の行の boss はボス。ほかの敵がいなくなるまで待ってから出る。
 
 # 区間1: E T
 1     E     straight  0.5
@@ -61,3 +62,6 @@
 125   A     straight  0.8
 127   TIME  weave     0.5
 133   SOS   straight  0.5
+
+# ボス
+135   TITAN boss

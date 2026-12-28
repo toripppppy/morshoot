@@ -43,58 +43,106 @@ namespace Morshoot.Core
         public float Offset { get; }
     }
 
+    /// <summary>ステージの最後に出るボス</summary>
+    public readonly struct BossSpawn
+    {
+        public BossSpawn(double time, string letters)
+        {
+            Time = time;
+            Letters = letters;
+        }
+
+        /// <summary>早くてもこの秒数までは出ない。ほかの敵が残っていれば、いなくなるまで待つ。</summary>
+        public double Time { get; }
+
+        public string Letters { get; }
+    }
+
     /// <summary>
     /// ステージの出現表。1行に「秒 文字 動き 左右の位置」を書く。2文字以上なら横一列の隊列になる。
+    /// 最後の行には「秒 文字 boss」でボスを書ける。
     /// </summary>
     public sealed class StageScript
     {
         /// <summary>隊列の文字の間隔</summary>
         public const float FormationSpacing = 1.2f;
 
-        private StageScript(IReadOnlyList<EnemySpawn> spawns)
+        private const string BossWord = "boss";
+
+        private StageScript(IReadOnlyList<EnemySpawn> spawns, BossSpawn? boss)
         {
             Spawns = spawns;
+            Boss = boss;
         }
 
         /// <summary>早い順に並んだ出現</summary>
         public IReadOnlyList<EnemySpawn> Spawns { get; }
 
+        /// <summary>いなければ null</summary>
+        public BossSpawn? Boss { get; }
+
+        /// <summary>隊列の文字が、中心から左右にずれる距離</summary>
+        public static float FormationOffset(int index, int count)
+        {
+            return (index - ((count - 1) / 2f)) * FormationSpacing;
+        }
+
         /// <summary>「#」から行末まではコメント。書き方の誤りは、行番号を付けて FormatException にする。</summary>
         public static StageScript Parse(string text)
         {
             var spawns = new List<EnemySpawn>();
+            BossSpawn? boss = null;
             var lines = text.Split('\n');
             for (var i = 0; i < lines.Length; i++)
             {
                 var words = lines[i].Split('#')[0].Split((char[])null, StringSplitOptions.RemoveEmptyEntries);
-                if (words.Length > 0)
+                if (words.Length == 0)
+                {
+                    continue;
+                }
+
+                Require(boss == null, i + 1, "ボスは最後の行に書く");
+                if (words.Length == 3 && words[2].Equals(BossWord, StringComparison.OrdinalIgnoreCase))
+                {
+                    boss = new BossSpawn(ParseTime(words[0], i + 1, spawns), ParseLetters(words[1], i + 1));
+                }
+                else
                 {
                     AddLine(words, i + 1, spawns);
                 }
             }
 
-            return new StageScript(spawns);
+            return new StageScript(spawns, boss);
         }
 
         private static void AddLine(string[] words, int line, List<EnemySpawn> spawns)
         {
             Require(words.Length == 4, line, "「秒 文字 動き 左右の位置」の4つを書く");
-            Require(TryParse(words[0], out var time) && time >= 0, line, $"秒は0以上の数にする: {words[0]}");
-            Require(spawns.Count == 0 || time >= spawns[^1].Time, line, "早い順に並べる");
+            var time = ParseTime(words[0], line, spawns);
             Require(TryParse(words[3], out var position) && position >= 0 && position <= 1, line, $"左右の位置は0から1にする: {words[3]}");
 
             var isMotion = Enum.TryParse<EnemyMotion>(words[2], true, out var motion) && !char.IsDigit(words[2][0]);
             Require(isMotion, line, $"知らない動き: {words[2]}。使える動き: {string.Join(", ", Enum.GetNames(typeof(EnemyMotion)))}");
 
-            var letters = words[1];
-            var unknown = letters.Where(letter => !MorseCode.TryGet(letter, out _)).ToArray();
-            Require(unknown.Length == 0, line, $"符号表にない文字: {new string(unknown)}。使える文字: {MorseCode.Letters}");
-
+            var letters = ParseLetters(words[1], line);
             for (var i = 0; i < letters.Length; i++)
             {
-                var offset = (i - ((letters.Length - 1) / 2f)) * FormationSpacing;
-                spawns.Add(new EnemySpawn(time, letters[i], motion, (float)position, offset));
+                spawns.Add(new EnemySpawn(time, letters[i], motion, (float)position, FormationOffset(i, letters.Length)));
             }
+        }
+
+        private static double ParseTime(string word, int line, List<EnemySpawn> spawns)
+        {
+            Require(TryParse(word, out var time) && time >= 0, line, $"秒は0以上の数にする: {word}");
+            Require(spawns.Count == 0 || time >= spawns[^1].Time, line, "早い順に並べる");
+            return time;
+        }
+
+        private static string ParseLetters(string word, int line)
+        {
+            var unknown = word.Where(letter => !MorseCode.TryGet(letter, out _)).ToArray();
+            Require(unknown.Length == 0, line, $"符号表にない文字: {new string(unknown)}。使える文字: {MorseCode.Letters}");
+            return word;
         }
 
         private static bool TryParse(string word, out double value)
