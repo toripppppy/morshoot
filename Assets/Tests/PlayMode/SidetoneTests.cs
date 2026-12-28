@@ -16,6 +16,7 @@ namespace Morshoot.Tests
         private Sidetone _sidetone;
         private AudioSource _source;
         private GameTuning _tuning;
+        private GameTuning _trialTuning;
 
         [UnityTest]
         public IEnumerator 押している間だけ鳴る()
@@ -92,14 +93,17 @@ namespace Morshoot.Tests
             Assert.That(CountRises(_source.clip), Is.EqualTo(_tuning.ToneFrequency));
 
             // 元の設定アセットを変えないよう、写しの高さを変えて読ませる
-            var tuning = Object.Instantiate(_tuning);
+            var tuning = _trialTuning = Object.Instantiate(_tuning);
             JsonUtility.FromJsonOverwrite("{\"_toneFrequency\":730}", tuning);
             typeof(Sidetone).GetField("_tuning", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(_sidetone, tuning);
+            yield return null;
+            yield return null;
+            Assert.That(_source.isPlaying, Is.True);
+            Assert.That(CountRises(_source.clip), Is.EqualTo(730), "再生中に変えた高さが反映されない");
+
             AudioSettings.Reset(AudioSettings.GetConfiguration());
             yield return null;
-            var rises = CountRises(_source.clip);
-            Object.Destroy(tuning);
-            Assert.That(rises, Is.EqualTo(730));
+            Assert.That(CountRises(_source.clip), Is.EqualTo(730));
         }
 
         [TestCase(600, 48000)]
@@ -136,6 +140,12 @@ namespace Morshoot.Tests
         {
             var samples = Samples(clip);
             return samples.Where((x, i) => x < -0.0001f && samples[(i + 1) % samples.Length] >= -0.0001f).Count();
+        }
+
+        public override void TearDown()
+        {
+            Object.DestroyImmediate(_trialTuning);
+            base.TearDown();
         }
 
         private IEnumerator LoadGame()

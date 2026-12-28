@@ -16,6 +16,7 @@ namespace Morshoot.Game
 
         private AudioSource _source;
         private AudioClip _clip;
+        private int _frequency;
         private bool _held;
         private float _soundUntil;
 
@@ -58,6 +59,11 @@ namespace Morshoot.Game
 
         private void Update()
         {
+            if (_frequency != _tuning.ToneFrequency)
+            {
+                StartTone();
+            }
+
             _source.volume = _held || Time.unscaledTime < _soundUntil ? _tuning.ToneVolume : 0;
         }
 
@@ -84,7 +90,8 @@ namespace Morshoot.Game
         private void StartTone()
         {
             var old = _clip;
-            _clip = CreateTone(_tuning.ToneFrequency, AudioSettings.outputSampleRate);
+            _frequency = _tuning.ToneFrequency;
+            _clip = CreateTone(_frequency, AudioSettings.outputSampleRate);
             _source.clip = _clip;
             _source.Play();
             Destroy(old);

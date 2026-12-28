@@ -110,6 +110,29 @@ namespace Morshoot.Tests
             Assert.That(gun.Release(Start + 1), Is.Null);
         }
 
+        [Test]
+        public void 境界を変えると次に押したときから効く()
+        {
+            var gun = Gun();
+            gun.Press(Start);
+            gun.DashThreshold = Threshold / 2;
+            AssertShot(gun.Release(Start + Threshold - Margin), MorseSymbol.Dot, null, null);
+
+            gun.Press(Start + 1);
+            AssertShot(gun.Release(Start + 1 + (Threshold / 2) + Margin), MorseSymbol.Dash, null, null);
+        }
+
+        [Test]
+        public void 境界と無視の長さは後からでも不正な値にできない()
+        {
+            var gun = Gun();
+
+            Assert.That(() => gun.DashThreshold = 0, Throws.TypeOf<ArgumentOutOfRangeException>());
+            Assert.That(() => gun.ErrorLockout = -1, Throws.TypeOf<ArgumentOutOfRangeException>());
+            Assert.That(gun.DashThreshold, Is.EqualTo(Threshold));
+            Assert.That(gun.ErrorLockout, Is.EqualTo(Lockout));
+        }
+
         [TestCase(-0.1)]
         [TestCase(double.NaN)]
         public void 無視する長さが負では作れない(double lockout)

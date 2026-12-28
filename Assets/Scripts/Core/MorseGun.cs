@@ -27,18 +27,29 @@ namespace Morshoot.Core
     {
         private readonly MorseKey _key;
         private readonly Targeting _targeting;
-        private readonly double _errorLockout;
+        private double _errorLockout;
 
         public MorseGun(double dashThreshold, double errorLockout, double range)
         {
-            if (!(errorLockout >= 0))
-            {
-                throw new ArgumentOutOfRangeException(nameof(errorLockout), errorLockout, "無視する長さは0秒以上にする");
-            }
-
             _key = new MorseKey(dashThreshold);
             _targeting = new Targeting(range);
-            _errorLockout = errorLockout;
+            ErrorLockout = errorLockout;
+        }
+
+        /// <summary>短点と長点の境界(秒)。変えると、次に押したときから効く。</summary>
+        public double DashThreshold
+        {
+            get => _key.DashThreshold;
+            set => _key.DashThreshold = value;
+        }
+
+        /// <summary>誤入力の直後に入力を無視する長さ(秒)</summary>
+        public double ErrorLockout
+        {
+            get => _errorLockout;
+            set => _errorLockout = value >= 0
+                ? value
+                : throw new ArgumentOutOfRangeException(nameof(value), value, "無視する長さは0秒以上にする");
         }
 
         public CodedTarget CurrentTarget => _targeting.Current;

@@ -1,3 +1,5 @@
+using System.Linq;
+using Morshoot.Core;
 using UnityEngine;
 
 namespace Morshoot.Game
@@ -24,7 +26,7 @@ namespace Morshoot.Game
         [SerializeField, Range(0, 2)] private float _keyedCodeLinger = 0.4f;
 
         [Header("信号音")]
-        [Tooltip("音の高さ(Hz)。再生を始めたときに反映する")]
+        [Tooltip("音の高さ(Hz)")]
         [SerializeField, Range(200, 1200)] private int _toneFrequency = 600;
         [SerializeField, Range(0, 1)] private float _toneVolume = 0.25f;
         [Tooltip("ごく短い1打でも鳴らす長さ(秒)")]
@@ -64,5 +66,20 @@ namespace Morshoot.Game
         public float SpawnInterval => _spawnInterval;
 
         public string SpawnLetters => _spawnLetters;
+
+        /// <summary>1つずつの範囲だけでは分からない問題を返す。なければ null</summary>
+        public string FindProblem()
+        {
+            // 敵は領域の左右の端から1ずつ内側に出る
+            if (_fieldSize.x < 3 || _fieldSize.y < 3)
+            {
+                return "プレイ領域は縦横とも3以上にする";
+            }
+
+            var unknown = _spawnLetters.Where(letter => !MorseCode.TryGet(letter, out _)).ToArray();
+            return unknown.Length > 0
+                ? $"符号表にない文字がある: {new string(unknown)}。使える文字: {MorseCode.Letters}"
+                : null;
+        }
     }
 }

@@ -8,18 +8,13 @@ namespace Morshoot.Core
     /// </summary>
     public sealed class MorseKey
     {
-        private readonly double _dashThreshold;
+        private double _dashThreshold;
         private double _ignoreUntil = double.NegativeInfinity;
         private State _state = State.Up;
 
         public MorseKey(double dashThreshold)
         {
-            if (!(dashThreshold > 0))
-            {
-                throw new ArgumentOutOfRangeException(nameof(dashThreshold), dashThreshold, "境界は正の秒数にする");
-            }
-
-            _dashThreshold = dashThreshold;
+            DashThreshold = dashThreshold;
         }
 
         private enum State
@@ -27,6 +22,15 @@ namespace Morshoot.Core
             Up,
             Held,
             DashSent,
+        }
+
+        /// <summary>短点と長点の境界(秒)。変えると、次に押したときから効く。</summary>
+        public double DashThreshold
+        {
+            get => _dashThreshold;
+            set => _dashThreshold = value > 0
+                ? value
+                : throw new ArgumentOutOfRangeException(nameof(value), value, "境界は正の秒数にする");
         }
 
         /// <summary>最後の押下が長点になる時刻(押した時刻 + 境界)</summary>

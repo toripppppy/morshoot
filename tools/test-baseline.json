@@ -1,6 +1,7 @@
 {
   "Morshoot.Tests.BattleTests.ゲームパッドの南ボタンでも打てる": 1,
   "Morshoot.Tests.BattleTests.入力を取り込んだ後に時間が過ぎても長点と決めつけない": 1,
+  "Morshoot.Tests.BattleTests.再生中に変えた境界と無視の長さがすぐ効く": 1,
   "Morshoot.Tests.BattleTests.出現した瞬間から一番遠い敵でも狙える": 1,
   "Morshoot.Tests.BattleTests.射程内に敵がいなければ弾は前へ飛んで消える": 1,
   "Morshoot.Tests.BattleTests.打った符号が自機の横に並び打ち終えると少し残って消える": 1,
@@ -37,6 +38,8 @@
   "Morshoot.Tests.MorseCodeTests.符号が国際モールス符号と一致する": 8,
   "Morshoot.Tests.MorseCodeTests.表にない文字は見つからない": 1,
   "Morshoot.Tests.MorseCodeTests.試作の文字は8文字だけ": 1,
+  "Morshoot.Tests.MorseGunTests.境界と無視の長さは後からでも不正な値にできない": 1,
+  "Morshoot.Tests.MorseGunTests.境界を変えると次に押したときから効く": 1,
   "Morshoot.Tests.MorseGunTests.押している間に標的が変わると打った時点の標的に当たる": 1,
   "Morshoot.Tests.MorseGunTests.押下を取り消すと弾は出ない": 1,
   "Morshoot.Tests.MorseGunTests.標的がなくても弾は出て無視は始まらない": 1,
@@ -79,5 +82,12 @@
   "Morshoot.Tests.TargetingTests.打ち始める前はより近い標的に切り替わる": 1,
   "Morshoot.Tests.TargetingTests.撃破すると着弾を待たずに次の標的を狙う": 1,
   "Morshoot.Tests.TargetingTests.標的がなければ何も打たない": 1,
-  "Morshoot.Tests.TargetingTests.誤ると固定が解けて一番近い標的を選び直す": 1
+  "Morshoot.Tests.TargetingTests.誤ると固定が解けて一番近い標的を選び直す": 1,
+  "Morshoot.Tests.TuningStoreTests.ない名前を指定すると使える名前を伝える": 1,
+  "Morshoot.Tests.TuningStoreTests.使えない値は断り元の値を保つ": 9,
+  "Morshoot.Tests.TuningStoreTests.変えた値はすぐ読めるがファイルには書かれない": 1,
+  "Morshoot.Tests.TuningStoreTests.整数と組と文字列も変えられる": 1,
+  "Morshoot.Tests.TuningStoreTests.設定の数値がすべて並び範囲も分かる": 1,
+  "Morshoot.Tests.TuningStoreTests.選んだ値だけを保存し残りは試したままにする": 1,
+  "Morshoot.Tests.TuningStoreTests.選んだ値だけを保存済みの値に戻す": 1
 }

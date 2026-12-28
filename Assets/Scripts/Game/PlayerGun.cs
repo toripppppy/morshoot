@@ -61,6 +61,10 @@ namespace Morshoot.Game
 
         private void Update()
         {
+            // 再生中に数値を調整できるよう、毎フレーム読み直す
+            _gun.DashThreshold = _tuning.DashThreshold;
+            _gun.ErrorLockout = _tuning.ErrorLockout;
+
             UpdateCandidates();
             foreach (var (pressed, time) in _inputs)
             {

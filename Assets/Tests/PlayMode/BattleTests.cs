@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Linq;
+using System.Reflection;
 using Morshoot.Core;
 using Morshoot.Game;
 using NUnit.Framework;
@@ -21,6 +22,7 @@ namespace Morshoot.Tests
         private PlayerGun _gun;
         private GameTuning _tuning;
         private Action _afterInput;
+        private GameTuning _trialTuning;
 
         [UnityTest]
         public IEnumerator 短く押すと短点が飛び着弾した時に敵が消える()
@@ -284,6 +286,30 @@ namespace Morshoot.Tests
             {
                 Assert.That(line.bounds.max.x, Is.LessThan(edge), "自機か領域の端に重なっている");
             }
+        }
+
+        [UnityTest]
+        public IEnumerator 再生中に変えた境界と無視の長さがすぐ効く()
+        {
+            yield return LoadGame();
+            var enemy = SpawnAbovePlayer('E', 8);
+            var tuning = _trialTuning = Object.Instantiate(_tuning);
+            typeof(PlayerGun).GetField("_tuning", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(_gun, tuning);
+            JsonUtility.FromJsonOverwrite("{\"_dashThreshold\":0.5,\"_errorLockout\":0}", tuning);
+            yield return null;
+
+            yield return Tap(0.4);
+            Assert.That(Bullets().Single().Symbol, Is.EqualTo(MorseSymbol.Dot));
+            yield return WaitForBullets();
+
+            JsonUtility.FromJsonOverwrite("{\"_dashThreshold\":0.05,\"_errorLockout\":1}", tuning);
+            enemy = SpawnAbovePlayer('E', 8);
+            yield return null;
+            yield return Tap(0.1);
+            Assert.That(Bullets().Single().Symbol, Is.EqualTo(MorseSymbol.Dash));
+            yield return Tap(0.01);
+            Assert.That(Bullets().Length, Is.EqualTo(1), "誤入力の直後の入力が無視されていない");
+            Assert.That(enemy.Target.IsDefeated, Is.False);
         }
 
         [UnityTest]
@@ -561,6 +587,7 @@ namespace Morshoot.Tests
             Time.timeScale = 1;
             InputSystem.onAfterUpdate -= _afterInput;
             _afterInput = null;
+            Object.DestroyImmediate(_trialTuning);
             base.TearDown();
         }
 
