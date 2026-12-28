@@ -21,6 +21,13 @@ namespace Morshoot.Game
         [Tooltip("弾がプレイ領域の下から上まで飛ぶ時間(秒)")]
         [SerializeField, Range(0.05f, 2)] private float _bulletFlightTime = 0.5f;
 
+        [Header("信号音")]
+        [Tooltip("音の高さ(Hz)。再生を始めたときに反映する")]
+        [SerializeField, Range(200, 1200)] private int _toneFrequency = 600;
+        [SerializeField, Range(0, 1)] private float _toneVolume = 0.25f;
+        [Tooltip("ごく短い1打でも鳴らす長さ(秒)")]
+        [SerializeField, Range(0, 0.1f)] private float _minToneTime = 0.04f;
+
         [Header("敵")]
         [SerializeField, Min(0.1f)] private float _enemySpeed = 1.2f;
         [SerializeField, Min(0.1f)] private float _spawnInterval = 2;
@@ -41,6 +48,12 @@ namespace Morshoot.Game
 
         /// <summary>弾が1秒に進む距離</summary>
         public float BulletSpeed => _fieldSize.y / _bulletFlightTime;
+
+        public int ToneFrequency => _toneFrequency;
+
+        public float ToneVolume => _toneVolume;
+
+        public float MinToneTime => _minToneTime;
 
         public float EnemySpeed => _enemySpeed;
 

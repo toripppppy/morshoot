@@ -18,6 +18,9 @@ MonoBehaviour:
   _dashThreshold: 0.15
   _errorLockout: 0
   _bulletFlightTime: 0.5
+  _toneFrequency: 600
+  _toneVolume: 0.25
+  _minToneTime: 0.04
   _enemySpeed: 1.2
   _spawnInterval: 2
   _spawnLetters: ETETIANIANMSOMSO
