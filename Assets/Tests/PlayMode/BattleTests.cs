@@ -174,7 +174,7 @@ namespace Morshoot.Tests
         public IEnumerator 射程内に敵がいなければ弾は前へ飛んで消える()
         {
             yield return LoadGame();
-            var enemy = SpawnAbovePlayer('E', _tuning.Range + 1);
+            var enemy = _spawner.Spawn('E', new Vector2(0, _tuning.Field.yMax + 2));
             yield return null;
             Assert.That(_gun.TargetEnemy == null, Is.True);
 
@@ -187,6 +187,126 @@ namespace Morshoot.Tests
 
             yield return WaitForBullets();
             Assert.That(enemy.Target.IsDefeated, Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator 出現した瞬間から一番遠い敵でも狙える()
+        {
+            yield return LoadGame();
+            var field = _tuning.Field;
+            _gun.transform.position = new Vector3(field.xMin + 1, field.yMin + 1);
+            _spawner.enabled = true;
+            Time.timeScale = 10;
+            for (var i = 0; i < 600 && _spawner.Enemies.Count == 0; i++)
+            {
+                yield return null;
+            }
+
+            Time.timeScale = 1;
+            _spawner.enabled = false;
+            var spawned = _spawner.Enemies.Single();
+            yield return null;
+            yield return null;
+            Assert.That(_gun.TargetEnemy, Is.SameAs(spawned));
+
+            Object.Destroy(spawned.gameObject);
+            var corner = _spawner.Spawn('E', new Vector2(field.xMax, field.yMax));
+            yield return null;
+            yield return null;
+            Assert.That(_gun.TargetEnemy, Is.SameAs(corner));
+
+            yield return Tap(0.1);
+            Assert.That(corner.Target.IsDefeated, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator 画面の下へ出た敵は狙わない()
+        {
+            yield return LoadGame();
+            var enemy = _spawner.Spawn('E', new Vector2(0, _tuning.Field.yMin - Enemy.HalfHeight + 0.01f));
+            enemy.enabled = false;
+            yield return null;
+            yield return null;
+            Assert.That(_gun.TargetEnemy, Is.SameAs(enemy));
+
+            enemy.transform.position += Vector3.down * 0.02f;
+            yield return null;
+            yield return null;
+            Assert.That(_gun.TargetEnemy == null, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator 素早い連打も1打ずつすべて届く([Values(0.004, 0.02, 0.05)] double interval)
+        {
+            yield return LoadGame();
+            var enemy = SpawnAbovePlayer('S', 5);
+            yield return null;
+
+            // 短い間隔では、押して離す入力がすべて同じフレームに届く
+            var time = currentTime;
+            for (var i = 0; i < 6; i++)
+            {
+                currentTime = time;
+                if (i % 2 == 0)
+                {
+                    Press(_keyboard.spaceKey, time);
+                }
+                else
+                {
+                    Release(_keyboard.spaceKey, time);
+                }
+
+                time += interval;
+                if (interval > 0.01)
+                {
+                    yield return null;
+                }
+            }
+
+            yield return null;
+            yield return null;
+            Assert.That(enemy.Target.IsDefeated, Is.True, $"進み具合 {enemy.Target.Progress}");
+            Assert.That(Bullets().Length, Is.EqualTo(3));
+        }
+
+        [UnityTest]
+        public IEnumerator 短点の弾は丸く長点の弾は進む向きに立つ()
+        {
+            yield return LoadGame();
+            SpawnAbovePlayer('A', 8);
+            yield return null;
+
+            yield return Tap(0.1);
+            var dot = Bullets().Single();
+            var size = dot.GetComponent<LineRenderer>().bounds.size;
+            Assert.That(size.x / size.y, Is.InRange(0.8f, 1.25f), $"{size}");
+            yield return WaitForBullets();
+
+            yield return Tap(_tuning.DashThreshold + 0.05);
+            var dash = Bullets().Single();
+            Assert.That(dash.Symbol, Is.EqualTo(MorseSymbol.Dash));
+            size = dash.GetComponent<LineRenderer>().bounds.size;
+            Assert.That(size.y, Is.GreaterThan(size.x * 3), $"{size}");
+        }
+
+        [UnityTest]
+        public IEnumerator 斜めの敵へ撃った長点は進む向きに傾く()
+        {
+            yield return LoadGame();
+            var enemy = _spawner.Spawn('T', _gun.transform.position + new Vector3(4, 4));
+            enemy.enabled = false;
+            yield return null;
+
+            yield return Tap(_tuning.DashThreshold + 0.05);
+            var bullet = Bullets().Single();
+            var from = bullet.transform.position;
+            yield return null;
+            var moved = bullet.transform.position - from;
+            Assert.That(moved.x, Is.GreaterThan(0));
+
+            var line = bullet.GetComponent<LineRenderer>();
+            var bar = bullet.transform.TransformVector(line.GetPosition(1) - line.GetPosition(0));
+            Assert.That(Vector3.Angle(bar, moved), Is.LessThan(1));
         }
 
         [UnityTest]
@@ -246,6 +366,8 @@ namespace Morshoot.Tests
             var symbols = enemy.GetComponentInChildren<CodeLabel>().GetComponentsInChildren<LineRenderer>();
             Assert.That(symbols.Length, Is.EqualTo(2));
             Assert.That(Length(symbols[1]), Is.GreaterThan(Length(symbols[0]) * 2), "短点と長点を見分けられない");
+            var dot = symbols[0].bounds.size;
+            Assert.That(dot.x / dot.y, Is.InRange(0.8f, 1.25f), $"短点が丸くない {dot}");
             Assert.That(symbols[0].transform.position.x, Is.LessThan(symbols[1].transform.position.x));
             Assert.That(symbols[0].startColor, Is.EqualTo(symbols[1].startColor));
             var waiting = symbols[1].startColor;

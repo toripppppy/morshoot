@@ -29,7 +29,7 @@ namespace Morshoot.Game
             foreach (var symbol in target.Code)
             {
                 var line = Instantiate(_symbolPrefab, transform);
-                line.SetShape(LineShapes.Symbol(symbol));
+                line.SetSymbol(symbol);
                 line.transform.localPosition = new Vector3(x + (Width(symbol) / 2), 0);
                 line.transform.localScale = Vector3.one * _scale;
                 _symbols.Add(line);
@@ -47,7 +47,9 @@ namespace Morshoot.Game
 
         private float Width(MorseSymbol symbol)
         {
-            return LineShapes.Symbol(symbol)[1].x * 2 * _scale;
+            return symbol == MorseSymbol.Dot
+                ? _symbolPrefab.widthMultiplier * LineView.DotThickness
+                : LineShapes.Symbol(symbol)[1].x * 2 * _scale;
         }
     }
 }

@@ -34,7 +34,7 @@ namespace Morshoot.Game
             _untilNext += _tuning.SpawnInterval;
             var field = _tuning.Field;
             var x = Mathf.Lerp(field.xMin + 1, field.xMax - 1, HorizontalPosition(_count));
-            Spawn(_tuning.SpawnLetters[_count % _tuning.SpawnLetters.Length], new Vector2(x, field.yMax + 0.7f));
+            Spawn(_tuning.SpawnLetters[_count % _tuning.SpawnLetters.Length], new Vector2(x, field.yMax + Enemy.HalfHeight));
             _count++;
         }
 

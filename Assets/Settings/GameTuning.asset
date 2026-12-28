@@ -15,10 +15,9 @@ MonoBehaviour:
   _fieldSize: {x: 9, y: 12}
   _playerSpeed: 6
   _playerRadius: 0.35
-  _dashThreshold: 0.2
-  _errorLockout: 0.25
-  _rangeRatio: 0.6
-  _bulletFlightTime: 0.3
+  _dashThreshold: 0.15
+  _errorLockout: 0.15
+  _bulletFlightTime: 0.5
   _enemySpeed: 1.2
   _spawnInterval: 2
   _spawnLetters: ETETIANIANMSOMSO

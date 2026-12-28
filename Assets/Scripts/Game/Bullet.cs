@@ -34,7 +34,8 @@ namespace Morshoot.Game
                 _destination = enemy.transform.position;
             }
 
-            GetComponent<LineRenderer>().SetShape(LineShapes.Symbol(symbol));
+            GetComponent<LineRenderer>().SetSymbol(symbol);
+            PointAlong(_direction);
         }
 
         private void Update()
@@ -76,11 +77,18 @@ namespace Morshoot.Game
             {
                 _direction = toTarget.normalized;
                 transform.position += _direction * step;
+                PointAlong(_direction);
                 return;
             }
 
             transform.position = _destination;
             Arrive();
+        }
+
+        /// <summary>長点の棒を、進む向きに立てる。</summary>
+        private void PointAlong(Vector3 direction)
+        {
+            transform.rotation = Quaternion.FromToRotation(Vector3.right, direction);
         }
 
         private void Arrive()

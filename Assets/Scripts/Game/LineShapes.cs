@@ -32,10 +32,10 @@ namespace Morshoot.Game
             };
         }
 
-        /// <summary>短点は短い線、長点はその3倍の線。線の太さは表示する側で決める。</summary>
+        /// <summary>短点は点、長点は横線。LineView.SetSymbol で描くと、短点は丸になる。</summary>
         public static Vector3[] Symbol(MorseSymbol symbol)
         {
-            var half = symbol == MorseSymbol.Dot ? 0.17f : 0.5f;
+            var half = symbol == MorseSymbol.Dot ? 0.01f : 0.5f;
             return Points(-half, 0, half, 0);
         }
 

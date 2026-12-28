@@ -6,6 +6,9 @@ namespace Morshoot.Game
     /// <summary>文字の姿をした敵。まっすぐ下りる。</summary>
     public sealed class Enemy : MonoBehaviour
     {
+        /// <summary>文字の中心から上下の端までの長さ</summary>
+        public const float HalfHeight = 0.5f;
+
         [SerializeField] private GameTuning _tuning;
         [SerializeField] private LineRenderer _strokePrefab;
         [SerializeField] private CodeLabel _label;
@@ -13,6 +16,16 @@ namespace Morshoot.Game
         public char Letter { get; private set; }
 
         public CodedTarget Target { get; private set; }
+
+        /// <summary>文字の一部でもプレイ領域の高さに入っていれば true。狙えるのはこの間だけ。</summary>
+        public bool IsInField
+        {
+            get
+            {
+                var y = transform.position.y;
+                return y - HalfHeight <= _tuning.Field.yMax && y + HalfHeight >= _tuning.Field.yMin;
+            }
+        }
 
         /// <summary>生成の直後に、1回だけ呼ぶ。</summary>
         public void Spawn(char letter)

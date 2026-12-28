@@ -15,13 +15,11 @@ namespace Morshoot.Game
 
         [Header("符号")]
         [Tooltip("短点と長点の境界(秒)")]
-        [SerializeField, Range(0.05f, 1)] private float _dashThreshold = 0.2f;
+        [SerializeField, Range(0.05f, 1)] private float _dashThreshold = 0.15f;
         [Tooltip("誤入力の直後に入力を無視する長さ(秒)")]
-        [SerializeField, Range(0, 1)] private float _errorLockout = 0.25f;
-        [Tooltip("射程(プレイ領域の高さに対する割合)")]
-        [SerializeField, Range(0.1f, 2)] private float _rangeRatio = 0.6f;
-        [Tooltip("弾が射程の端まで飛ぶ時間(秒)")]
-        [SerializeField, Range(0.05f, 2)] private float _bulletFlightTime = 0.3f;
+        [SerializeField, Range(0, 1)] private float _errorLockout = 0.15f;
+        [Tooltip("弾がプレイ領域の下から上まで飛ぶ時間(秒)")]
+        [SerializeField, Range(0.05f, 2)] private float _bulletFlightTime = 0.5f;
 
         [Header("敵")]
         [SerializeField, Min(0.1f)] private float _enemySpeed = 1.2f;
@@ -41,10 +39,8 @@ namespace Morshoot.Game
 
         public float ErrorLockout => _errorLockout;
 
-        public float Range => _fieldSize.y * _rangeRatio;
-
         /// <summary>弾が1秒に進む距離</summary>
-        public float BulletSpeed => Range / _bulletFlightTime;
+        public float BulletSpeed => _fieldSize.y / _bulletFlightTime;
 
         public float EnemySpeed => _enemySpeed;
 

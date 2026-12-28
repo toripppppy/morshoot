@@ -26,7 +26,8 @@ namespace Morshoot.Game
 
         private void Awake()
         {
-            _gun = new MorseGun(_tuning.DashThreshold, _tuning.ErrorLockout, _tuning.Range);
+            // 見えている敵はすべて狙えるため、距離では絞らない
+            _gun = new MorseGun(_tuning.DashThreshold, _tuning.ErrorLockout, double.PositiveInfinity);
         }
 
         private void OnEnable()
@@ -103,6 +104,11 @@ namespace Morshoot.Game
             _candidates.Clear();
             foreach (var enemy in _spawner.Enemies)
             {
+                if (!enemy.IsInField)
+                {
+                    continue;
+                }
+
                 var distance = Vector2.Distance(transform.position, enemy.transform.position);
                 _candidates.Add(new TargetCandidate(enemy.Target, distance));
             }
