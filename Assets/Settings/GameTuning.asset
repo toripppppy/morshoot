@@ -28,3 +28,6 @@ MonoBehaviour:
   _enemySpeed: 1.2
   _spawnInterval: 2
   _spawnLetters: ETETIANIANMSOMSO
+  _pointsPerSymbol: 100
+  _comboPerMultiplier: 10
+  _maxMultiplier: 5

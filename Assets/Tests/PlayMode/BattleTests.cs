@@ -10,6 +10,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
 namespace Morshoot.Tests
@@ -327,6 +328,25 @@ namespace Morshoot.Tests
             yield return null;
 
             Assert.That(Bullets(), Is.Empty);
+        }
+
+        [UnityTest]
+        public IEnumerator 倒すと得点とコンボが増え誤るとコンボだけ戻る()
+        {
+            yield return LoadGame();
+            var keeper = Object.FindAnyObjectByType<ScoreKeeper>();
+            SpawnAbovePlayer('E', 8);
+            yield return null;
+            yield return Tap(0.01);
+            Assert.That(keeper.Score.Points, Is.EqualTo(100));
+            Assert.That(keeper.Score.Combo, Is.EqualTo(1));
+            Assert.That(ShownText(), Does.Contain("SCORE\n100\n").And.Contain("COMBO  1\nx1\n"));
+
+            SpawnAbovePlayer('T', 8);
+            yield return null;
+            yield return Tap(0.01);
+            Assert.That(keeper.Score.Combo, Is.Zero);
+            Assert.That(ShownText(), Does.Contain("SCORE\n100\n").And.Contain("COMBO  0\n"));
         }
 
         [UnityTest]
@@ -658,6 +678,11 @@ namespace Morshoot.Tests
             }
 
             Assert.That(Bullets(), Is.Empty, "弾が消えない");
+        }
+
+        private static string ShownText()
+        {
+            return string.Join("\n", Object.FindObjectsByType<Text>().Select(text => text.text));
         }
 
         private static Bullet[] Bullets()

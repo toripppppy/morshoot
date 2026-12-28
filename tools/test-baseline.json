@@ -1,5 +1,6 @@
 {
   "Morshoot.Tests.BattleTests.ゲームパッドの南ボタンでも打てる": 1,
+  "Morshoot.Tests.BattleTests.倒すと得点とコンボが増え誤るとコンボだけ戻る": 1,
   "Morshoot.Tests.BattleTests.入力を取り込んだ後に時間が過ぎても長点と決めつけない": 1,
   "Morshoot.Tests.BattleTests.再生中に変えた境界と無視の長さがすぐ効く": 1,
   "Morshoot.Tests.BattleTests.出現した瞬間から一番遠い敵でも狙える": 1,
@@ -88,6 +89,10 @@
   "Morshoot.Tests.PlayerMoverTests.押している間だけその方向へ動く": 1,
   "Morshoot.Tests.PlayerMoverTests.矢印キーとスティックでも動く": 1,
   "Morshoot.Tests.PlayerMoverTests.自機の端がプレイ領域の端に着いたところで止まる": 1,
+  "Morshoot.Tests.ScoreTests.倍率は10体ごとに1上がり最大で5倍になる": 1,
+  "Morshoot.Tests.ScoreTests.基本点は符号の打数に比例し倒したときに入る": 3,
+  "Morshoot.Tests.ScoreTests.標的がない1打は得点にもコンボにも影響しない": 1,
+  "Morshoot.Tests.ScoreTests.誤入力でコンボと倍率が元に戻り得点と最大コンボは残る": 1,
   "Morshoot.Tests.SidetoneTests.シーンでは設定した高さの音を繰り返す": 1,
   "Morshoot.Tests.SidetoneTests.一瞬の1打も鳴ってから止まる": 1,
   "Morshoot.Tests.SidetoneTests.押している間だけ鳴る": 1,

@@ -419,7 +419,7 @@ MonoBehaviour:
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 40
+    m_MaxSize: 44
     m_Alignment: 0
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -843,6 +843,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1788503683}
   - component: {fileID: 1788503682}
+  - component: {fileID: 1788503684}
   m_Layer: 0
   m_Name: Game Session
   m_TagString: Untagged
@@ -880,6 +881,20 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1788503684
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1788503681}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b19b4e1de6ab4d3298fac5070dc5ece, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Morshoot.Game::Morshoot.Game.ScoreKeeper
+  _tuning: {fileID: 11400000, guid: 4824415b8ac834a8e9e526eeeff3b457, type: 2}
+  _gun: {fileID: 1842892855329611720}
 --- !u!1 &1795329332
 GameObject:
   m_ObjectHideFlags: 0
@@ -913,6 +928,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Morshoot.Game::Morshoot.Game.Hud
   _session: {fileID: 1788503682}
   _player: {fileID: 1842892855329611721}
+  _score: {fileID: 1788503684}
   _status: {fileID: 673490812}
   _message: {fileID: 2132603979}
 --- !u!114 &1795329334
@@ -1028,7 +1044,7 @@ MonoBehaviour:
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 40
+    m_MaxSize: 64
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1

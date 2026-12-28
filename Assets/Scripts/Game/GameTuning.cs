@@ -43,6 +43,13 @@ namespace Morshoot.Game
         [Tooltip("出現する文字の順。最後まで出たら最初に戻る")]
         [SerializeField] private string _spawnLetters = "ETETIANIANMSOMSO";
 
+        [Header("得点")]
+        [Tooltip("符号1打あたりの基本点")]
+        [SerializeField, Min(0)] private int _pointsPerSymbol = 100;
+        [Tooltip("倍率が1上がるまでに、誤入力なしで倒す数")]
+        [SerializeField, Min(1)] private int _comboPerMultiplier = 10;
+        [SerializeField, Min(1)] private int _maxMultiplier = 5;
+
         /// <summary>原点を中心とするプレイ領域</summary>
         public Rect Field => new(-_fieldSize / 2, _fieldSize);
 
@@ -77,6 +84,8 @@ namespace Morshoot.Game
         public float SpawnInterval => _spawnInterval;
 
         public string SpawnLetters => _spawnLetters;
+
+        public ScoreRules ScoreRules => new(_pointsPerSymbol, _comboPerMultiplier, _maxMultiplier);
 
         /// <summary>1つずつの範囲だけでは分からない問題を返す。なければ null</summary>
         public string FindProblem()
