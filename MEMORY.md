@@ -10,6 +10,7 @@
 - 8体目から後の敵を約1.2秒おきに詰め、採用された。通しの難しさの感想は、ほかには聞いていない。
 - デザインに着手した。背景はグレー、自機と敵と弾は白。
 - 撃破の演出を作った。文字が砕けて散り、打った符号が黄色く浮かび上がる(`DefeatEffect`)。
+- 被弾すると、戦場が短く揺れる(`HitShake`)。
 - ボスを倒すと、スローと色の反転を見せてから結果画面を出す(`Finale`)。
 - 自動照準をやめ、敵の真下に回って続けて当てる遊び方を採用した。比較用に `autoAim` で以前の動きに戻せる。
 
@@ -34,7 +35,7 @@
 2. Unity 6000.7.1f1(ブラウザ版も作るなら WebGL モジュールも)、Unity CLI、.NET SDK(元の PC は 10.0)、Python 3 を入れる。Claude Code には Unity プラグイン(`unity@claude-plugins-official`)を入れる。
 3. リポジトリで `git config core.hooksPath .githooks` を実行する。
 4. エディタでプロジェクトを開き、`Assets/Scenes/Prototype.unity` を開く。
-5. `unity status` が ready になったら、`python3 tools/check.py --force` で環境を確かめる。元の PC では、テスト261件が合格、Linter の指摘は0件。
+5. `unity status` が ready になったら、`python3 tools/check.py --force` で環境を確かめる。元の PC では、テスト268件が合格、Linter の指摘は0件。
 
 `tools/check.py` は macOS で作った。`fcntl` を使うため、Windows の Python では動かず、フックも失敗する。Windows で作業するなら、先に対応が要る。検査の基準の変更なので、ユーザーの確認を得る。
 
@@ -56,7 +57,6 @@
 - 縦長の画面では、プレイ中の得点、コンボ、体力の表示が敵と重なる。
 - 正方形に近い画面では、符号表が戦場に重なる。符号表の列も揃っていない。
 - 「PRESS ENTER」に、ゲームパッドの Start の案内がない。
-- 体力1で最後の1打と同時に被弾すると、結果画面が出るまで「LIFE 0」と出る(ボスでは演出の約3秒の間)。勝敗には影響しない。
 
 調整と開発用コマンド:
 - 再生中に `bossDepth` を下げても、止まったボスは上に動かない。`shotRadius` を変えると、飛んでいる弾の見た目と判定がずれる。

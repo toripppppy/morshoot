@@ -18,7 +18,8 @@ namespace Morshoot.Game
 
         private void LateUpdate()
         {
-            _camera.orthographicSize = SizeToFit(_tuning.Field.size, _camera.aspect) + _margin;
+            // 縦長でも横長でも、上下左右のどこにも余白を残す
+            _camera.orthographicSize = SizeToFit(_tuning.Field.size + (2 * _margin * Vector2.one), _camera.aspect);
         }
 
         /// <summary>領域が収まる最小の表示範囲(高さの半分)</summary>

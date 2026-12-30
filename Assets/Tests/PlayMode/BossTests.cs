@@ -265,6 +265,27 @@ namespace Morshoot.Tests
         }
 
         [UnityTest]
+        public IEnumerator 最後の1打と同時に弾や敵に触れても体力は減らない()
+        {
+            yield return LoadGame();
+            _spawner.Begin(StageScript.Parse("0 T boss"));
+            _spawner.enabled = true;
+            yield return Until(() => _spawner.Enemies.Count == 1, 1);
+            var boss = Object.FindAnyObjectByType<Boss>();
+
+            _shots.Fire(_player.transform.position);
+            boss.transform.position = _player.transform.position;
+            Defeat(boss, 1);
+            for (var i = 0; i < 5; i++)
+            {
+                yield return null;
+                Assert.That(_player.Life.Remaining, Is.EqualTo(_tuning.MaxLife));
+            }
+
+            Assert.That(_shots.Shots, Is.Empty);
+        }
+
+        [UnityTest]
         public IEnumerator ボスを倒すとスローで白とグレーが入れ替わり散りきってから結果が出る()
         {
             yield return LoadGame();

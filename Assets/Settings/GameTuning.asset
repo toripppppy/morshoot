@@ -33,6 +33,8 @@ MonoBehaviour:
   _shatterTime: 0.7
   _shatterDistance: 2
   _finaleSpeed: 0.25
+  _shakeTime: 0.3
+  _shakeDistance: 0.25
   _shooterDepth: 2
   _shooterStay: 6
   _shotInterval: 1.8

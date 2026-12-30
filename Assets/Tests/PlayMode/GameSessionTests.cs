@@ -70,6 +70,109 @@ namespace Morshoot.Tests
         }
 
         [UnityTest]
+        public IEnumerator 被弾すると戦場だけが短く揺れて元の位置に戻る()
+        {
+            yield return LoadGame();
+            var camera = Camera.main;
+            var home = camera.transform.position;
+            var status = Object.FindObjectsByType<Text>().Single(text => text.name == "Status").transform;
+            var statusAt = status.position;
+            yield return null;
+            Assert.That(camera.transform.position, Is.EqualTo(home), "被弾する前から揺れている");
+
+            SpawnOnPlayer();
+            var waited = 0;
+            while (camera.transform.position == home && waited++ < 5)
+            {
+                yield return null;
+            }
+
+            var start = Time.time;
+            var first = Vector3.Distance(camera.transform.position, home);
+            Assert.That(first, Is.GreaterThan(_tuning.ShakeDistance / 2), "被弾した瞬間に揺れていない");
+
+            var late = 0f;
+            var directions = 0;
+            var side = 0f;
+            while (camera.transform.position != home && Time.time - start < 2)
+            {
+                var offset = camera.transform.position - home;
+                Assert.That(offset.z, Is.Zero);
+                Assert.That(status.position, Is.EqualTo(statusAt), "文字まで揺れている");
+                foreach (var corner in new[] { _tuning.Field.min, _tuning.Field.max })
+                {
+                    var view = camera.WorldToViewportPoint(corner);
+                    Assert.That(view.x, Is.InRange(0, 1), "領域の端が切れた");
+                    Assert.That(view.y, Is.InRange(0, 1), "領域の端が切れた");
+                }
+
+                directions += offset.x * side < 0 ? 1 : 0;
+                side = offset.x;
+                late = Time.time - start > _tuning.ShakeTime / 2 ? Mathf.Max(late, offset.magnitude) : late;
+                yield return null;
+            }
+
+            Assert.That(Time.time - start, Is.EqualTo(_tuning.ShakeTime).Within(0.05f));
+            Assert.That(directions, Is.GreaterThanOrEqualTo(3), "左右に揺れていない");
+            Assert.That(late, Is.LessThan(first / 2), "だんだん弱まっていない");
+
+            // 敵に触れたままでも、無敵の間は揺れない
+            Assert.That(_player.Life.IsInvincible(Time.time), Is.True);
+            for (var i = 0; i < 10; i++)
+            {
+                yield return null;
+                Assert.That(camera.transform.position, Is.EqualTo(home));
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator どの画面比でも揺れている間に領域の端が切れない([Values(16f / 9, 1, 3f / 4, 9f / 16)] float aspect)
+        {
+            yield return LoadGame();
+            var camera = Camera.main;
+            camera.aspect = aspect;
+            var home = camera.transform.position;
+            yield return null;
+            yield return null;
+
+            SpawnOnPlayer();
+            var farthest = 0f;
+            var start = Time.time;
+            while (Time.time - start < _tuning.ShakeTime + 0.1f)
+            {
+                yield return null;
+                farthest = Mathf.Max(farthest, Vector3.Distance(camera.transform.position, home));
+                foreach (var corner in new[] { _tuning.Field.min, _tuning.Field.max })
+                {
+                    var view = camera.WorldToViewportPoint(corner);
+                    Assert.That(view.x, Is.InRange(0, 1));
+                    Assert.That(view.y, Is.InRange(0, 1));
+                }
+            }
+
+            Assert.That(farthest, Is.GreaterThan(_tuning.ShakeDistance / 2), "揺れていない");
+        }
+
+        [UnityTest]
+        public IEnumerator 揺れる時間を0にすると揺れない()
+        {
+            yield return LoadGame();
+            var shake = Object.FindAnyObjectByType<HitShake>();
+            _trialTuning = Object.Instantiate(_tuning);
+            JsonUtility.FromJsonOverwrite("{\"_shakeTime\":0}", _trialTuning);
+            typeof(HitShake).GetField("_tuning", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(shake, _trialTuning);
+            var home = shake.transform.position;
+            SpawnOnPlayer();
+            for (var i = 0; i < 5; i++)
+            {
+                yield return null;
+                Assert.That(shake.transform.position, Is.EqualTo(home));
+            }
+
+            Assert.That(_player.Life.Remaining, Is.EqualTo(_tuning.MaxLife - 1));
+        }
+
+        [UnityTest]
         public IEnumerator 当たり判定の円に届くまでは触れない()
         {
             yield return LoadGame();

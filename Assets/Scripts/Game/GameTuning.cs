@@ -57,6 +57,12 @@ namespace Morshoot.Game
         [Tooltip("ボスを倒したときの、スローの速さ。1なら普段と同じ")]
         [SerializeField, Range(0.05f, 1)] private float _finaleSpeed = 0.25f;
 
+        [Header("被弾の演出")]
+        [Tooltip("画面が揺れる時間(秒)。0なら揺らさない")]
+        [SerializeField, Range(0, 1)] private float _shakeTime = 0.3f;
+        [Tooltip("画面が揺れる距離。0.3を超えると、揺れた瞬間にプレイ領域の端が画面から切れる")]
+        [SerializeField, Range(0, 1)] private float _shakeDistance = 0.25f;
+
         [Header("射手と敵弾")]
         [Tooltip("射手が止まる、領域の上端からの距離")]
         [SerializeField, Range(0.5f, 6)] private float _shooterDepth = 2;
@@ -139,6 +145,10 @@ namespace Morshoot.Game
         public float ShatterDistance => _shatterDistance;
 
         public float FinaleSpeed => _finaleSpeed;
+
+        public float ShakeTime => _shakeTime;
+
+        public float ShakeDistance => _shakeDistance;
 
         /// <summary>射手が止まる高さ</summary>
         public float ShooterStop => Field.yMax - _shooterDepth;

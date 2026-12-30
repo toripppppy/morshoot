@@ -29,6 +29,17 @@ namespace Morshoot.Game
             // 再生中に数値を調整できるよう、毎フレーム読み直す
             Life.InvincibleTime = _tuning.InvincibleTime;
 
+            // 勝ちが決まった後は、もう被弾しない
+            if (!_spawner.IsWon)
+            {
+                TakeHits();
+            }
+
+            _shape.enabled = !Life.IsInvincible(Time.time) || Mathf.Repeat(Time.time, 2 * BlinkInterval) < BlinkInterval;
+        }
+
+        private void TakeHits()
+        {
             foreach (var enemy in _spawner.Enemies)
             {
                 if (enemy.Touches(transform.position, _tuning.HitRadius))
@@ -46,8 +57,6 @@ namespace Morshoot.Game
                     break;
                 }
             }
-
-            _shape.enabled = !Life.IsInvincible(Time.time) || Mathf.Repeat(Time.time, 2 * BlinkInterval) < BlinkInterval;
         }
     }
 }
