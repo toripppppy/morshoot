@@ -46,6 +46,7 @@
 - `private static` フィールドは `_` で始める。static フィールドには `[AutoStaticsCleanup]` と `partial` が要る。
 - `GameTuning` に項目を足したら、`unity command tune save --all` でアセットに書き込む。
 - ステージの出現表では、`boss` の行を最後に置く。
+- 新しいテストを既存のファイルに足すときは、クラスの末尾以外に置く。末尾に足すと、コミットのフックが既存のテストの変更とみなし、レビューを求める。
 
 ## 残っている小さな課題
 

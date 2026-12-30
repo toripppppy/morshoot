@@ -9,8 +9,12 @@
   prompt        ユーザーの返信で、詰まった回数を0に戻す
 
 .githooks/pre-commit から呼ばれるもの:
-  git-commit    検査と reviewer の両方に合格した内容だけをコミットさせる
+  git-commit    検査に合格し、必要なら reviewer にも合格した内容だけをコミットさせる
+
+reviewer が実行するもの:
+  unreviewed    レビューなしでコミットされた変更を表示する
 """
+import hashlib
 import json
 import re
 import subprocess
@@ -25,7 +29,13 @@ COMMIT = re.compile(r"\bgit\b[^;&|\n]*\bcommit\b")
 # メッセージに改行や記号があっても見落とさないよう、--no-verify はコマンド全体から探す
 BYPASS = re.compile(r"\bcommit\b.*\s--no-verify\b|core\.hooksPath"
                     r"|\bcommit\b[^;&|\n]*\s-[a-mo-zA-Z]*n[a-zA-Z]*(\s|$)", re.S)
-VERDICT = re.compile(r"^\W*判定\W+(不合格|合格)\W*$", re.M)  # コロンは全角でも半角でもよい
+VERDICT = re.compile(r"^\W*判定\W+(不合格|条件付き合格|合格)\W*$", re.M)  # コロンは全角でも半角でもよい
+# 遊びながら調整する数値。check.py に合格すれば、レビューなしでコミットできる
+NO_REVIEW = {"Assets/Settings/Stage1.txt", "Assets/Settings/GameTuning.asset", "tools/test-baseline.json"}
+# クラスの中身の区切りと、1つのテストの全体。字下げは Linter がそろえている
+MEMBER_BREAK = re.compile(r"\n\n(?= {8}\S)")
+NEW_TEST = re.compile(r"(?: {8}///.*\n)*(?: {8}\[(?:Test|UnityTest|TestCase\(.*\))\]\n)+"
+                      r" {8}public (?:void|IEnumerator) .*\n {8}\{\n(?:(?: {12}.*)?\n)* {8}\}")
 
 
 def emit(payload):
@@ -106,12 +116,72 @@ def pre_bash(event):
         decide("ask", "検査の基準やフックの変更が含まれます。確認してください: " + ", ".join(guarded))
 
 
+def head():
+    return check.git("rev-parse", "HEAD").strip()
+
+
+def changed_contents():
+    """HEAD から変わったファイルと、その内容を表す値。消えたファイルは空文字"""
+    return {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest() if (ROOT / name).is_file() else ""
+            for name in check.changed_files() - {check.BASELINE}}
+
+
+def only_adds_tests(name):
+    """新しいテストを丸ごと足しただけなら true。既存のテストが1文字でも変わるか、ほかのものを足したら false"""
+    path = ROOT / name
+    if not name.startswith("Assets/Tests/") or not name.endswith((".cs", ".cs.meta")) or not path.is_file():
+        return False
+    before, after = check.at_head(name), path.read_text(encoding="utf-8")
+    if not before:
+        return True  # 新しいファイル
+    # 行を消していなくても、コメントや #if で囲めば既存の確認を無効にできる。そのため、テストの単位で比べる
+    before, after = MEMBER_BREAK.split(before), MEMBER_BREAK.split(after)
+    kept = 0
+    for member in after:
+        if kept < len(before) and member == before[kept]:
+            kept += 1
+        elif not NEW_TEST.fullmatch(member) or "/*" in member or re.search(r"^\s*#", member, re.M):
+            return False
+    return kept == len(before)
+
+
+def can_skip_review(staged):
+    """数値の調整と、テストの追加だけなら true。ここに挙げないものは、すべてレビューが要る。"""
+    return all(name in NO_REVIEW or only_adds_tests(name) for name in staged)
+
+
+def meets_condition(state):
+    """条件付き合格のあと、許された範囲だけを直していれば true"""
+    accepted = state.get("conditional")
+    if not accepted or accepted["head"] != head():
+        return False
+    before, after = accepted["files"], changed_contents()
+    fixed = [name for name in before.keys() | after.keys() if before.get(name) != after.get(name)]
+    return all(only_adds_tests(name) for name in fixed)
+
+
+def postpone_review(state):
+    """レビューなしのコミットを、次の reviewer が見られるように、始まりの位置を覚える。"""
+    state.setdefault("unreviewed_from", head())
+    check.save_state(state)
+
+
+def unreviewed():
+    """レビューを受けていないコミットを表示する。"""
+    base = check.load_state().get("unreviewed_from")
+    commits = check.git("log", "--oneline", f"{base}..HEAD").strip() if base else ""
+    print(f"{commits}\n差分: git diff {base} HEAD" if commits else "なし")
+    return 0
+
+
 def git_commit():
     """コミットされる直前の内容を確かめる。1を返すと、git がコミットを中止する。"""
     staged = check.git_names("diff", "--cached", "--name-only", "HEAD")
+    state = check.load_state()
     if not staged:
+        postpone_review(state)
         return 0  # 文書だけのコミット
-    state, now = check.load_state(), check.fingerprint()
+    now = check.fingerprint()
     problems = []
     # 検査したのは作業フォルダの内容なので、コミットする内容と一致している必要がある
     left = check.unstaged_files()
@@ -121,7 +191,10 @@ def git_commit():
     if state.get("passed") != now:
         problems.append("いまの内容は品質チェックに合格していない。python3 tools/check.py を通す。")
     elif state.get("reviewed") != now:
-        problems.append("いまの内容は reviewer に合格していない。reviewer エージェントに検査を頼む。")
+        if can_skip_review(staged) or meets_condition(state):
+            postpone_review(state)
+        else:
+            problems.append("いまの内容は reviewer に合格していない。reviewer エージェントに検査を頼む。")
     for problem in problems:
         print(f"コミットを中止: {problem}", file=sys.stderr)
     others = sorted(left - set(missing))
@@ -132,7 +205,8 @@ def git_commit():
 
 def review_start(event):
     state = check.load_state()
-    state.setdefault("reviewing", {})[event.get("agent_id", "")] = check.fingerprint()
+    state.setdefault("reviewing", {})[event.get("agent_id", "")] = {
+        "content": check.fingerprint(), "head": head(), "files": changed_contents()}
     check.save_state(state)
 
 
@@ -160,15 +234,20 @@ def review_stop(event):
     verdicts = VERDICT.findall(review_text(event))
     if not verdicts:
         if not event.get("stop_hook_active"):
-            block("最後の行に「判定: 合格」または「判定: 不合格」だけを書いて、報告し直す。")
+            block("最後の行に「判定: 合格」「判定: 条件付き合格」「判定: 不合格」のどれかだけを書いて、報告し直す。")
         return
     state = check.load_state()
     seen = state.get("reviewing", {}).pop(event.get("agent_id", ""), None)
     state.pop("reviewed", None)
-    if verdicts[-1] == "合格":
+    state.pop("conditional", None)
+    if verdicts[-1] != "不合格":
         # 見始めてから内容が変わっていれば、合格にしない
-        if seen and seen == check.fingerprint() and state.get("passed") == seen:
-            state["reviewed"] = seen
+        if seen and seen["content"] == check.fingerprint() == state.get("passed") and seen["head"] == head():
+            if verdicts[-1] == "合格":
+                state["reviewed"] = seen["content"]
+            else:
+                state["conditional"] = {"head": seen["head"], "files": seen["files"]}
+            state.pop("unreviewed_from", None)
             state.get("stuck", {}).pop("reviewer", None)
     else:
         check.record_failures(state, f"{event.get('agent_id')} {time.time()}", {"reviewer"})
@@ -186,11 +265,12 @@ def prompt(event):
 
 def main(name):
     global check
-    event = {} if name == "git-commit" else json.load(sys.stdin)
+    commands = {"git-commit": git_commit, "unreviewed": unreviewed}
+    event = {} if name in commands else json.load(sys.stdin)
     try:
         import check
-        if name == "git-commit":
-            return git_commit()
+        if name in commands:
+            return commands[name]()
         {"stop": stop, "pre-bash": pre_bash, "review-start": review_start,
          "review-stop": review_stop, "prompt": prompt}[name](event)
         return 0
