@@ -89,7 +89,7 @@ unity command build run --target WebGL --output-path Builds/WebGL --confirm true
 
 複数の仕様にまたがる前提で、コードの構成を決めるときに守る。
 
-- **符号を持つ標的**: 雑魚、ボスの文字、障壁、撃てる弾は、同じ「符号を持つ標的」として扱う。標的選びと正誤判定の処理は1つにする。
+- **符号を持つ標的**: 文字レベルの敵、単語の文字、障壁、撃てる弾は、同じ「符号を持つ標的」として扱う。標的選びと正誤判定の処理は1つにする。
 - **ボス**: 部位、攻撃、段階の組み合わせで表す。部位は親の動きに追従する。将来の「文字のゴーレム」のために変化の余地を残すが、いまは作り込まない。
 - **正誤の確定は発射時**: 弾の着弾は見た目の処理。最後の1打を撃った時点で、敵を標的から外す。
 - **打鍵の長さ**: フレーム数ではなく、入力の発生時刻で測る。
@@ -98,4 +98,4 @@ unity command build run --target WebGL --output-path Builds/WebGL --confirm true
 
 ## ブランチ
 
-`main <- feature/stages`。タイトルと10ステージの作業は `feature/stages` で進め、[作る範囲](docs/core/01-overview.md)がすべてできてユーザーが確かめたら、PR で `main` に取り込む。
+`main <- feature/stages <- feature/word-enemies`。`feature/stages`(タイトルと10ステージ)は PR #2 で `main` に取り込む。単語レベルの敵、文字の壁、素早い登場は `feature/word-enemies` で進め、すべてできてユーザーが確かめたら、PR で `main` に取り込む。
