@@ -83,7 +83,7 @@ namespace Morshoot.Game
         [SerializeField, Min(0)] private int _bossAngryParts = 2;
 
         [Header("文字の学習")]
-        [Tooltip("誤らずに何回倒すと、その文字の符号の表示を消すか")]
+        [Tooltip("合わせて何回倒すと、その文字の符号の表示を消すか。途中で誤っても数え直さない")]
         [SerializeField, Min(1)] private int _defeatsToMaster = 3;
         [Tooltip("符号の表示なしで倒したときに、得点に掛ける数")]
         [SerializeField, Min(1)] private float _memoryBonus = 1.5f;

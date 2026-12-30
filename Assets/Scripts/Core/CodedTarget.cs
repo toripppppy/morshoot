@@ -41,6 +41,9 @@ namespace Morshoot.Core
         /// <summary>誤った1打を、それまでに正しく打てていた数と一緒に知らせる。</summary>
         public event Action<MorseSymbol, int> Rejected;
 
+        /// <summary>一度でも誤って打たれたら true。Rejected を知らせた後に変わる。</summary>
+        public bool WasMistaken { get; private set; }
+
         public bool IsDefeated => Progress == _code.Length;
 
         public StrikeResult Strike(MorseSymbol symbol)
@@ -55,6 +58,7 @@ namespace Morshoot.Core
                 var correct = Progress;
                 Progress = 0;
                 Rejected?.Invoke(symbol, correct);
+                WasMistaken = true;
                 return StrikeResult.Rejected;
             }
 

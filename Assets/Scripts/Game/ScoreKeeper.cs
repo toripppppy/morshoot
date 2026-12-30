@@ -22,10 +22,16 @@ namespace Morshoot.Game
         /// <summary>次に倒したときの倍率</summary>
         public int Multiplier => Score.Multiplier(_tuning.ScoreRules);
 
-        /// <summary>慣れていて、符号の表示を消す文字なら true</summary>
+        /// <summary>慣れた文字なら true</summary>
         public bool IsMastered(char letter)
         {
             return _study.IsMastered(letter, _tuning.DefeatsToMaster);
+        }
+
+        /// <summary>標的の符号の表示を消すなら true</summary>
+        public bool HidesCode(CodedTarget target)
+        {
+            return _study.HidesCode(target, _tuning.DefeatsToMaster);
         }
 
         /// <summary>再挑戦の直前に呼び、文字の慣れを次の挑戦へ引き継ぐ。ほかは引き継がない。</summary>
@@ -53,7 +59,7 @@ namespace Morshoot.Game
         private void OnFired(Shot shot)
         {
             // 慣れを数える前に見る。表示を消すきっかけになった撃破では、まだ符号が見えていたため
-            var fromMemory = shot.Target != null && IsMastered(MorseCode.LetterOf(shot.Target.Code));
+            var fromMemory = shot.Target != null && HidesCode(shot.Target);
             Score.Record(shot, _tuning.ScoreRules, fromMemory);
             Keying.Record(shot);
             _study.Record(shot);

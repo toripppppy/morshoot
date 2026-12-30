@@ -20,7 +20,7 @@ namespace Morshoot.Game
 
         private readonly List<LineRenderer> _symbols = new();
         private CodedTarget _target;
-        private Func<bool> _isMastered;
+        private Func<bool> _hidesCode;
         private GameTuning _tuning;
 
         // 赤く見せている、誤った1打
@@ -28,11 +28,11 @@ namespace Morshoot.Game
         private float _mistakeUntil;
         private LineRenderer _received;
 
-        public void Show(CodedTarget target, Func<bool> isMastered, GameTuning tuning)
+        public void Show(CodedTarget target, Func<bool> hidesCode, GameTuning tuning)
         {
             _tuning = tuning;
             target.Rejected += OnRejected;
-            _isMastered = isMastered;
+            _hidesCode = hidesCode;
             _target = target;
             var width = -_gap;
             foreach (var symbol in target.Code)
@@ -70,7 +70,7 @@ namespace Morshoot.Game
             }
 
             // 誤ると再び表示するため、毎フレーム確かめる。赤く見せている間は、受け取った弾だけのままにする
-            var hidesModel = _received != null || _isMastered();
+            var hidesModel = _received != null || _hidesCode();
             var done = _mistakeAt >= 0 ? _mistakeAt : _target.Progress;
             for (var i = 0; i < _symbols.Count; i++)
             {
@@ -84,7 +84,7 @@ namespace Morshoot.Game
             ClearMistake();
             _mistakeAt = correct;
             _mistakeUntil = Time.time + _tuning.KeyedCodeLinger;
-            if (_isMastered())
+            if (_hidesCode())
             {
                 // お手本がないため、受け取った弾そのものを、続きの場所に並べる
                 var left = _symbols[correct].transform.localPosition.x - (Width(_target.Code[correct]) / 2);

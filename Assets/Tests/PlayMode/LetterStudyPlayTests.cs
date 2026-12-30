@@ -62,6 +62,14 @@ namespace Morshoot.Tests
             yield return new WaitForSeconds(_tuning.KeyedCodeLinger);
             yield return Frames(2);
             Assert.That(Shown(next), Is.EqualTo(new[] { true, true }));
+
+            // お手本を見て倒したので、割り増しは付かない。次の A では、また消える
+            points = _score.Score.Points;
+            yield return Perform("A");
+            Assert.That(_score.Score.Points - points, Is.EqualTo(200));
+            var last = Spawn('A', 1);
+            yield return Frames(3);
+            Assert.That(Shown(last), Is.EqualTo(new[] { false, false }), "誤った敵の次の敵にも、お手本が出た");
         }
 
         [UnityTest]
@@ -92,7 +100,10 @@ namespace Morshoot.Tests
 
             yield return new WaitForSeconds(_tuning.KeyedCodeLinger);
             yield return Frames(2);
-            Assert.That(Visible(enemy), Is.Empty, "受け取った弾が戻っていない");
+            shown = Visible(enemy);
+            Assert.That(shown.Length, Is.EqualTo(2), "お手本が戻っていない");
+            Assert.That(shown[1].bounds.size.x, Is.GreaterThan(shown[0].bounds.size.x * 2), "お手本ではなく、受け取った弾が残っている");
+            Assert.That(shown.Select(line => line.startColor), Has.None.EqualTo(yellow));
         }
 
         [UnityTest]

@@ -15,9 +15,8 @@
 
 ## 次にやること
 
-1. ユーザーに横長(16:9)の Game ビューで通しで遊んでもらい、感想で `GameTuning.asset` と `Stage1.txt` を調整する。聞きたいのは次の3点。
+1. ユーザーに横長(16:9)の Game ビューで通しで遊んでもらい、感想で `GameTuning.asset` と `Stage1.txt` を調整する。聞きたいのは次の2点。
    - 弾の避けやすさ
-   - 符号表示が3回の撃破で消えるのは早すぎないか
    - ボスの手応え
 2. 調整が済んだら、撃破のほかの演出と画面のデザインに進む。効果音は付けない。
 
@@ -35,7 +34,7 @@
 2. Unity 6000.7.1f1(ブラウザ版も作るなら WebGL モジュールも)、Unity CLI、.NET SDK(元の PC は 10.0)、Python 3 を入れる。Claude Code には Unity プラグイン(`unity@claude-plugins-official`)を入れる。
 3. リポジトリで `git config core.hooksPath .githooks` を実行する。
 4. エディタでプロジェクトを開き、`Assets/Scenes/Prototype.unity` を開く。
-5. `unity status` が ready になったら、`python3 tools/check.py --force` で環境を確かめる。元の PC では、テスト260件が合格、Linter の指摘は0件。
+5. `unity status` が ready になったら、`python3 tools/check.py --force` で環境を確かめる。元の PC では、テスト261件が合格、Linter の指摘は0件。
 
 `tools/check.py` は macOS で作った。`fcntl` を使うため、Windows の Python では動かず、フックも失敗する。Windows で作業するなら、先に対応が要る。検査の基準の変更なので、ユーザーの確認を得る。
 
