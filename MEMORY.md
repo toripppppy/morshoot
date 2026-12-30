@@ -5,12 +5,12 @@
 ## 現在地(2026-12-30)
 
 - 試作(STAGE 1 のみ)は完成し、PR #1 で `main` に取り込んだ。
-- 次の段階として、タイトル、ステージ選択、全10ステージ、26文字、チュートリアルを `feature/stages` で作っている。設計はユーザーと合意し、[docs/core/](docs/core/README.md) に書き終えた。いまは実装の途中。
+- 次の段階として、タイトル、ステージ選択、全10ステージ、26文字、チュートリアルを `feature/stages` で作っている。設計はユーザーと合意し、[docs/core/](docs/core/README.md) に書き終えた。実装も済み、仕上げに入った。
 - 長短の境界、弾速、得点の数値は、ユーザーの判断で [仮] のままにしている。
 
 ## 次にやること
 
-1. 次の順に、1つずつ実装する(26文字への対応、ステージを選べる仕組み、STAGE 2〜10、タイトルとステージ選択、結果画面と移動は済み): チュートリアル。
+1. 実装はすべて済んだ。CLAUDE.md の構成と設計書を見直して仕上げる。
 2. ブラウザ版をビルドして確かめ、**すべて完成してからユーザーに渡す**。途中で確認は挟まない。作業ループの決まりで詰まったときだけ報告する。
 3. ユーザーが遊んで確かめたら push し、`main` への PR を作る。
 
@@ -28,7 +28,7 @@
 2. Unity 6000.7.1f1(ブラウザ版も作るなら WebGL モジュールも)、Unity CLI、.NET SDK(元の PC は 10.0)、Python 3 を入れる。Claude Code には Unity プラグイン(`unity@claude-plugins-official`)を入れる。
 3. リポジトリで `git config core.hooksPath .githooks` を実行する。
 4. エディタでプロジェクトを開き、`Assets/Scenes/Game.unity` を開く。
-5. `unity status` が ready になったら、`python3 tools/check.py --force` で環境を確かめる。元の PC では、テスト341件が合格、Linter の指摘は0件。
+5. `unity status` が ready になったら、`python3 tools/check.py --force` で環境を確かめる。元の PC では、テスト356件が合格、Linter の指摘は0件。
 
 `tools/check.py` は macOS で作った。`fcntl` を使うため、Windows の Python では動かず、フックも失敗する。Windows で作業するなら、先に対応が要る。検査の基準の変更なので、ユーザーの確認を得る。
 

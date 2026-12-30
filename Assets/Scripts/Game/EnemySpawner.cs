@@ -47,6 +47,14 @@ namespace Morshoot.Game
 
         private void Awake()
         {
+            if (StageChoice.IsTutorial)
+            {
+                // 敵は Tutorial が1体ずつ出す
+                _earlierLetters = Tutorial.Letters.ToCharArray();
+                Begin(Tutorial.Script(_tuning));
+                return;
+            }
+
             _earlierLetters = _stages.LettersBefore(StageChoice.Index).ToArray();
             Begin(_stages.Load(StageChoice.Index));
         }

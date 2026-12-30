@@ -92,6 +92,10 @@ namespace Morshoot.Game
         [Tooltip("符号の表示なしで倒したときに、得点に掛ける数")]
         [SerializeField, Min(1)] private float _memoryBonus = 1.5f;
 
+        [Header("チュートリアル")]
+        [Tooltip("敵の速さに掛ける倍率。符号を読む時間を取れるよう、ゆっくりにする")]
+        [SerializeField, Range(0.1f, 2)] private float _tutorialSpeed = 0.5f;
+
         [Header("得点")]
         [Tooltip("符号1打あたりの基本点")]
         [SerializeField, Min(0)] private int _pointsPerSymbol = 100;
@@ -173,6 +177,8 @@ namespace Morshoot.Game
         public ScoreRules ScoreRules => new(_pointsPerSymbol, _comboPerMultiplier, _maxMultiplier, _memoryBonus);
 
         public int DefeatsToMaster => _defeatsToMaster;
+
+        public float TutorialSpeed => _tutorialSpeed;
 
         /// <summary>1つずつの範囲だけでは分からない問題を返す。なければ null</summary>
         public string FindProblem()

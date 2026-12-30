@@ -27,7 +27,7 @@ namespace Morshoot.Game
         public bool IsCleared { get; private set; }
 
         /// <summary>クリアして、次のステージへ進めるなら true</summary>
-        public bool CanPlayNext => IsCleared && StageChoice.Index + 1 < _stages.Count;
+        public bool CanPlayNext => IsCleared && !StageChoice.IsTutorial && StageChoice.Index + 1 < _stages.Count;
 
         private void OnEnable()
         {
@@ -43,7 +43,8 @@ namespace Morshoot.Game
 
         private void LateUpdate()
         {
-            if (IsOver)
+            // 練習の終わりは Tutorial が決める
+            if (IsOver || StageChoice.IsTutorial)
             {
                 return;
             }
@@ -74,6 +75,21 @@ namespace Morshoot.Game
             }
         }
 
+        /// <summary>練習を最後まで終えたとき、Tutorial から呼ぶ。</summary>
+        public void CompleteTutorial()
+        {
+            IsOver = IsCleared = true;
+        }
+
+        public void PlayFirstStage()
+        {
+            Leave(() =>
+            {
+                StageChoice.Index = 0;
+                SceneManager.LoadScene(gameObject.scene.buildIndex);
+            });
+        }
+
         public void PlayNext()
         {
             Leave(() =>
@@ -93,6 +109,11 @@ namespace Morshoot.Game
             Leave(Menu.OpenSelection);
         }
 
+        public void LeaveToTitle()
+        {
+            Leave(Menu.OpenTitle);
+        }
+
         // 決定とクリックなどが同じフレームに重なっても、行き先は最初の1つだけにする
         private void Leave(Action go)
         {
@@ -104,9 +125,17 @@ namespace Morshoot.Game
             }
         }
 
+        // 入ってきた画面へ戻る
         private void OnLeave(InputAction.CallbackContext context)
         {
-            LeaveToSelection();
+            if (StageChoice.IsTutorial)
+            {
+                LeaveToTitle();
+            }
+            else
+            {
+                LeaveToSelection();
+            }
         }
     }
 }

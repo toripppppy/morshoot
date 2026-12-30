@@ -29,8 +29,8 @@ namespace Morshoot.Game
             // 再生中に数値を調整できるよう、毎フレーム読み直す
             Life.InvincibleTime = _tuning.InvincibleTime;
 
-            // 勝ちが決まった後は、もう被弾しない
-            if (!_spawner.IsWon)
+            // 勝ちが決まった後と練習では、被弾しない
+            if (!_spawner.IsWon && !StageChoice.IsTutorial)
             {
                 TakeHits();
             }

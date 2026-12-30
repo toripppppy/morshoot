@@ -6,7 +6,12 @@ namespace Morshoot.Game
     [AutoStaticsCleanup]
     public static partial class StageChoice
     {
-        /// <summary>STAGE 1 を0とする番号</summary>
+        /// <summary>チュートリアルを表す Index</summary>
+        public const int Tutorial = -1;
+
+        public static bool IsTutorial => Index == Tutorial;
+
+        /// <summary>STAGE 1 を0とする番号。チュートリアルなら Tutorial</summary>
         public static int Index { get; set; }
     }
 }

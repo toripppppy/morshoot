@@ -19,6 +19,7 @@ namespace Morshoot.Game
         [SerializeField] private GameObject _title;
         [SerializeField] private GameObject _logo;
         [SerializeField] private MenuButton _toSelection;
+        [SerializeField] private MenuButton _toTutorial;
 
         [Header("ステージ選択")]
         [SerializeField] private GameObject _selection;
@@ -35,8 +36,16 @@ namespace Morshoot.Game
             SceneManager.LoadScene("Menu");
         }
 
+        public static void OpenTitle()
+        {
+            SceneManager.LoadScene("Menu");
+        }
+
         private void Start()
         {
+            // 練習から戻ったときは、選んだステージがない
+            StageChoice.Index = Mathf.Max(0, StageChoice.Index);
+            _toTutorial.Chosen += () => Play(StageChoice.Tutorial);
             _toSelection.Chosen += ShowSelection;
             _toTitle.Chosen += ShowTitle;
             for (var i = 0; i < _stageButtons.Length; i++)

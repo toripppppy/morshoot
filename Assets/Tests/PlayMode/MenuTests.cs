@@ -30,7 +30,7 @@ namespace Morshoot.Tests
             Assert.That(SceneUtility.GetScenePathByBuildIndex(0), Is.EqualTo("Assets/Scenes/Menu.unity"));
             Assert.That(SceneUtility.GetScenePathByBuildIndex(1), Is.EqualTo("Assets/Scenes/Game.unity"));
             yield return OpenMenu();
-            Assert.That(Labels(), Is.EqualTo(new[] { "STAGE SELECT" }));
+            Assert.That(Labels(), Is.EquivalentTo(new[] { "STAGE SELECT", "TUTORIAL" }));
 
             // 題名は、画面の中に線の文字で並ぶ
             var logo = Object.FindAnyObjectByType<LineWord>();
@@ -133,7 +133,7 @@ namespace Morshoot.Tests
             yield return Click(new Vector2(2, 2));
             Assert.That(Selected(), Is.EqualTo("STAGE 4"));
             yield return Click(ButtonOf("TITLE").transform.position);
-            Assert.That(Labels(), Is.EqualTo(new[] { "STAGE SELECT" }));
+            Assert.That(Labels(), Is.EquivalentTo(new[] { "STAGE SELECT", "TUTORIAL" }));
 
             yield return Click(ButtonOf("STAGE SELECT").transform.position);
             yield return Click(ButtonOf("STAGE 9").transform.position);

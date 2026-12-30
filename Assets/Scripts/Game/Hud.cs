@@ -14,6 +14,7 @@ namespace Morshoot.Game
         [SerializeField] private GameSession _session;
         [SerializeField] private PlayerBody _player;
         [SerializeField] private ScoreKeeper _score;
+        [SerializeField] private Tutorial _tutorial;
         [SerializeField] private Text _status;
         [SerializeField] private Text _message;
 
@@ -23,14 +24,26 @@ namespace Morshoot.Game
         private void LateUpdate()
         {
             // 結果に重なって読めなくなるため、終わったら消す
-            _status.text = _session.IsOver ? "" : $"STAGE {StageChoice.Index + 1}\n\nSCORE\n{_score.Score.Points}\n\nCOMBO  {_score.Score.Combo}\nx{_score.Multiplier}\n\nLIFE  {_player.Life.Remaining}";
+            _status.text = _session.IsOver ? "" : Status();
             _backdrop.enabled = _session.IsOver;
             _message.text = _session.IsOver ? Result() : "";
+        }
+
+        private string Status()
+        {
+            return StageChoice.IsTutorial
+                ? $"TUTORIAL\n\n{_tutorial.Step} / {Tutorial.StepCount}"
+                : $"STAGE {StageChoice.Index + 1}\n\nSCORE\n{_score.Score.Points}\n\nCOMBO  {_score.Score.Combo}\nx{_score.Multiplier}\n\nLIFE  {_player.Life.Remaining}";
         }
 
         /// <summary>結果画面。誤りの多い文字を、正しい符号と一緒に並べ、次に練習する文字が分かるようにする。</summary>
         private string Result()
         {
+            if (StageChoice.IsTutorial)
+            {
+                return "<size=64>TUTORIAL CLEAR</size>\n\nYOU ARE READY FOR STAGE 1";
+            }
+
             var accuracy = _score.Keying.AccuracyPercent is { } percent ? $"{percent}%" : "-";
             var mistakes = _score.Keying.Mistakes.Take(ShownMistakes).Select(mistake => $"{mistake.Letter}  {MorseCode.Notation(mistake.Letter)}  x{mistake.Count}");
             return $"<size=64>{(_session.IsCleared ? "STAGE CLEAR" : "GAME OVER")}</size>"
