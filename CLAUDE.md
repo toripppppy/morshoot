@@ -98,4 +98,4 @@ unity command build run --target WebGL --output-path Builds/WebGL --confirm true
 
 ## ブランチ
 
-`main <- feature/stages <- feature/word-enemies`。`feature/stages`(タイトルと10ステージ)は PR #2 で `main` に取り込む。単語レベルの敵、壁、素早い登場は `feature/word-enemies` で進め、すべてできてユーザーが確かめたら、PR で `main` に取り込む。
+`main <- feature/mode`。3つのモード、ステージの解禁とスコアの記録、ステージ選択の改修は `feature/mode` で進め、すべてできてユーザーが確かめたら、PR で `main` に取り込む。ブラウザ版の対応は、後で別のブランチを切る。
