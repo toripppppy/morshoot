@@ -12,10 +12,11 @@ namespace Morshoot.Game
         [SerializeField] private Enemy _enemyPrefab;
         [SerializeField] private EnemyShots _shots;
         [SerializeField] private ScoreKeeper _score;
-        [SerializeField] private TextAsset _stage;
+        [SerializeField] private StageList _stages;
 
         private readonly List<Enemy> _enemies = new();
         private StageScript _script;
+        private char[] _earlierLetters;
         private double _elapsed;
         private int _next;
         private bool _bossAppeared;
@@ -39,14 +40,15 @@ namespace Morshoot.Game
         /// <summary>出現表の最後にボスがいれば true</summary>
         public bool HasBoss => _script.Boss != null;
 
-        /// <summary>出現表に出る文字</summary>
-        public IEnumerable<char> Letters => _script.Letters;
+        /// <summary>このステージまでに出る文字</summary>
+        public IEnumerable<char> Letters => _earlierLetters.Union(_script.Letters);
 
         private bool HasAllAppeared => _next == _script.Spawns.Count && (_script.Boss == null || _bossAppeared);
 
         private void Awake()
         {
-            Begin(StageScript.Parse(_stage.text));
+            _earlierLetters = _stages.LettersBefore(StageChoice.Index).ToArray();
+            Begin(_stages.Load(StageChoice.Index));
         }
 
         /// <summary>出現表の最初から始める。すでに出ている敵は残る。</summary>
@@ -56,6 +58,7 @@ namespace Morshoot.Game
             _elapsed = 0;
             _next = 0;
             _bossAppeared = false;
+            _shots.SpeedRate = script.Pace.ShotSpeed;
         }
 
         private void Update()
@@ -89,7 +92,7 @@ namespace Morshoot.Game
                 _enemies.Add(parts[i]);
             }
 
-            boss.Begin(_tuning, _shots, parts);
+            boss.Begin(_tuning, _shots, parts, _script.Pace);
             return boss;
         }
 
@@ -97,7 +100,7 @@ namespace Morshoot.Game
         public Enemy Spawn(char letter, Vector2 position, EnemyMotion motion = EnemyMotion.Straight, bool isInFormation = false)
         {
             var enemy = Instantiate(_enemyPrefab, position, Quaternion.identity, transform);
-            enemy.Spawn(letter, motion, _shots, _score, isInFormation);
+            enemy.Spawn(letter, motion, _shots, _score, isInFormation, _script.Pace);
             _enemies.Add(enemy);
             return enemy;
         }

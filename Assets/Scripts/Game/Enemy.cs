@@ -21,6 +21,7 @@ namespace Morshoot.Game
         private EnemyMotion _motion;
         private EnemyShots _shots;
         private Boss _boss;
+        private StagePace _pace;
         private float _age;
         private float _stayed;
         private float _sinceShot;
@@ -52,8 +53,9 @@ namespace Morshoot.Game
         }
 
         /// <summary>生成の直後に、1回だけ呼ぶ。</summary>
-        public void Spawn(char letter, EnemyMotion motion, EnemyShots shots, ScoreKeeper score, bool isInFormation)
+        public void Spawn(char letter, EnemyMotion motion, EnemyShots shots, ScoreKeeper score, bool isInFormation, StagePace pace)
         {
+            _pace = pace;
             _motion = motion;
             _shots = shots;
             Show(letter, score, isInFormation);
@@ -112,7 +114,7 @@ namespace Morshoot.Game
 
             var before = Sway();
             _age += Time.deltaTime;
-            transform.position += new Vector3(Sway() - before, -_tuning.EnemySpeed * Time.deltaTime);
+            transform.position += new Vector3(Sway() - before, -_tuning.EnemySpeed * _pace.EnemySpeed * Time.deltaTime);
 
             // 撃破が確定した敵は、弾が届くまで残す
             if (!Target.IsDefeated && transform.position.y < _tuning.Field.yMin - 1)
@@ -127,9 +129,10 @@ namespace Morshoot.Game
             _sinceShot += Time.deltaTime;
 
             // 撃破が確定した敵は、弾が届くまで残るが、もう撃たない
-            if (_sinceShot >= _tuning.ShotInterval && !Target.IsDefeated)
+            var interval = _tuning.ShotInterval * _pace.ShotInterval;
+            if (_sinceShot >= interval && !Target.IsDefeated)
             {
-                _sinceShot -= _tuning.ShotInterval;
+                _sinceShot -= interval;
                 _shots.Fire(transform.position);
             }
         }

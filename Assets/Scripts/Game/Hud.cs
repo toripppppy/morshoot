@@ -23,7 +23,7 @@ namespace Morshoot.Game
         private void LateUpdate()
         {
             // 結果に重なって読めなくなるため、終わったら消す
-            _status.text = _session.IsOver ? "" : $"SCORE\n{_score.Score.Points}\n\nCOMBO  {_score.Score.Combo}\nx{_score.Multiplier}\n\nLIFE  {_player.Life.Remaining}";
+            _status.text = _session.IsOver ? "" : $"STAGE {StageChoice.Index + 1}\n\nSCORE\n{_score.Score.Points}\n\nCOMBO  {_score.Score.Combo}\nx{_score.Multiplier}\n\nLIFE  {_player.Life.Remaining}";
             _backdrop.enabled = _session.IsOver;
             _message.text = _session.IsOver ? Result() : "";
         }

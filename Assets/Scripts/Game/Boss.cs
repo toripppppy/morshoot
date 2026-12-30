@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Morshoot.Core;
 using UnityEngine;
 
 namespace Morshoot.Game
@@ -13,6 +14,7 @@ namespace Morshoot.Game
         private GameTuning _tuning;
         private EnemyShots _shots;
         private IReadOnlyList<Enemy> _parts;
+        private StagePace _pace;
         private float _swayTime;
         private float _sinceShot;
 
@@ -23,11 +25,19 @@ namespace Morshoot.Game
         public bool IsAngry => _parts.Count(part => part != null && !part.Target.IsDefeated) <= _tuning.BossAngryParts;
 
         /// <summary>生成の直後に、1回だけ呼ぶ。部位は左から順に渡す。</summary>
-        public void Begin(GameTuning tuning, EnemyShots shots, IReadOnlyList<Enemy> parts)
+        public void Begin(GameTuning tuning, EnemyShots shots, IReadOnlyList<Enemy> parts, StagePace pace)
         {
+            _pace = pace;
             _tuning = tuning;
             _shots = shots;
             _parts = parts;
+        }
+
+        /// <summary>左右に揺れる距離。長い単語では、端の文字がプレイ領域からはみ出さない幅まで抑える。</summary>
+        public static float SwayWidth(int letters, GameTuning tuning)
+        {
+            var reach = StageScript.FormationOffset(letters - 1, letters) + Enemy.HalfHeight;
+            return Mathf.Clamp(tuning.Field.xMax - reach, 0, tuning.BossSwayWidth);
         }
 
         private void Update()
@@ -40,13 +50,13 @@ namespace Morshoot.Game
 
             if (transform.position.y > _tuning.BossStop)
             {
-                var y = transform.position.y - (_tuning.EnemySpeed * Time.deltaTime);
+                var y = transform.position.y - (_tuning.EnemySpeed * _pace.EnemySpeed * Time.deltaTime);
                 transform.position = new Vector3(transform.position.x, Mathf.Max(y, _tuning.BossStop));
                 return;
             }
 
             _swayTime += Time.deltaTime;
-            var x = _tuning.BossSwayWidth * Mathf.Sin(2 * Mathf.PI * _swayTime / _tuning.BossSwayPeriod);
+            var x = SwayWidth(_parts.Count, _tuning) * Mathf.Sin(2 * Mathf.PI * _swayTime / _tuning.BossSwayPeriod);
             transform.position = new Vector3(x, transform.position.y);
             Shoot();
         }
@@ -55,7 +65,8 @@ namespace Morshoot.Game
         {
             _sinceShot += Time.deltaTime;
             var open = OpenPart;
-            if (open != null && _sinceShot >= (IsAngry ? _tuning.BossAngryShotInterval : _tuning.BossShotInterval))
+            var interval = (IsAngry ? _tuning.BossAngryShotInterval : _tuning.BossShotInterval) * _pace.ShotInterval;
+            if (open != null && _sinceShot >= interval)
             {
                 _sinceShot = 0;
                 _shots.Fire(open.transform.position);

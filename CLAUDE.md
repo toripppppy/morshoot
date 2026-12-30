@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Morshoot は、文字の姿をした敵を、その文字のモールス符号を打って倒す縦スクロールシューティング。Unity 6000.7.1f1(URP 2D、Input System)で、対象は PC と WebGL。
 
-試作(1ステージ)は完成し、いまはタイトル、ステージ選択、全10ステージ、チュートリアルを作っている。ゲームの画面は `Assets/Scenes/Prototype.unity`(`Game.unity` に改名する予定)。コードを追加したら、このファイルの構成も更新する。
+試作(1ステージ)は完成し、いまはタイトル、ステージ選択、全10ステージ、チュートリアルを作っている。ゲームの画面は `Assets/Scenes/Game.unity`。コードを追加したら、このファイルの構成も更新する。
 
 ## 引き継ぎメモ
 
@@ -77,6 +77,7 @@ unity command build run --target WebGL --output-path Builds/WebGL --confirm true
 | `Assets/Scripts/Editor/`(`Morshoot.Editor`) | 開発用コマンド。Unity CLI から `unity command tune`、`unity command morse play` として使う |
 | `Assets/Settings/GameTuning.asset` | 遊びながら調整する数値 |
 | `Assets/Settings/Stage1.txt` | ステージの出現表とボス |
+| `Assets/Settings/StageList.asset` | 遊べるステージの一覧。出現表を STAGE 1 から順に並べる |
 | `Assets/Tests/EditMode/`、`Assets/Tests/PlayMode/` | テスト |
 | `tools/check.py` | 品質チェック。Claude、reviewer、フックが共通で使う |
 | `tools/test-baseline.json` | 実行されたテストの一覧。`check.py` が合格時に更新する。手で編集せず、コミットに含める |

@@ -430,7 +430,7 @@ namespace Morshoot.Tests
 
         private IEnumerator LoadGame()
         {
-            yield return SceneManager.LoadSceneAsync(0);
+            yield return SceneManager.LoadSceneAsync("Game");
             yield return null;
             _gun = Object.FindAnyObjectByType<PlayerGun>();
             _player = Object.FindAnyObjectByType<PlayerBody>();

@@ -169,6 +169,57 @@ namespace Morshoot.Tests
         }
 
         [UnityTest]
+        public IEnumerator ステージの倍率は敵と弾の速さと撃つ間隔に掛かる()
+        {
+            yield return LoadGame();
+            _player.enabled = false;
+            _spawner.Begin(StageScript.Parse("speed 1.5\nshotspeed 2\nshotinterval 0.5\n1000 E straight 0.5"));
+            var falling = _spawner.Spawn('E', new Vector2(3, 5));
+            _spawner.Spawn('T', new Vector2(-3, _tuning.ShooterStop), EnemyMotion.Shooter);
+            var start = Time.time;
+            yield return Until(() => _shots.Shots.Count > 0);
+            Assert.That(Time.time - start, Is.EqualTo(_tuning.ShotInterval * 0.5f).Within(0.1f));
+            Assert.That(5 - falling.transform.position.y, Is.EqualTo(_tuning.EnemySpeed * 1.5f * (Time.time - start)).Within(0.1f));
+
+            var shot = _shots.Shots.Single();
+            var from = shot.transform.position;
+            var fired = Time.time;
+            yield return Until(() => Time.time - fired > 0.5f);
+            Assert.That((shot.transform.position - from).magnitude, Is.EqualTo(_tuning.ShotSpeed * 2 * (Time.time - fired)).Within(0.05f));
+        }
+
+        [UnityTest]
+        public IEnumerator ステージの倍率はボスの下りる速さと撃つ間隔に掛かる()
+        {
+            yield return LoadGame();
+            _player.enabled = false;
+            _spawner.Begin(StageScript.Parse("speed 2\nshotinterval 0.5\n1000 E straight 0.5"));
+            var boss = _spawner.SpawnBoss("PHOENIX");
+            var start = Time.time;
+            yield return Until(() => boss.transform.position.y <= _tuning.BossStop);
+            Assert.That(Time.time - start, Is.EqualTo((_tuning.Field.yMax + Enemy.HalfHeight - _tuning.BossStop) / (_tuning.EnemySpeed * 2)).Within(0.1f));
+
+            start = Time.time;
+            yield return Until(() => _shots.Shots.Count > 0);
+            Assert.That(Time.time - start, Is.EqualTo(_tuning.BossShotInterval * 0.5f).Within(0.1f));
+
+            // 揺れの端まで動いても、端の文字がはみ出さない
+            yield return Until(() => Time.time - start > _tuning.BossSwayPeriod / 4);
+            var right = _spawner.Enemies.Max(part => part.transform.position.x) + 0.5f;
+            Assert.That(right, Is.EqualTo(_tuning.Field.xMax).Within(0.05f));
+        }
+
+        private static IEnumerator Until(System.Func<bool> condition)
+        {
+            var start = Time.time;
+            while (!condition())
+            {
+                Assert.That(Time.time - start, Is.LessThan(10), "待っても起きない");
+                yield return null;
+            }
+        }
+
+        [UnityTest]
         public IEnumerator 終わった後は新しい弾が出ずクリアなら残りの弾も消える()
         {
             yield return LoadGame();
@@ -194,7 +245,7 @@ namespace Morshoot.Tests
 
         private IEnumerator LoadGame()
         {
-            yield return SceneManager.LoadSceneAsync(0);
+            yield return SceneManager.LoadSceneAsync("Game");
             yield return null;
             _player = Object.FindAnyObjectByType<PlayerBody>();
             _spawner = Object.FindAnyObjectByType<EnemySpawner>();

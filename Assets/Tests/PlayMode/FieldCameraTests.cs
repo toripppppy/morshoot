@@ -29,7 +29,7 @@ namespace Morshoot.Tests
         [UnityTest]
         public IEnumerator シーンでは画面比が変わっても枠線の全体が映る()
         {
-            yield return SceneManager.LoadSceneAsync(0);
+            yield return SceneManager.LoadSceneAsync("Game");
             yield return null;
             var camera = Camera.main;
             var line = Object.FindAnyObjectByType<FieldFrame>().GetComponent<LineRenderer>();

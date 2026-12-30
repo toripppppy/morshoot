@@ -393,6 +393,31 @@ namespace Morshoot.Tests
         }
 
         [UnityTest]
+        public IEnumerator 選んだステージの出現表で始まり名前とそこまでの文字を見せる()
+        {
+            yield return LoadGame();
+            var stages = Resources.FindObjectsOfTypeAll<StageList>().Single();
+            var field = typeof(StageList).GetField("_stages", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            var original = (TextAsset[])field.GetValue(stages);
+            try
+            {
+                field.SetValue(stages, new[] { original[0], new TextAsset("shotspeed 2\n1000 K straight 0.5") });
+                StageChoice.Index = 1;
+                yield return LoadGame();
+                yield return null;
+
+                Assert.That(_spawner.Letters, Is.EquivalentTo("ETIANMSOK"));
+                Assert.That(Object.FindAnyObjectByType<EnemyShots>().SpeedRate, Is.EqualTo(2));
+                Assert.That(ShownText(), Does.Contain("STAGE 2\n\nSCORE"));
+            }
+            finally
+            {
+                field.SetValue(stages, original);
+                StageChoice.Index = 0;
+            }
+        }
+
+        [UnityTest]
         public IEnumerator 誤りがなければNONEと出て全文字を誤っても画面に収まる()
         {
             yield return LoadGame();
@@ -438,7 +463,7 @@ namespace Morshoot.Tests
         private IEnumerator LoadGame()
         {
             _keyboard = InputSystem.AddDevice<Keyboard>();
-            yield return SceneManager.LoadSceneAsync(0);
+            yield return SceneManager.LoadSceneAsync("Game");
             yield return null;
             FindObjects();
             _spawner.enabled = false;

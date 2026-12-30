@@ -50,6 +50,65 @@ namespace Morshoot.Tests
         }
 
         [Test]
+        public void 激しさの倍率を出現より前に書け省くと1倍になる()
+        {
+            var pace = StageScript.Parse("speed 1.5 # 速い\nshotspeed 2\nshotinterval 0.5\n1 E straight 0.5").Pace;
+            Assert.That((pace.EnemySpeed, pace.ShotSpeed, pace.ShotInterval), Is.EqualTo((1.5f, 2f, 0.5f)));
+
+            Assert.That(StageScript.Parse("speed 1.5\n1 E straight 0.5").Pace.ShotSpeed, Is.EqualTo(1));
+            Assert.That(StageScript.Parse("").Pace, Is.EqualTo(StagePace.Normal));
+        }
+
+        [TestCase("1 E straight 0.5\nspeed 2", 2)]
+        [TestCase("speed 2\nspeed 2", 2)]
+        [TestCase("speed", 1)]
+        [TestCase("speed 0", 1)]
+        [TestCase("shotspeed -1", 1)]
+        [TestCase("shotinterval x", 1)]
+        [TestCase("shotinterval 1 2", 1)]
+        public void 倍率の書き方の誤りは行番号で知らせる(string text, int line)
+        {
+            Assert.That(() => StageScript.Parse(text), Throws.TypeOf<FormatException>().With.Message.Contains($"{line}行目"));
+        }
+
+        [TestCase(5, 1.2f)]
+        [TestCase(6, 1f)]
+        [TestCase(7, 0.4f)]
+        public void 長い単語のボスは領域からはみ出さない幅だけ揺れる(int letters, float width)
+        {
+            var tuning = AssetDatabase.LoadAssetAtPath<GameTuning>("Assets/Settings/GameTuning.asset");
+            Assert.That(Boss.SwayWidth(letters, tuning), Is.EqualTo(width).Within(0.001f));
+        }
+
+        [Test]
+        public void 一覧から前のステージまでに出た文字が分かる()
+        {
+            var stages = ScriptableObject.CreateInstance<StageList>();
+            try
+            {
+                var data = new SerializedObject(stages);
+                var list = data.FindProperty("_stages");
+                var texts = new[] { "1 E straight 0.5\n2 T boss", "1 A straight 0.5\n2 TEN boss", "1 K straight 0.5" };
+                list.arraySize = texts.Length;
+                for (var i = 0; i < texts.Length; i++)
+                {
+                    list.GetArrayElementAtIndex(i).objectReferenceValue = new TextAsset(texts[i]);
+                }
+
+                data.ApplyModifiedPropertiesWithoutUndo();
+
+                Assert.That(stages.Count, Is.EqualTo(3));
+                Assert.That(stages.Load(2).Letters, Is.EqualTo("K"));
+                Assert.That(stages.LettersBefore(0), Is.Empty);
+                Assert.That(stages.LettersBefore(2), Is.EquivalentTo("ETAN"));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(stages);
+            }
+        }
+
+        [Test]
         public void 最後の行にボスを書ける()
         {
             var script = StageScript.Parse("1 E straight 0.5\n2 TITAN boss\n# 終わり");
