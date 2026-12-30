@@ -20,86 +20,86 @@ shotinterval  0.8
 18    E       straight  0.11
 19.2  T       straight  0.59
 20.5  Z       straight  0.94
-21.3  WUIUWUIU wall
-23.3  O       straight  0.12
-24.5  Y       weave     0.47
-25.8  G       weave     0.63
-27    I       straight  0.34
-28.3  E       weave     0.57
+21.5  *****W** wall
+23.5  O       straight  0.12
+24.7  Y       weave     0.47
+26    G       weave     0.63
+27.2  I       straight  0.34
+28.5  E       weave     0.57
 
 # 区間2
-30    [HELP]  straight  0.5
-32.2  W       straight  0.83
-33.5  U       straight  0.54
-34.7  N       weave     0.26
-36    R       weave     0.5
-37.2  K       straight  0.23
-38.5  S       weave     0.56
-39.7  H       shooter   0
-41.3  S       straight  0.9
-42.5  F       weave     0.42
-43.8  J       straight  0.92
-45    I       weave     0.77
-46.3  O       weave     0.45
-47.5  B       straight  0.29
-48.8  J       weave     0.79
-50.5  [QUAD]  weave     0.5
-52.6  Y       straight  0.73
-53.9  D       straight  0.13
-55.1  T       straight  0.3
-56.4  M       weave     0.52
-57.6  N       straight  0.09
-58.4  GGGGGGGG wall
-60.1  RRRRRRRR wall
+30.2  [HELP]  straight  0.5
+32.4  W       straight  0.83
+33.7  U       straight  0.54
+34.9  N       weave     0.26
+36.2  R       weave     0.5
+37.4  K       straight  0.23
+38.7  S       weave     0.56
+39.9  H       shooter   0
+41.5  S       straight  0.9
+42.7  F       weave     0.42
+44    J       straight  0.92
+45.2  I       weave     0.77
+46.5  O       weave     0.45
+47.7  B       straight  0.29
+49    J       weave     0.79
+50.7  [QUAD]  weave     0.5
+52.8  Y       straight  0.73
+54.1  D       straight  0.13
+55.3  T       straight  0.3
+56.6  M       weave     0.52
+57.8  N       straight  0.09
+58.8  **G***** wall
+60.5  ****R*** wall
 
 # 区間3
-61    U       straight  0.06
-62.6  T       straight  0.75
-63.8  U       straight  0.51
-65.1  K       straight  0.29
-66.3  X       weave     0.47
-67.6  P       weave     0.83
-68.8  D       straight  0.34
-70.6  [BEEP]  straight  0.5
-72.3  U       straight  0.06
-73.5  C       straight  0.33
-74.8  L       straight  0.87
-76    X       weave     0.26
-77.3  T       weave     0.79
-78.5  E       straight  0.24
-79.8  R       shooter   1
-81.3  N       straight  0.77
-82.6  M       straight  0.15
-83.8  H       weave     0.38
-85.1  T       straight  0.23
-86.3  D       weave     0.48
-87.6  I       weave     0.31
-88.8  V       weave     0.17
+61.6  U       straight  0.06
+63.2  T       straight  0.75
+64.4  U       straight  0.51
+65.7  K       straight  0.29
+66.9  X       weave     0.47
+68.2  P       weave     0.83
+69.4  D       straight  0.34
+71.2  [BEEP]  straight  0.5
+72.9  U       straight  0.06
+74.1  C       straight  0.33
+75.4  L       straight  0.87
+76.6  X       weave     0.26
+77.9  T       weave     0.79
+79.1  E       straight  0.24
+80.4  R       shooter   1
+81.9  N       straight  0.77
+83.2  M       straight  0.15
+84.4  H       weave     0.38
+85.7  T       straight  0.23
+86.9  D       weave     0.48
+88.2  I       weave     0.31
+89.4  V       weave     0.17
 
 # 区間4
-90.6  [ZERO]  straight  0.5
-92.5  X       straight  0.22
-93.7  E       weave     0.58
-95    K       weave     0.75
-96.2  F       weave     0.18
-97.5  E       weave     0.3
-98.3  KDKDKDKD wall
-100   PPPPPPPP wall
-101.1 I       straight  0.94
-102.6 F       weave     0.26
-103.9 Y       straight  0.37
-105.1 Q       straight  0.75
-106.4 T       straight  0.15
-107.6 U       straight  0.42
-108.9 T       straight  0.22
-110.1 V       straight  0.61
-111.4 E       shooter   0
-112.9 O       straight  0.42
-114.2 J       straight  0.24
-115.4 A       straight  0.83
-116.7 I       straight  0.61
-117.9 Y       straight  0.22
-119.2 R       straight  0.56
+91.2  [ZERO]  straight  0.5
+93.1  X       straight  0.22
+94.3  E       weave     0.58
+95.6  K       weave     0.75
+96.8  F       weave     0.18
+98.1  E       weave     0.3
+99.1  ****K*** wall
+100.8 **P***** wall
+101.9 I       straight  0.94
+103.4 F       weave     0.26
+104.7 Y       straight  0.37
+105.9 Q       straight  0.75
+107.2 T       straight  0.15
+108.4 U       straight  0.42
+109.7 T       straight  0.22
+110.9 V       straight  0.61
+112.2 E       shooter   0
+113.7 O       straight  0.42
+115   J       straight  0.24
+116.2 A       straight  0.83
+117.5 I       straight  0.61
+118.7 Y       straight  0.22
+120   R       straight  0.56
 
 # ボス
-121   CYCLE   boss
+122   CYCLE   boss

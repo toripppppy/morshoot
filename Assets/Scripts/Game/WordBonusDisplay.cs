@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace Morshoot.Game
 {
-    /// <summary>単語をすべて倒した場所に、ボーナスの得点を浮かべる。仕様: docs/core/05-presentation.md</summary>
+    /// <summary>単語をすべて倒した場所と、壁を壊した場所に、ボーナスの得点を浮かべる。仕様: docs/core/05-presentation.md</summary>
     public sealed class WordBonusDisplay : MonoBehaviour
     {
         /// <summary>戦場の上での、文字の大きさ</summary>
@@ -27,7 +27,7 @@ namespace Morshoot.Game
         private readonly List<(Text Text, Vector3 From, float Start)> _shown = new();
 
         /// <summary>戦場の上の位置に、得点を出す。0点なら出さない。</summary>
-        public void Show(Vector3 position, long points)
+        public void Show(Vector3 position, long points, string title = "WORD BONUS")
         {
             if (points <= 0)
             {
@@ -36,9 +36,12 @@ namespace Morshoot.Game
 
             var text = Instantiate(_template, _template.transform.parent);
             text.name = "Word Bonus";
-            text.text = $"WORD BONUS\n+{points}";
+            text.text = $"{title}\n+{points}";
             text.gameObject.SetActive(true);
-            _shown.Add((text, new Vector3(position.x, Mathf.Min(position.y, _tuning.Field.yMax - TopMargin)), Time.time));
+
+            // 端の壁でも、文字が枠からはみ出さないようにする
+            var reach = Mathf.Max(0, _tuning.Field.xMax - (text.preferredWidth * LetterSize / text.fontSize / 2));
+            _shown.Add((text, new Vector3(Mathf.Clamp(position.x, -reach, reach), Mathf.Min(position.y, _tuning.Field.yMax - TopMargin)), Time.time));
             Place(_shown[^1]);
         }
 

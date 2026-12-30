@@ -33,80 +33,80 @@ shotinterval  0.75
 29.3  N       straight  0.38
 30.4  Y       straight  0.27
 31.6  I       weave     0.64
-32.4  LLLLLL__ wall
-33.9  E       weave     0.63
-35    Q       straight  0.39
+32.5  *L****__ wall
+34    E       weave     0.63
+35.1  Q       straight  0.39
 
 # 区間2
-36.7  [LAZY]  straight  0.5
-38.9  G       weave     0.26
-40.1  E       straight  0.61
-41.2  W       straight  0.15
-42.4  G       straight  0.69
-43.5  E       weave     0.43
-44.7  G       straight  0.16
-45.8  R       straight  0.5
-47    H       straight  0.15
-48.1  G       straight  0.06
-49.6  Q       straight  0.62
-50.4  AAAAAAAA wall
-51.7  BBBBBBBB wall
-53.7  CCCCCCCC wall
-55.3  J       straight  0.73
-56.5  I       straight  0.94
-57.6  N       straight  0.72
-58.8  A       straight  0.09
-60.4  [VIBE]  straight  0.5
-62.2  T       straight  0.17
-63.3  X       straight  0.06
-64.5  Y       weave     0.46
-65.6  D       straight  0.91
-66.8  Z       weave     0.69
-67.9  J       weave     0.23
-69.1  D       straight  0.71
-70.2  Y       straight  0.42
+36.8  [LAZY]  straight  0.5
+39    G       weave     0.26
+40.2  E       straight  0.61
+41.3  W       straight  0.15
+42.5  G       straight  0.69
+43.6  E       weave     0.43
+44.8  G       straight  0.16
+45.9  R       straight  0.5
+47.1  H       straight  0.15
+48.2  G       straight  0.06
+49.7  Q       straight  0.62
+50.6  **A***** wall
+51.9  ****B*** wall
+53.9  ******C* wall
+55.5  J       straight  0.73
+56.7  I       straight  0.94
+57.8  N       straight  0.72
+59    A       straight  0.09
+60.6  [VIBE]  straight  0.5
+62.4  T       straight  0.17
+63.5  X       straight  0.06
+64.7  Y       weave     0.46
+65.8  D       straight  0.91
+67    Z       weave     0.69
+68.1  J       weave     0.23
+69.3  D       straight  0.71
+70.4  Y       straight  0.42
 
 # 区間3
-71.4  E       shooter   0
-72.8  H       weave     0.57
-74    M       straight  0.32
-75.1  H       straight  0.67
-76.3  C       straight  0.3
-77.4  O       straight  0.91
-78.6  N       straight  0.67
-79.7  B       straight  0.87
-80.9  K       straight  0.63
-82    E       weave     0.21
-83.7  [FOXY]  straight  0.5
-86    T       weave     0.64
-87.2  N       straight  0.77
-88.3  R       weave     0.33
-89.5  A       weave     0.17
-90.6  D       straight  0.3
-91.8  Z       straight  0.14
-92.9  N       straight  0.3
-94.1  E       straight  0.17
-95.2  X       shooter   0
-95.2  O       shooter   1
-96.7  C       weave     0.48
-97.8  S       straight  0.59
-99    M       weave     0.44
-100.1 N       straight  0.3
-101.3 D       weave     0.64
-102.4 L       straight  0.31
-103.2 WVWVWVWV wall
-104.9 XXXXXXXX wall
+71.6  E       shooter   0
+73    H       weave     0.57
+74.2  M       straight  0.32
+75.3  H       straight  0.67
+76.5  C       straight  0.3
+77.6  O       straight  0.91
+78.8  N       straight  0.67
+79.9  B       straight  0.87
+81.1  K       straight  0.63
+82.2  E       weave     0.21
+83.9  [FOXY]  straight  0.5
+86.2  T       weave     0.64
+87.4  N       straight  0.77
+88.5  R       weave     0.33
+89.7  A       weave     0.17
+90.8  D       straight  0.3
+92    Z       straight  0.14
+93.1  N       straight  0.3
+94.3  E       straight  0.17
+95.4  X       shooter   0
+95.4  O       shooter   1
+96.9  C       weave     0.48
+98    S       straight  0.59
+99.2  M       weave     0.44
+100.3 N       straight  0.3
+101.5 D       weave     0.64
+102.6 L       straight  0.31
+103.5 *****W** wall
+105.2 ***X**** wall
 
 # 区間4
-107.5 [CLUB]  weave     0.5
-109.9 E       straight  0.83
-111   T       straight  0.6
-112.2 I       straight  0.91
-113.3 E       weave     0.36
-114.5 W       weave     0.55
-115.6 G       straight  0.36
-116.8 V       weave     0.77
-117.9 A       weave     0.21
+107.8 [CLUB]  weave     0.5
+110.2 E       straight  0.83
+111.3 T       straight  0.6
+112.5 I       straight  0.91
+113.6 E       weave     0.36
+114.8 W       weave     0.55
+115.9 G       straight  0.36
+117.1 V       weave     0.77
+118.2 A       weave     0.21
 
 # ボス
-120   PROXY   boss
+121   PROXY   boss

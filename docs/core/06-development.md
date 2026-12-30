@@ -86,7 +86,7 @@ unity command tune reset                                    # 保存されてい
 ## ブランチ運用 [決定]
 `main <- feature/stages <- feature/word-enemies`
 
-- まとまった機能ごとに `main` からブランチを切る。いまは、単語レベルの敵、文字の壁、素早い登場を `feature/word-enemies` で作る。土台の `feature/stages`(タイトルと10ステージ)は PR #2 で取り込む。
+- まとまった機能ごとに `main` からブランチを切る。いまは、単語レベルの敵、壁、素早い登場を `feature/word-enemies` で作る。土台の `feature/stages`(タイトルと10ステージ)は PR #2 で取り込む。
 - [作る範囲](01-overview.md#作る範囲-決定)がすべてできたら、ユーザーが遊んで確かめ、PR で `main` に取り込む。
 - Git LFS は使わない。大きな画像や音源を追加する段階で検討する。**[仮]**
 

@@ -26,7 +26,7 @@ MonoBehaviour:
   _toneFrequency: 600
   _toneVolume: 0.25
   _minToneTime: 0.04
-  _enemySpeed: 2
+  _enemySpeed: 1.2
   _entranceTime: 0.15
   _entranceDistance: 1
   _weaveWidth: 1
@@ -34,6 +34,7 @@ MonoBehaviour:
   _shatterTime: 0.7
   _shatterDistance: 2
   _shrinkTime: 0.15
+  _crumbleTime: 0.9
   _fallenScale: 0.4
   _finaleSpeed: 0.25
   _shakeTime: 0.3
@@ -56,4 +57,5 @@ MonoBehaviour:
   _comboPerMultiplier: 10
   _maxMultiplier: 5
   _wordBonus: 2
+  _wallBonus: 1.5
   _wordBonusTime: 1

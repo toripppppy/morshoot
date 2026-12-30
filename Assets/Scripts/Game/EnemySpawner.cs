@@ -60,11 +60,10 @@ namespace Morshoot.Game
             Begin(_stages.Load(StageChoice.Index));
         }
 
-        /// <summary>この標的が部品になっている単語。なければ null</summary>
-        public WordEnemy WordOf(CodedTarget target)
+        /// <summary>この標的の敵。いなければ null</summary>
+        public Enemy EnemyOf(CodedTarget target)
         {
-            var enemy = Enemies.FirstOrDefault(enemy => enemy.Target == target);
-            return enemy == null ? null : enemy.Word;
+            return Enemies.FirstOrDefault(enemy => enemy.Target == target);
         }
 
         /// <summary>出現表の最初から始める。すでに出ている敵は残る。</summary>
@@ -93,7 +92,8 @@ namespace Morshoot.Game
                 }
 
                 _next++;
-                Spawn(spawn.Letter, new Vector2(HorizontalPosition(spawn), _tuning.Field.yMax + Enemy.HalfHeight), spawn.Motion, spawn.Spacing).Enter();
+                var position = new Vector2(HorizontalPosition(spawn), _tuning.Field.yMax + Enemy.HalfHeight);
+                (spawn.IsWall ? SpawnWall(spawn, position) : Spawn(spawn.Letter, position, spawn.Motion, spawn.Spacing)).Enter();
             }
 
             if (!_bossAppeared && _script.Boss is { } boss && _elapsed >= boss.Time && _next == _script.Spawns.Count && Enemies.Count == 0)
@@ -137,6 +137,17 @@ namespace Morshoot.Game
         {
             var enemy = Instantiate(_enemyPrefab, position, Quaternion.identity, transform);
             enemy.Spawn(letter, motion, _shots, _score, spacing, _script.Pace);
+            _enemies.Add(enemy);
+            return enemy;
+        }
+
+        /// <summary>窓の文字を position に合わせて、壁を1枚出す。</summary>
+        private Enemy SpawnWall(EnemySpawn spawn, Vector2 position)
+        {
+            var enemy = Instantiate(_enemyPrefab, position, Quaternion.identity, transform);
+            var wall = enemy.gameObject.AddComponent<Wall>();
+            enemy.SpawnAsWall(spawn.Letter, wall, spawn.Wall, _score, _script.Pace);
+            wall.Broken += () => _bonus.Show(wall.transform.position, wall.Points, "WALL BREAK");
             _enemies.Add(enemy);
             return enemy;
         }

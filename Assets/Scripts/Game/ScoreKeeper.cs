@@ -72,8 +72,15 @@ namespace Morshoot.Game
             // 慣れを数える前に見る。表示を消すきっかけになった撃破では、まだ符号が見えていたため
             var fromMemory = shot.Target != null && HidesCode(shot.Target);
             var multiplier = Multiplier;
-            Score.Record(shot, _tuning.ScoreRules, fromMemory);
-            if (shot.Result == StrikeResult.Defeated && _spawner.WordOf(shot.Target) is { OpenPart: null, Bonus: null } word)
+            var defeated = shot.Result == StrikeResult.Defeated ? _spawner.EnemyOf(shot.Target) : null;
+            var wall = defeated == null ? null : defeated.Wall;
+            var points = Score.Record(shot, _tuning.ScoreRules, fromMemory, wall != null);
+            if (wall != null)
+            {
+                wall.Points = points;
+            }
+
+            if (defeated != null && defeated.Word is { OpenPart: null, Bonus: null } word)
             {
                 word.Bonus = Score.AddWordBonus(word.Strokes, multiplier, _tuning.ScoreRules);
             }

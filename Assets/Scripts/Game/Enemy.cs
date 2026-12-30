@@ -24,6 +24,7 @@ namespace Morshoot.Game
         private EnemyMotion _motion;
         private EnemyShots _shots;
         private WordEnemy _word;
+        private Wall _wall;
         private StagePace _pace;
         private Entrance _entrance;
         private bool _isEntering;
@@ -46,7 +47,8 @@ namespace Morshoot.Game
             get
             {
                 var y = transform.position.y;
-                return y - HalfHeight <= _tuning.Field.yMax && y + HalfHeight >= _tuning.Field.yMin;
+                var half = _wall == null ? HalfHeight : Wall.HalfHeight;
+                return y - half <= _tuning.Field.yMax && y + half >= _tuning.Field.yMin;
             }
         }
 
@@ -56,12 +58,20 @@ namespace Morshoot.Game
         /// <summary>この文字が部品になっている単語。文字レベルの敵なら null</summary>
         public WordEnemy Word => _word;
 
+        /// <summary>壁なら、その白いブロック。壁でなければ null</summary>
+        public Wall Wall => _wall;
+
         /// <summary>単語の部品として倒され、縮んでいれば true</summary>
         public bool IsFallen { get; private set; }
 
         /// <summary>自機の当たり判定の円に触れていれば true。撃破が確定した敵には触れない。</summary>
         public bool Touches(Vector2 center, float radius)
         {
+            if (_wall != null)
+            {
+                return !Target.IsDefeated && _wall.Touches(center, radius);
+            }
+
             var offset = center - (Vector2)transform.position;
             var half = new Vector2(HalfWidth, HalfHeight);
             var nearest = Vector2.Max(-half, Vector2.Min(half, offset));
@@ -90,6 +100,25 @@ namespace Morshoot.Game
             Show(letter, score, StageScript.FormationSpacing);
         }
 
+        /// <summary>生成の直後に、Spawn の代わりに1回だけ呼ぶ。shape は「**W**___」のような壁の形</summary>
+        public void SpawnAsWall(char letter, Wall wall, string shape, ScoreKeeper score, StagePace pace)
+        {
+            _pace = pace;
+            _motion = EnemyMotion.Straight;
+            Show(letter, score, StageScript.WallSpacing + CodeSeparation);
+            foreach (Transform child in transform)
+            {
+                if (child != _label.transform)
+                {
+                    child.localScale = Vector3.one * Wall.LetterScale;
+                }
+            }
+
+            _label.transform.localPosition = new Vector3(0, Wall.CodeHeight);
+            _wall = wall;
+            wall.Build(shape, _strokePrefab);
+        }
+
         private void Show(char letter, ScoreKeeper score, float spacing)
         {
             if (!MorseCode.TryGet(letter, out var code))
@@ -110,7 +139,13 @@ namespace Morshoot.Game
         /// <summary>最後の弾が着弾したとき、弾から呼ばれる。</summary>
         public void Shatter()
         {
-            if (_word == null)
+            if (_wall != null)
+            {
+                PlayEffect(null);
+                _wall.Crumble(_tuning);
+                Destroy(gameObject);
+            }
+            else if (_word == null)
             {
                 _label.ShowAll();
                 PlayEffect(_label.transform);
@@ -139,6 +174,7 @@ namespace Morshoot.Game
             {
                 var effect = new GameObject("Defeat Effect").AddComponent<DefeatEffect>();
                 effect.transform.position = transform.position;
+                effect.transform.localScale = Vector3.one * (_wall == null ? 1 : Wall.LetterScale);
                 effect.Play(Letter, _strokePrefab, code, _tuning);
             }
         }

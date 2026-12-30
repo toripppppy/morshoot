@@ -32,8 +32,8 @@ shotinterval  0.6
 23.7  V       weave     0.6
 24.7  M       weave     0.4
 25.6  T       straight  0.77
-26.4  CKCKCKCK wall
-28.1  LLLLLLLL wall
+26.4  ****K*** wall
+28.1  ******L* wall
 29.2  [FIZZ]  straight  0.5
 31.1  E       weave     0.62
 32    D       straight  0.31
@@ -63,10 +63,10 @@ shotinterval  0.6
 53.7  T       straight  0.46
 54.6  A       weave     0.36
 55.6  E       weave     0.5
-56.4  AAAAAAAA wall
-57.7  BBBBBBBB wall
-59.7  CCCCCCCC wall
-61.7  DDDDDDDD wall
+56.4  *A****** wall
+57.7  ***B**** wall
+59.7  *****C** wall
+61.7  ***D**** wall
 62.6  Z       straight  0.94
 63.9  C       weave     0.63
 64.8  Q       weave     0.31
@@ -94,9 +94,9 @@ shotinterval  0.6
 86.2  S       straight  0.32
 87.1  O       straight  0.68
 88.1  X       straight  0.46
-88.9  JWJWJWJW wall
-90.6  ZZZZZZZZ wall
-92.6  XXXXXXXX wall
+88.9  ******W* wall
+90.6  ****Z*** wall
+92.6  **X***** wall
 93.7  [JAZZ]  straight  0.5
 95.6  P       straight  0.16
 96.5  L       straight  0.89

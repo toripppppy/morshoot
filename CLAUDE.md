@@ -98,4 +98,4 @@ unity command build run --target WebGL --output-path Builds/WebGL --confirm true
 
 ## ブランチ
 
-`main <- feature/stages <- feature/word-enemies`。`feature/stages`(タイトルと10ステージ)は PR #2 で `main` に取り込む。単語レベルの敵、文字の壁、素早い登場は `feature/word-enemies` で進め、すべてできてユーザーが確かめたら、PR で `main` に取り込む。
+`main <- feature/stages <- feature/word-enemies`。`feature/stages`(タイトルと10ステージ)は PR #2 で `main` に取り込む。単語レベルの敵、壁、素早い登場は `feature/word-enemies` で進め、すべてできてユーザーが確かめたら、PR で `main` に取り込む。

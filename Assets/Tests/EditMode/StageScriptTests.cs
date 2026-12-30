@@ -83,14 +83,24 @@ namespace Morshoot.Tests
         [Test]
         public void 壁は横幅いっぱいを8つに分けて並び空きには出ない()
         {
-            var spawns = StageScript.Parse("1 NNN__EET wall").Spawns;
+            var spawns = StageScript.Parse("1 **W**___ wall\n2 *******X wall").Spawns;
 
-            Assert.That(spawns.Select(s => s.Letter), Is.EqualTo("NNNEET"));
-            Assert.That(spawns.All(s => s.Time == 1 && s.Motion == EnemyMotion.Straight && s.IsWall && s.IsInFormation && s.Word == null), Is.True);
-            Assert.That(spawns.Select(s => s.Offset), Is.EqualTo(new[] { -3.5f, -2.5f, -1.5f, 1.5f, 2.5f, 3.5f }.Select(i => i * StageScript.WallSpacing)).Within(0.0001f));
+            Assert.That(spawns.Select(s => s.Letter), Is.EqualTo("WX"));
+            Assert.That(spawns.Select(s => s.Wall), Is.EqualTo(new[] { "**W**___", "*******X" }));
+            Assert.That(spawns.All(s => s.Motion == EnemyMotion.Straight && s.IsWall && !s.IsInFormation && s.Word == null), Is.True);
+            Assert.That(spawns.Select(s => s.Offset), Is.EqualTo(new[] { -1.5f, 3.5f }.Select(i => i * StageScript.WallSpacing)).Within(0.0001f));
+            Assert.That(StageScript.WallSlots * StageScript.WallSpacing, Is.EqualTo(9), "横幅いっぱいにならない");
             Assert.That(StageScript.Parse("1 [TEA] straight 0.5").Spawns.Select(s => s.IsWall), Is.All.False);
         }
 
+        [TestCase("***X*** wall")]
+        [TestCase("****X**** wall")]
+        [TestCase("******** wall")]
+        [TestCase("***XX*** wall")]
+        [TestCase("**_X**** wall")]
+        [TestCase("***1**** wall")]
+        [TestCase("****X*** wall 0.5")]
+        [TestCase("****X*** straight 0.5")]
         [TestCase("NNNNNNN wall")]
         [TestCase("NNNNNNNNN wall")]
         [TestCase("________ wall")]
@@ -302,9 +312,8 @@ namespace Morshoot.Tests
                 Assert.That(boss.Letters, Is.EqualTo(bosses[number - 1]));
                 Assert.That(stage.Pace, Is.EqualTo(paces[number - 1]), $"STAGE {number} の倍率");
 
-                // 1秒あたりに求める打数。壁は、抜けるのに要る1文字だけを数え、空きがあれば数えない
-                var walls = Rows(stage).Sum(row => row.Length == StageScript.WallSlots ? row.Min(Strokes) : 0);
-                var demand = (stage.Spawns.Where(s => !s.IsWall).Sum(Strokes) + walls) / boss.Time;
+                // 1秒あたりに求める打数。壁も含めて、すべて倒すとみなす
+                var demand = stage.Spawns.Sum(Strokes) / boss.Time;
                 Assert.That(demand, Is.GreaterThan(lastDemand * 1.05), $"STAGE {number} の忙しさ");
                 var strokes = boss.Letters.Sum(letter => MorseCode.Notation(letter).Length);
                 Assert.That(strokes, Is.GreaterThan(lastBoss), $"STAGE {number} のボスの打数");
@@ -321,12 +330,12 @@ namespace Morshoot.Tests
         public void 壁は決めたステージから加わり重なる列が増える()
         {
             var most = new[] { 0, 0, 1, 1, 2, 2, 3, 3, 4 };
-            Assert.That(Rows(Stage(1)), Is.Empty);
+            Assert.That(Blocks(Stage(1)), Is.Empty);
             for (var number = 2; number <= StageCount; number++)
             {
                 var blocks = Blocks(Stage(number));
                 Assert.That(blocks.Count, Is.InRange(2, 4), $"STAGE {number} の回数");
-                var layers = blocks.Select(rows => rows.All(row => row.Length == StageScript.WallSlots) ? rows.Count : 0);
+                var layers = blocks.Select(rows => rows.All(IsFull) ? rows.Count : 0);
                 Assert.That(layers.Max(), Is.EqualTo(most[number - 2]), $"STAGE {number}");
             }
         }
@@ -348,7 +357,7 @@ namespace Morshoot.Tests
             }
         }
 
-        /// <summary>1打0.35秒と、狙いを合わせる0.5秒で、壁が自機の高さに届くまでに穴を空けられる。</summary>
+        /// <summary>1打0.35秒と、狙いを合わせる0.5秒で、どの壁も自機の高さに届くまでに壊せる。</summary>
         [Test]
         public void 全面の壁は届くまでに打てる時間があり射手と一緒に出ない()
         {
@@ -363,15 +372,15 @@ namespace Morshoot.Tests
                 foreach (var rows in Blocks(stage))
                 {
                     var broken = 0.0;
-                    foreach (var row in rows.Where(row => row.Length == StageScript.WallSlots))
+                    foreach (var row in rows)
                     {
-                        var time = row[0].Time;
+                        var time = row.Time;
                         Assert.That(time, Is.GreaterThanOrEqualTo(broken - 0.001), $"STAGE {number} の{time}秒の壁は、前の列との間が短い");
-                        broken = time + (row.Min(Strokes) * 0.35) + 0.5;
+                        broken = time + (Strokes(row) * 0.35) + 0.5;
                         Assert.That(broken, Is.LessThan(time + fall), $"STAGE {number} の{time}秒の壁は打ち終わらない");
                     }
 
-                    var (first, last) = (rows[0][0].Time, rows[^1][0].Time);
+                    var (first, last) = (rows[0].Time, rows[^1].Time);
                     var together = stage.Spawns.Where(s => s.Motion == EnemyMotion.Shooter && s.Time + shooterStay > first && s.Time < last + fall);
                     Assert.That(together, Is.Empty, $"STAGE {number} の{first}秒の壁");
                 }
@@ -467,7 +476,10 @@ namespace Morshoot.Tests
 
                             // 文字は幅0.8、高さ1。符号は文字の中心から0.85下に並ぶ
                             var width = (0.8f + Mathf.Max(CodeWidth(one.Spawn), CodeWidth(other.Spawn))) / 2;
-                            if (Mathf.Abs(gap.x) < width && Mathf.Abs(gap.y) < 0.5f + 1)
+                            var isOver = one.Spawn.IsWall || other.Spawn.IsWall
+                                ? Bounds(one.Spawn, one.At).Overlaps(Bounds(other.Spawn, other.At))
+                                : Mathf.Abs(gap.x) < width && Mathf.Abs(gap.y) < 0.5f + 1;
+                            if (isOver)
                             {
                                 overlaps.Add($"STAGE {number}: {one.Spawn.Time}秒の {one.Spawn.Letter} と {other.Spawn.Time}秒の {other.Spawn.Letter}");
                             }
@@ -484,6 +496,22 @@ namespace Morshoot.Tests
         {
             var code = MorseCode.Notation(spawn.Letter);
             return spawn.IsInFormation ? 1.4f : Mathf.Max(1.4f, code.Sum(symbol => symbol == '.' ? 0.16f : 0.36f) + ((code.Length - 1) * 0.16f));
+        }
+
+        /// <summary>文字か壁と、その下の符号を合わせた範囲</summary>
+        private static Rect Bounds(EnemySpawn spawn, Vector2 at)
+        {
+            var code = CodeWidth(spawn) / 2;
+            if (!spawn.IsWall)
+            {
+                return Rect.MinMaxRect(at.x - Mathf.Max(0.4f, code), at.y - 1, at.x + Mathf.Max(0.4f, code), at.y + Enemy.HalfHeight);
+            }
+
+            // 壁の符号は窓の幅に収まる
+            var window = spawn.Wall.IndexOf(spawn.Letter);
+            var left = (spawn.Wall.Length - spawn.Wall.TrimStart('_').Length - window - 0.5f) * StageScript.WallSpacing;
+            var right = (spawn.Wall.TrimEnd('_').Length - window - 0.5f) * StageScript.WallSpacing;
+            return Rect.MinMaxRect(at.x + left, at.y + Wall.CodeHeight - 0.07f, at.x + right, at.y + Wall.HalfHeight);
         }
 
         /// <summary>仕様どおりに動いたときの、出現から age 秒後の位置</summary>
@@ -512,21 +540,21 @@ namespace Morshoot.Tests
             return MorseCode.Notation(spawn.Letter).Length;
         }
 
-        /// <summary>壁を1列ずつに分ける。</summary>
-        private static EnemySpawn[][] Rows(StageScript stage)
+        /// <summary>横幅いっぱいの壁なら true</summary>
+        private static bool IsFull(EnemySpawn wall)
         {
-            return stage.Spawns.Where(s => s.IsWall).GroupBy(s => s.Time).Select(row => row.ToArray()).ToArray();
+            return !wall.Wall.Contains('_');
         }
 
-        /// <summary>続けて下りてくる列を、1回の壁にまとめる。</summary>
-        private static List<List<EnemySpawn[]>> Blocks(StageScript stage)
+        /// <summary>続けて下りてくる壁を、1回にまとめる。</summary>
+        private static List<List<EnemySpawn>> Blocks(StageScript stage)
         {
-            var blocks = new List<List<EnemySpawn[]>>();
-            foreach (var row in Rows(stage))
+            var blocks = new List<List<EnemySpawn>>();
+            foreach (var row in stage.Spawns.Where(s => s.IsWall))
             {
-                if (blocks.Count == 0 || row[0].Time - blocks[^1][^1][0].Time > 4)
+                if (blocks.Count == 0 || row.Time - blocks[^1][^1].Time > 4)
                 {
-                    blocks.Add(new List<EnemySpawn[]>());
+                    blocks.Add(new List<EnemySpawn>());
                 }
 
                 blocks[^1].Add(row);

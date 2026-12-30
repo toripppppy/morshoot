@@ -40,6 +40,30 @@ namespace Morshoot.Tests
             Assert.That(score.Combo, Is.EqualTo(1));
         }
 
+        [TestCase(0, false, 600)]
+        [TestCase(10, false, 1200)]
+        [TestCase(0, true, 900)]
+        public void 壁の得点はコンボと暗記の倍率にさらに掛かる(int combo, bool fromMemory, int points)
+        {
+            var score = new Score();
+            for (var i = 0; i < combo; i++)
+            {
+                Defeat(score);
+            }
+
+            var target = Target('X');
+            var before = score.Points;
+            var added = 0L;
+            foreach (var symbol in target.Code)
+            {
+                added = score.Record(new Shot(symbol, target, target.Strike(symbol)), new ScoreRules(100, 10, 5, 1.5, 2, 1.5), fromMemory, true);
+            }
+
+            Assert.That(added, Is.EqualTo(points));
+            Assert.That(score.Points - before, Is.EqualTo(points));
+            Assert.That(score.Combo, Is.EqualTo(combo + 1));
+        }
+
         [Test]
         public void 倍率は10体ごとに1上がり最大で5倍になる()
         {

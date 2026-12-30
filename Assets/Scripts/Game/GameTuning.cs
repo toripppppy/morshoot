@@ -58,6 +58,8 @@ namespace Morshoot.Game
         [SerializeField, Range(0, 3)] private float _shatterDistance = 2;
         [Tooltip("単語の文字を倒したとき、縮むのにかかる時間(秒)")]
         [SerializeField, Range(0.01f, 1)] private float _shrinkTime = 0.15f;
+        [Tooltip("壁のブロックが崩れ落ちて消えるまでの時間(秒)。0なら出さない")]
+        [SerializeField, Range(0, 2)] private float _crumbleTime = 0.9f;
         [Tooltip("単語の文字が縮んだ後の大きさ。1なら縮まない")]
         [SerializeField, Range(0.1f, 1)] private float _fallenScale = 0.4f;
         [Tooltip("ボスを倒したときの、スローの速さ。1なら普段と同じ")]
@@ -112,7 +114,9 @@ namespace Morshoot.Game
         [SerializeField, Min(1)] private int _maxMultiplier = 5;
         [Tooltip("単語をすべて倒したときに、全部の文字の基本点に掛けて加える数")]
         [SerializeField, Min(0)] private float _wordBonus = 2;
-        [Tooltip("単語のボーナスの文字が消えるまでの時間(秒)")]
+        [Tooltip("壁を壊したときに、得点に掛ける数")]
+        [SerializeField, Min(1)] private float _wallBonus = 1.5f;
+        [Tooltip("単語と壁のボーナスの文字が消えるまでの時間(秒)")]
         [SerializeField, Range(0.1f, 3)] private float _wordBonusTime = 1;
 
         /// <summary>原点を中心とするプレイ領域</summary>
@@ -186,9 +190,11 @@ namespace Morshoot.Game
 
         public int BossAngryParts => _bossAngryParts;
 
-        public ScoreRules ScoreRules => new(_pointsPerSymbol, _comboPerMultiplier, _maxMultiplier, _memoryBonus, _wordBonus);
+        public ScoreRules ScoreRules => new(_pointsPerSymbol, _comboPerMultiplier, _maxMultiplier, _memoryBonus, _wordBonus, _wallBonus);
 
         public float WordBonusTime => _wordBonusTime;
+
+        public float CrumbleTime => _crumbleTime;
 
         public float ShrinkTime => _shrinkTime;
 

@@ -22,80 +22,80 @@ shotinterval  0.85
 21.6  B       straight  0.37
 22.9  H       straight  0.9
 24.3  T       straight  0.94
-25.1  MNMNMNMN wall
-26    S       weave     0.58
-27.4  A       straight  0.37
-28.7  D       straight  0.6
-30.1  I       weave     0.19
-31.4  D       weave     0.41
-32.8  X       straight  0.68
-34.1  Q       weave     0.49
-35.5  A       weave     0.38
+25.3  **M***** wall
+26.5  S       weave     0.58
+27.9  A       straight  0.37
+29.2  D       straight  0.6
+30.6  I       weave     0.19
+31.9  D       weave     0.41
+33.3  X       straight  0.68
+34.6  Q       weave     0.49
+36    A       weave     0.38
 
 # 区間2
-37.3  [WAVE]  straight  0.5
-39.2  N       weave     0.34
-40.5  K       straight  0.14
-41.9  F       straight  0.41
-43.2  B       straight  0.71
-44.6  P       straight  0.38
-45.9  M       straight  0.5
-47.3  A       straight  0.15
-48.6  F       straight  0.94
-50.3  T       weave     0.27
-51.1  AAAAAAAA wall
-52.4  BBBBBBBB wall
-53.5  G       weave     0.17
-54.8  Q       straight  0.61
-56.2  T       straight  0.1
-57.5  Z       weave     0.32
-58.9  C       straight  0.72
-60.7  [CODE]  straight  0.5
-62.8  W       straight  0.92
-64.1  T       straight  0.34
-65.5  H       straight  0.82
-66.8  E       straight  0.28
-68.2  X       straight  0.59
-69.5  D       weave     0.18
-70.9  R       weave     0.75
+37.8  [WAVE]  straight  0.5
+39.7  N       weave     0.34
+41    K       straight  0.14
+42.4  F       straight  0.41
+43.7  B       straight  0.71
+45.1  P       straight  0.38
+46.4  M       straight  0.5
+47.8  A       straight  0.15
+49.1  F       straight  0.94
+50.8  T       weave     0.27
+51.8  ***A**** wall
+53.1  *****B** wall
+54.3  G       weave     0.17
+55.6  Q       straight  0.61
+57    T       straight  0.1
+58.3  Z       weave     0.32
+59.7  C       straight  0.72
+61.5  [CODE]  straight  0.5
+63.6  W       straight  0.92
+64.9  T       straight  0.34
+66.3  H       straight  0.82
+67.6  E       straight  0.28
+69    X       straight  0.59
+70.3  D       weave     0.18
+71.7  R       weave     0.75
 
 # 区間3
-72.2  H       shooter   0
-73.9  A       straight  0.46
-75.2  I       straight  0.94
-76.6  R       straight  0.63
-77.9  M       weave     0.79
-79.3  T       weave     0.6
-80.6  I       weave     0.76
-82    K       straight  0.24
-83.8  [JUMP]  straight  0.5
-86.2  I       straight  0.37
-87.6  T       straight  0.86
-88.9  J       straight  0.72
-90.3  O       straight  0.88
-91.6  Q       straight  0.48
-93    M       straight  0.17
-94.3  K       weave     0.73
-95.1  __YYYYYY wall
-96    Y       straight  0.06
-97.6  A       straight  0.27
-99    K       straight  0.4
-100.3 E       straight  0.53
-101.8 T       straight  0.33
-103   U       weave     0.66
-104.4 T       weave     0.54
-105.8 J       weave     0.81
-107.1 T       straight  0.52
+73    H       shooter   0
+74.7  A       straight  0.46
+76    I       straight  0.94
+77.4  R       straight  0.63
+78.7  M       weave     0.79
+80.1  T       weave     0.6
+81.4  I       weave     0.76
+82.8  K       straight  0.24
+84.6  [JUMP]  straight  0.5
+87    I       straight  0.37
+88.4  T       straight  0.86
+89.7  J       straight  0.72
+91.1  O       straight  0.88
+92.4  Q       straight  0.48
+93.8  M       straight  0.17
+95.1  K       weave     0.73
+96.1  __****Y* wall
+97.3  Y       straight  0.06
+98.9  A       straight  0.27
+100.3 K       straight  0.4
+101.6 E       straight  0.53
+103.1 T       straight  0.33
+104.3 U       weave     0.66
+105.7 T       weave     0.54
+107.1 J       weave     0.81
+108.4 T       straight  0.52
 
 # 区間4
-108.4 K       shooter   1
-110.1 I       straight  0.27
-111.4 C       weave     0.39
-112.8 U       straight  0.65
-114.1 O       weave     0.19
-115.5 E       straight  0.6
-116.8 J       straight  0.37
-118.2 B       weave     0.25
+109.7 K       shooter   1
+111.4 I       straight  0.27
+112.7 C       weave     0.39
+114.1 U       straight  0.65
+115.4 O       weave     0.19
+116.8 E       straight  0.6
+118.1 J       straight  0.37
+119.5 B       weave     0.25
 
 # ボス
-121   HYDRA   boss
+123   HYDRA   boss

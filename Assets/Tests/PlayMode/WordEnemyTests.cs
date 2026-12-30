@@ -153,9 +153,12 @@ namespace Morshoot.Tests
             var top = _tuning.Field.yMax + Enemy.HalfHeight;
             var start = Time.time;
             var from = word.position;
+
+            // 出た最初のフレームでも、もう動いている
+            var first = Time.deltaTime;
             yield return Seconds(1);
-            var elapsed = Time.time - start;
-            Assert.That(from.y - word.position.y, Is.EqualTo(_tuning.EntranceDistance + (_tuning.EnemySpeed * 1.5f * (elapsed - _tuning.EntranceTime))).Within(0.12f));
+            var elapsed = Time.time - start + first;
+            Assert.That(top - word.position.y, Is.EqualTo(_tuning.EntranceDistance + (_tuning.EnemySpeed * 1.5f * (elapsed - _tuning.EntranceTime))).Within(0.12f));
             Assert.That(from.y, Is.GreaterThan(top - 0.3f));
             Assert.That(word.position.x, Is.EqualTo(_tuning.WeaveWidth * Mathf.Sin(2 * Mathf.PI * elapsed / _tuning.WeavePeriod)).Within(0.06f));
         }

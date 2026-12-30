@@ -86,6 +86,17 @@ namespace Morshoot.Tests
         }
 
         [UnityTest]
+        public IEnumerator 左右の端の壁を壊しても枠に収まる([Values(-1, 1)] int side)
+        {
+            yield return Open("1000 E straight 0.5", false);
+            Object.FindAnyObjectByType<WordBonusDisplay>().Show(new Vector2(side * 3.94f, 0), 100, "WALL BREAK");
+            yield return null;
+            Assert.That(Bonus().text, Is.EqualTo("WALL BREAK\n+100"));
+            Assert.That(Area().xMin, Is.GreaterThanOrEqualTo(_tuning.Field.xMin - 0.01f));
+            Assert.That(Area().xMax, Is.LessThanOrEqualTo(_tuning.Field.xMax + 0.01f));
+        }
+
+        [UnityTest]
         public IEnumerator 枠の上端で倒しても消えるまで枠に収まる()
         {
             yield return Open("1000 E straight 0.5", false);

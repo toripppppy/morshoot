@@ -17,3 +17,4 @@ Morshoot.Tests.TargetingTests.固定した標的が画面からなくなると�
 Morshoot.Tests.TargetingTests.固定しない設定では標的を離れても撃つまでは打ちかけの入力が残る  # 標的の固定を消したため、「固定しない設定では」を外して改名。2026-12-30 にユーザーが許可
 Morshoot.Tests.TargetingTests.固定しない設定では外すか別の標的に当てると打ちかけの入力が戻る  # 同上
 Morshoot.Tests.MorseCodeTests.試作の文字は8文字だけ  # 26文字に広げたため、「文字はAからZの26文字だけ」に書き換えて改名。2026-12-30 にユーザーが許可
+Morshoot.Tests.WallTests.壁の長い符号は隣との間が空く幅に縮む  # 壁が文字の並びから、窓が1つのブロックに変わり、隣り合う符号がなくなったため削除。2026-12-30 にユーザーが許可
