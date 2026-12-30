@@ -170,6 +170,7 @@
   "Morshoot.Tests.StageScriptTests.敵どうしが重ならず文字と符号を読める": 1,
   "Morshoot.Tests.StageScriptTests.新しい文字は直進で単独で出る": 1,
   "Morshoot.Tests.StageScriptTests.書き方の誤りは行番号を付けて伝える": 15,
+  "Morshoot.Tests.StageScriptTests.最初の7体はゆっくり出て8体目からは間隔が詰まる": 1,
   "Morshoot.Tests.StageScriptTests.最初の区間は直進だけでその後は蛇行も出る": 1,
   "Morshoot.Tests.StageScriptTests.最後の行にボスを書ける": 1,
   "Morshoot.Tests.StageScriptTests.行ごとに出現を読みコメントと空行は飛ばす": 1,

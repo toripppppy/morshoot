@@ -120,6 +120,35 @@ namespace Morshoot.Tests
         }
 
         [Test]
+        public void 最初の7体はゆっくり出て8体目からは間隔が詰まる()
+        {
+            var spawns = Stage().Spawns;
+            for (var i = 1; i < 7; i++)
+            {
+                Assert.That(spawns[i].Time - spawns[i - 1].Time, Is.GreaterThanOrEqualTo(2), $"{spawns[i].Time}秒");
+            }
+
+            Assert.That(spawns[7].Time, Is.EqualTo(20));
+            var newLetters = MorseCode.Letters.Select(letter => spawns.First(s => s.Letter == letter).Time).ToArray();
+            var checkedCount = 0;
+            for (var i = 8; i < spawns.Count; i++)
+            {
+                // 新しい文字と隊列の前後、射手の前は、わざと空けている
+                var (last, next) = (spawns[i - 1], spawns[i]);
+                if (newLetters.Contains(last.Time) || newLetters.Contains(next.Time)
+                    || last.Offset != 0 || next.Offset != 0 || next.Motion == EnemyMotion.Shooter)
+                {
+                    continue;
+                }
+
+                Assert.That(next.Time - last.Time, Is.InRange(0.9, 1.4), $"{next.Time}秒の {next.Letter}");
+                checkedCount++;
+            }
+
+            Assert.That(checkedCount, Is.GreaterThan(30));
+        }
+
+        [Test]
         public void ステージの敵はどれもプレイ領域に収まる()
         {
             var tuning = AssetDatabase.LoadAssetAtPath<GameTuning>("Assets/Settings/GameTuning.asset");
