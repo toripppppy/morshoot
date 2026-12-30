@@ -24,6 +24,7 @@ namespace Morshoot.Tests
         public override void TearDown()
         {
             StageChoice.Index = 0;
+            StageChoice.ChosenMode = null;
             SeparateRecords.Clear();
             base.TearDown();
         }
@@ -171,6 +172,8 @@ namespace Morshoot.Tests
 
         private IEnumerator Play(int stage)
         {
+            // クリア画面が出るモードで確かめる
+            StageChoice.ChosenMode = GameMode.Learn;
             StageChoice.Index = stage;
             yield return SceneManager.LoadSceneAsync("Game");
             yield return null;

@@ -33,17 +33,16 @@ namespace Morshoot.Tests
         {
             var score = new Score();
             Defeat(score);
-            var added = score.AddWordBonus(strokes, multiplier, new ScoreRules(100, 10, 5, 1.5, wordBonus));
+            var added = score.AddWordBonus(strokes, multiplier, new ScoreRules(100, 10, 5, wordBonus));
 
             Assert.That(added, Is.EqualTo(points));
             Assert.That(score.Points, Is.EqualTo(100 + points));
             Assert.That(score.Combo, Is.EqualTo(1));
         }
 
-        [TestCase(0, false, 600)]
-        [TestCase(10, false, 1200)]
-        [TestCase(0, true, 900)]
-        public void 壁の得点はコンボと暗記の倍率にさらに掛かる(int combo, bool fromMemory, int points)
+        [TestCase(0, 600)]
+        [TestCase(10, 1200)]
+        public void 壁の得点はコンボの倍率にさらに掛かる(int combo, int points)
         {
             var score = new Score();
             for (var i = 0; i < combo; i++)
@@ -56,7 +55,7 @@ namespace Morshoot.Tests
             var added = 0L;
             foreach (var symbol in target.Code)
             {
-                added = score.Record(new Shot(symbol, target, target.Strike(symbol)), new ScoreRules(100, 10, 5, 1.5, 2, 1.5), fromMemory, true);
+                added = score.Record(new Shot(symbol, target, target.Strike(symbol)), new ScoreRules(100, 10, 5, 2, 1.5), true);
             }
 
             Assert.That(added, Is.EqualTo(points));
@@ -102,25 +101,10 @@ namespace Morshoot.Tests
         }
 
         [Test]
-        public void 符号の表示なしで倒すと倍率に加えて得点が1点5倍になる()
-        {
-            var rules = new ScoreRules(100, 1, 5, 1.5);
-            var score = new Score();
-            score.Record(new Shot(MorseSymbol.Dot, Target('E'), StrikeResult.Defeated), rules, fromMemory: true);
-            Assert.That(score.Points, Is.EqualTo(150));
-
-            score.Record(new Shot(MorseSymbol.Dash, Target('A'), StrikeResult.Defeated), rules, fromMemory: true);
-            Assert.That(score.Points, Is.EqualTo(150 + 600));
-
-            score.Record(new Shot(MorseSymbol.Dot, Target('E'), StrikeResult.Defeated), rules, fromMemory: false);
-            Assert.That(score.Points, Is.EqualTo(750 + 300));
-        }
-
-        [Test]
         public void 割り増しの小数の誤差で得点が減らない()
         {
             var score = new Score();
-            score.Record(new Shot(MorseSymbol.Dot, Target('E'), StrikeResult.Defeated), new ScoreRules(100, 10, 5, 1.3f), fromMemory: true);
+            score.Record(new Shot(MorseSymbol.Dot, Target('E'), StrikeResult.Defeated), new ScoreRules(100, 10, 5, 0, 1.3f), true);
             Assert.That(score.Points, Is.EqualTo(130));
         }
 

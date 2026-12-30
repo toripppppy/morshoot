@@ -23,6 +23,12 @@ namespace Morshoot.Game
         /// <summary>次に倒したときの倍率</summary>
         public int Multiplier => Score.Multiplier(_tuning.ScoreRules);
 
+        /// <summary>いまの得点の記録。理論値かどうかも確かめる。</summary>
+        public ScoreEntry Entry(bool isCleared)
+        {
+            return new ScoreEntry(Score.Points, isCleared, _spawner.IsPerfect(Score, Keying));
+        }
+
         /// <summary>慣れた文字なら true</summary>
         public bool IsMastered(char letter)
         {
@@ -74,12 +80,10 @@ namespace Morshoot.Game
 
         private void OnFired(Shot shot)
         {
-            // 慣れを数える前に見る。表示を消すきっかけになった撃破では、まだ符号が見えていたため
-            var fromMemory = shot.Target != null && HidesCode(shot.Target);
             var multiplier = Multiplier;
             var defeated = shot.Result == StrikeResult.Defeated ? _spawner.EnemyOf(shot.Target) : null;
             var wall = defeated == null ? null : defeated.Wall;
-            var points = Score.Record(shot, _tuning.ScoreRules, fromMemory, wall != null);
+            var points = Score.Record(shot, _tuning.ScoreRules, wall != null);
             if (wall != null)
             {
                 wall.Points = points;

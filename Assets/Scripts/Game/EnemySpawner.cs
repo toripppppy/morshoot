@@ -60,6 +60,12 @@ namespace Morshoot.Game
             Begin(_stages.Load(StageChoice.Index));
         }
 
+        /// <summary>この出現表の理論値を獲得したなら true</summary>
+        public bool IsPerfect(Score score, KeyingRecord keying)
+        {
+            return _script.IsPerfect(score, keying, _tuning.ScoreRules);
+        }
+
         /// <summary>この標的の敵。いなければ null</summary>
         public Enemy EnemyOf(CodedTarget target)
         {

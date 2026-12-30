@@ -40,7 +40,7 @@ namespace Morshoot.Tests
             yield return LoadGame();
             yield return Master('A');
             var points = _score.Score.Points;
-            Assert.That(points, Is.EqualTo(3 * 200), "符号が見えているうちに割り増しが付いた");
+            Assert.That(points, Is.EqualTo(3 * 200));
 
             var a = Spawn('A', 1);
             var n = Spawn('N', 3);
@@ -54,7 +54,7 @@ namespace Morshoot.Tests
 
             yield return Perform("T");
             Assert.That(a == null || a.Target.IsDefeated, Is.True);
-            Assert.That(_score.Score.Points - points, Is.EqualTo(300));
+            Assert.That(_score.Score.Points - points, Is.EqualTo(200), "お手本なしで倒して割り増しが付いた");
 
             // N を片付けてから、次の A を誤る
             yield return Perform("N");
@@ -66,7 +66,7 @@ namespace Morshoot.Tests
             yield return Frames(2);
             Assert.That(Shown(next), Is.EqualTo(new[] { true, true }));
 
-            // お手本を見て倒したので、割り増しは付かない。次の A では、また消える
+            // 誤った敵を倒した次の A では、また消える
             points = _score.Score.Points;
             yield return Perform("A");
             Assert.That(_score.Score.Points - points, Is.EqualTo(200));

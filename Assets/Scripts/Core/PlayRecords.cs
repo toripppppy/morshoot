@@ -5,16 +5,20 @@ namespace Morshoot.Core
     /// <summary>スコア表の1行</summary>
     public readonly struct ScoreEntry
     {
-        public ScoreEntry(long points, bool isCleared)
+        public ScoreEntry(long points, bool isCleared, bool isPerfect = false)
         {
             Points = points;
             IsCleared = isCleared;
+            IsPerfect = isPerfect;
         }
 
         public long Points { get; }
 
         /// <summary>クリアした挑戦なら true</summary>
         public bool IsCleared { get; }
+
+        /// <summary>理論値を獲得した挑戦なら true</summary>
+        public bool IsPerfect { get; }
     }
 
     /// <summary>

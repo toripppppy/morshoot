@@ -25,7 +25,7 @@ namespace Morshoot.Game
             _name.text = $"STAGE {stage + 1}";
             var scores = RecordStore.Records.Scores(mode, stage);
             var rows = Enumerable.Range(0, PlayRecords.TableSize).ToArray();
-            _points.text = string.Join("\n", rows.Select(row => row < scores.Count ? scores[row].Points.ToString() : "-"));
+            _points.text = string.Join("\n", rows.Select(row => row < scores.Count ? ScoreStyle.Show(scores[row]) : "-"));
             _marks.text = string.Join("\n", rows.Select(row => row < scores.Count && scores[row].IsCleared ? "CLEAR" : ""));
 
             var known = _stages.LettersBefore(stage).ToHashSet();

@@ -10,7 +10,7 @@ using UnityEngine.UI;
 
 namespace Morshoot.Tests
 {
-    /// <summary>モードごとに、お手本、符号表、得点の割り増しが変わることを、実際のシーンで確かめる。</summary>
+    /// <summary>モードごとに、お手本と符号表が変わり、得点は変わらないことを、実際のシーンで確かめる。</summary>
     public class ModeTests : SteadyInputTestFixture
     {
         private PlayerGun _gun;
@@ -26,7 +26,7 @@ namespace Morshoot.Tests
         }
 
         [UnityTest]
-        public IEnumerator LEARNは何回倒してもお手本を出し割り増しは付かない()
+        public IEnumerator LEARNは何回倒してもお手本を出す()
         {
             yield return LoadGame(GameMode.Learn);
             for (var i = 0; i <= _tuning.DefeatsToMaster; i++)
@@ -41,7 +41,7 @@ namespace Morshoot.Tests
         }
 
         [UnityTest]
-        public IEnumerator OPERATORは最初からお手本を出さず誤っても出さないまま割り増しが付く()
+        public IEnumerator OPERATORは最初からお手本を出さず誤っても出さない()
         {
             yield return LoadGame(GameMode.Operator);
             var enemy = Spawn('A');
@@ -58,7 +58,7 @@ namespace Morshoot.Tests
             Assert.That(Shown(enemy), Is.EqualTo(new[] { false, false }), "誤った後にお手本が出た");
 
             yield return Defeat(enemy);
-            Assert.That(_score.Score.Points, Is.EqualTo(300));
+            Assert.That(_score.Score.Points, Is.EqualTo(200), "お手本なしで倒して割り増しが付いた");
         }
 
         [UnityTest]
@@ -82,13 +82,12 @@ namespace Morshoot.Tests
         {
             yield return LoadGame(mode);
             Fire(Spawn('A'), MorseSymbol.Dash);
-            _spawner.Begin(StageScript.Parse(""));
-            foreach (var enemy in _spawner.Enemies)
+            var life = Object.FindAnyObjectByType<PlayerBody>().Life;
+            for (var i = 0; !life.IsGone; i++)
             {
-                Object.Destroy(enemy.gameObject);
+                life.TakeHit(Time.time + (i * 100));
             }
 
-            _spawner.enabled = true;
             yield return Frames(4);
             var result = Texts().Single(text => text.Contains("MISTAKES"));
             Assert.That(result, Does.EndWith(mode == GameMode.Operator ? "MISTAKES\nA  x1" : "MISTAKES\nA  .-  x1"));

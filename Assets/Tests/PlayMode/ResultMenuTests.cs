@@ -155,6 +155,8 @@ namespace Morshoot.Tests
         [UnityTest]
         public IEnumerator 慣れは次のステージにも選択画面を通っても引き継ぐ([Values] bool throughSelection)
         {
+            StageChoice.ChosenMode = GameMode.Normal;
+
             // 選択画面から次のステージへ進めるよう、解禁しておく
             RecordStore.Add(GameMode.Normal, 0, new ScoreEntry(100, true));
             yield return Play(0);
@@ -171,13 +173,20 @@ namespace Morshoot.Tests
             {
                 yield return Tap(_keyboard.escapeKey);
                 yield return Tap(_keyboard.downArrowKey);
+                yield return Tap(_keyboard.enterKey);
             }
             else
             {
-                yield return Finish(true);
+                // NORMAL では、クリアするとそのまま次へ進む
+                Object.FindAnyObjectByType<EnemySpawner>().Begin(StageScript.Parse(""));
+                foreach (var enemy in Object.FindAnyObjectByType<EnemySpawner>().Enemies)
+                {
+                    Object.Destroy(enemy.gameObject);
+                }
+
+                yield return Frames(5);
             }
 
-            yield return Tap(_keyboard.enterKey);
             AssertPlaying(1);
             Assert.That(Object.FindAnyObjectByType<ScoreKeeper>().IsMastered('E'), Is.True);
             Assert.That(Object.FindAnyObjectByType<ScoreKeeper>().IsMastered('T'), Is.False);
@@ -271,6 +280,9 @@ namespace Morshoot.Tests
             _keyboard ??= InputSystem.AddDevice<Keyboard>();
             _gamepad ??= InputSystem.AddDevice<Gamepad>();
             _mouse ??= InputSystem.AddDevice<Mouse>();
+            // クリア画面が出るモードで確かめる
+            StageChoice.ChosenMode ??= GameMode.Learn;
+
             // 実際に遊べるのは、前のステージをクリアした後だけ
             for (var stage = 0; stage < index; stage++)
             {

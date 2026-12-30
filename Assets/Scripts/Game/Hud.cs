@@ -62,7 +62,7 @@ namespace Morshoot.Game
         {
             return StageChoice.IsTutorial
                 ? $"TUTORIAL\n\n{_tutorial.Step} / {Tutorial.StepCount}"
-                : $"STAGE {StageChoice.Index + 1}\n{StageChoice.Mode.ToString().ToUpperInvariant()}\n\nSCORE\n{_score.Score.Points}\n\nCOMBO  {_score.Score.Combo}\nx{_score.Multiplier}\n\nLIFE  {_player.Life.Remaining}";
+                : $"STAGE {_session.Stage + 1}\n{StageChoice.Mode.ToString().ToUpperInvariant()}\n\nSCORE\n{_score.Score.Points}\n\nCOMBO  {_score.Score.Combo}\nx{_score.Multiplier}\n\nLIFE  {_player.Life.Remaining}";
         }
 
         /// <summary>結果画面。誤りの多い文字を並べ、次に練習する文字が分かるようにする。</summary>

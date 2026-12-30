@@ -35,11 +35,12 @@ namespace Morshoot.Tests
         {
             yield return Play(mode, 3);
             AddPoints();
+            var points = Object.FindAnyObjectByType<ScoreKeeper>().Score.Points;
             yield return Finish(cleared);
             yield return Frames(10);
 
             var entry = RecordStore.Records.Scores(mode, 3).Single();
-            Assert.That(entry.Points, Is.EqualTo(Object.FindAnyObjectByType<ScoreKeeper>().Score.Points).And.GreaterThan(0));
+            Assert.That(entry.Points, Is.EqualTo(points).And.GreaterThan(0));
             Assert.That(entry.IsCleared, Is.EqualTo(cleared));
             Assert.That(RecordStore.Records.Played, Is.EqualTo(new[] { (mode, 3) }));
             Assert.That(PlayerPrefs.GetString(SeparateRecords.Key), Is.Not.Empty, "保存していない");
@@ -133,6 +134,13 @@ namespace Morshoot.Tests
             }
 
             yield return Frames(4);
+            if (cleared && StageChoice.Mode != GameMode.Learn)
+            {
+                // 結果画面を出さずに、次のステージへ進んでいる
+                Assert.That(StageChoice.Index, Is.EqualTo(4));
+                yield break;
+            }
+
             Assert.That(_session.IsOver, Is.True);
             Assert.That(_session.IsCleared, Is.EqualTo(cleared));
         }

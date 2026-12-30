@@ -24,6 +24,7 @@ namespace Morshoot.Tests
         public override void TearDown()
         {
             Time.timeScale = 1;
+            StageChoice.ChosenMode = null;
             _performer?.Dispose();
             _performer = null;
             base.TearDown();
@@ -148,6 +149,7 @@ namespace Morshoot.Tests
         [UnityTest]
         public IEnumerator ボスでも入り反転した画面で読めて結果が出ると消える()
         {
+            StageChoice.ChosenMode = GameMode.Learn;
             yield return Open("0 TE boss");
             var parts = _spawner.Enemies.ToArray();
             var yellow = Object.FindObjectsByType<Text>(FindObjectsInactive.Include).Single(text => text.name == "Word Bonus Template").color;

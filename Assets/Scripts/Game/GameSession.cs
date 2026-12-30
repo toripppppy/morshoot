@@ -11,14 +11,15 @@ namespace Morshoot.Game
     [AutoStaticsCleanup]
     public sealed partial class GameSession : MonoBehaviour
     {
-        // 次のステージへ続けて進むときの、自機の位置
-        private static Vector3? _arrival;
+        // 次のステージへ続けて進むときの、自機の位置と、結果画面を出していたか
+        private static (Vector3 Position, bool WasOver)? _arrival;
 
         [SerializeField] private PlayerBody _player;
         [SerializeField] private EnemySpawner _spawner;
         [SerializeField] private EnemyShots _shots;
         [SerializeField] private ScoreKeeper _score;
         [SerializeField] private Finale _finale;
+        [SerializeField] private WordBonusDisplay _bonus;
 
         [SerializeField] private StageList _stages;
 
@@ -28,23 +29,28 @@ namespace Morshoot.Game
         private bool _isLeaving;
         private bool _isRecorded;
 
+        /// <summary>この場面で遊ぶステージ。次へ進む途中でも変わらない。STAGE 1 を0とする</summary>
+        public int Stage { get; private set; }
+
         /// <summary>前のステージの結果画面から、続けて始まったなら true</summary>
         public bool IsContinued { get; private set; }
 
-        /// <summary>体力が尽きたか、クリアしたら true</summary>
+        /// <summary>結果を出しているなら true。体力が尽きたときと、クリア画面のあるステージをクリアしたとき</summary>
         public bool IsOver { get; private set; }
 
         public bool IsCleared { get; private set; }
 
         /// <summary>クリアして、次のステージへ進めるなら true</summary>
-        public bool CanPlayNext => IsCleared && !StageChoice.IsTutorial && StageChoice.Index + 1 < _stages.Count;
+        public bool CanPlayNext => IsCleared && !StageChoice.IsTutorial && Stage + 1 < _stages.Count;
 
         private void Awake()
         {
-            if (_arrival is { } position)
+            Stage = StageChoice.Index;
+            RunLog.Forget(Stage);
+            if (_arrival is { } arrival)
             {
-                IsContinued = true;
-                _player.transform.position = position;
+                IsContinued = arrival.WasOver;
+                _player.transform.position = arrival.Position;
                 _arrival = null;
             }
         }
@@ -75,9 +81,14 @@ namespace Morshoot.Game
 
                 // 最後の1打を撃った時点で勝ちが決まる。着弾を待つ間に弾に当たって負けないよう、残りの弾を消す
                 _shots.Clear();
-                if (_spawner.IsFinished && _spawner.HasBoss && !_finale.IsDone)
+                if (!_spawner.IsFinished)
                 {
-                    // ボスが散りきるまで、結果を出さない
+                    return;
+                }
+
+                if (_spawner.HasBoss && !_finale.IsDone)
+                {
+                    // ボスが散りきるまで、先へ進まない
                     if (!_finale.IsPlaying)
                     {
                         _finale.Begin();
@@ -86,7 +97,8 @@ namespace Morshoot.Game
                     return;
                 }
 
-                IsOver = IsCleared = _spawner.IsFinished;
+                IsCleared = true;
+                Finish();
             }
             else if (_player.Life.IsGone)
             {
@@ -95,6 +107,20 @@ namespace Morshoot.Game
                 _player.gameObject.SetActive(false);
                 _spawner.enabled = false;
                 _shots.enabled = false;
+            }
+        }
+
+        /// <summary>LEARN と最後のステージでは結果を出し、ほかはそのまま次のステージへ進む。</summary>
+        private void Finish()
+        {
+            if (StageChoice.Mode == GameMode.Learn || !CanPlayNext)
+            {
+                IsOver = true;
+            }
+            else if (!_bonus.IsShowing)
+            {
+                // ボスのボーナスの文字が、途中で切れないように待つ
+                PlayNext();
             }
         }
 
@@ -109,8 +135,8 @@ namespace Morshoot.Game
         {
             Leave(() =>
             {
-                StageChoice.Index++;
-                _arrival = _player.transform.position;
+                StageChoice.Index = Stage + 1;
+                _arrival = (_player.transform.position, IsOver);
                 SceneManager.LoadScene(gameObject.scene.buildIndex);
             });
         }
@@ -141,7 +167,9 @@ namespace Morshoot.Game
             if (!_isRecorded)
             {
                 _isRecorded = true;
-                RecordStore.Add(StageChoice.Mode, StageChoice.Index, new ScoreEntry(_score.Score.Points, isCleared));
+                var entry = _score.Entry(isCleared);
+                RecordStore.Add(StageChoice.Mode, Stage, entry);
+                RunLog.Record(Stage, entry);
             }
         }
 

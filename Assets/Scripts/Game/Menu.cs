@@ -75,6 +75,7 @@ namespace Morshoot.Game
         private static void Play(int index)
         {
             StageChoice.Index = index;
+            RunLog.Begin();
             SceneManager.LoadScene("Game");
         }
 

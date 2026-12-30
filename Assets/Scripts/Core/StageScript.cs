@@ -141,6 +141,63 @@ namespace Morshoot.Core
         /// <summary>ボスを含めて、このステージに出る文字</summary>
         public IEnumerable<char> Letters => Spawns.Select(spawn => spawn.Letter).Concat(Boss?.Letters ?? "").Distinct();
 
+        /// <summary>ボスの文字も含めた、倒せる敵の数</summary>
+        public int EnemyCount => Spawns.Count + (Boss?.Letters.Length ?? 0);
+
+        /// <summary>すべての敵を、出現した順に、誤入力なしで倒したときの得点</summary>
+        public long BestScore(ScoreRules rules)
+        {
+            var score = new Score();
+            var left = 0;
+            foreach (var spawn in Spawns)
+            {
+                if (spawn.Word == null)
+                {
+                    Defeat(score, spawn.Letter, rules, spawn.IsWall);
+                }
+                else if (left > 0)
+                {
+                    // 単語は、最初の文字のときにまとめて倒した
+                    left--;
+                }
+                else
+                {
+                    DefeatWord(score, spawn.Word, rules);
+                    left = spawn.Word.Length - 1;
+                }
+            }
+
+            DefeatWord(score, Boss?.Letters ?? "", rules);
+            return score.Points;
+        }
+
+        /// <summary>理論値を獲得したなら true。倒す順番で得点が少し変わるため、すべてを誤入力なしで倒せば、得点に関わらず認める。</summary>
+        public bool IsPerfect(Score score, KeyingRecord keying, ScoreRules rules)
+        {
+            return EnemyCount > 0 && ((score.Combo == EnemyCount && !keying.Mistakes.Any()) || score.Points >= BestScore(rules));
+        }
+
+        private static void DefeatWord(Score score, string word, ScoreRules rules)
+        {
+            var multiplier = 0;
+            var strokes = 0;
+            foreach (var letter in word)
+            {
+                multiplier = score.Multiplier(rules);
+                strokes += Defeat(score, letter, rules, false);
+            }
+
+            score.AddWordBonus(strokes, multiplier, rules);
+        }
+
+        /// <summary>打数を返す。</summary>
+        private static int Defeat(Score score, char letter, ScoreRules rules, bool isWall)
+        {
+            MorseCode.TryGet(letter, out var code);
+            score.Record(new Shot(code[^1], new CodedTarget(code), StrikeResult.Defeated), rules, isWall);
+            return code.Count;
+        }
+
         /// <summary>隊列の文字が、中心から左右にずれる距離</summary>
         public static float FormationOffset(int index, int count)
         {

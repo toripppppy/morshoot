@@ -281,6 +281,7 @@ namespace Morshoot.Tests
         [UnityTest]
         public IEnumerator 敵がすべて出ていなくなるとクリアになり最初からにできる()
         {
+            StageChoice.ChosenMode = GameMode.Learn;
             yield return LoadGame();
             _spawner.Begin(StageScript.Parse("0 E straight 0"));
             Assert.That(_spawner.IsFinished, Is.False);
@@ -425,6 +426,7 @@ namespace Morshoot.Tests
         [UnityTest]
         public IEnumerator 誤りがなければNONEと出て全文字を誤っても画面に収まる()
         {
+            StageChoice.ChosenMode = GameMode.Learn;
             yield return LoadGame();
             var keeper = Object.FindAnyObjectByType<ScoreKeeper>();
             _spawner.Begin(StageScript.Parse(""));
