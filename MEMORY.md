@@ -43,6 +43,7 @@
 
 - エディタを操作する前に、再生中でないことと、未保存のシーンがないことを確かめる。
 - `Destroy` はフレームの終わりに効く。PlayMode テストでは、見える時点が1フレームずれることがある。待ち時間の上限は、フレーム数ではなく時間で決める。
+- 画面の動きを確かめる PlayMode テストは `SteadyInputTestFixture` を継承する。1フレームの時間が一定になり、PC が引っかかっても結果が変わらない。
 - `private static` フィールドは `_` で始める。static フィールドには `[AutoStaticsCleanup]` と `partial` が要る。
 - `GameTuning` に項目を足したら、`unity command tune save --all` でアセットに書き込む。
 - ステージの出現表では、`boss` の行を最後に置く。

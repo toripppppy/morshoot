@@ -5,14 +5,13 @@ using Morshoot.EditorTools;
 using Morshoot.Game;
 using NUnit.Framework;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
 namespace Morshoot.Tests
 {
     /// <summary>TITAN の動き、壊す順番、攻撃を、実際のシーンで確かめる。</summary>
-    public class BossTests : InputTestFixture
+    public class BossTests : SteadyInputTestFixture
     {
         private PlayerGun _gun;
         private PlayerBody _player;

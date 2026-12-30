@@ -10,7 +10,7 @@ using UnityEngine.TestTools;
 namespace Morshoot.Tests
 {
     /// <summary>実際のシーンを、実際のキーとスティックの入力で動かす。</summary>
-    public class PlayerMoverTests : InputTestFixture
+    public class PlayerMoverTests : SteadyInputTestFixture
     {
         private Keyboard _keyboard;
         private Transform _player;

@@ -18,9 +18,17 @@ namespace Morshoot.Tests
         private GameSession _session;
         private GameTuning _tuning;
 
+        [SetUp]
+        public void SetUp()
+        {
+            // 早送り中に実行環境が引っかかっても、1フレームで大きく進まないようにする
+            Time.captureDeltaTime = 1 / 60f;
+        }
+
         [TearDown]
         public void TearDown()
         {
+            Time.captureDeltaTime = 0;
             Time.timeScale = 1;
         }
 

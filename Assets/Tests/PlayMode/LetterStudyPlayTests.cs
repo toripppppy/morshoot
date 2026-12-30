@@ -13,7 +13,7 @@ using UnityEngine.UI;
 namespace Morshoot.Tests
 {
     /// <summary>慣れた文字の符号が消え、誤ると戻り、再挑戦に引き継がれることを、実際のシーンで確かめる。</summary>
-    public class LetterStudyPlayTests : InputTestFixture
+    public class LetterStudyPlayTests : SteadyInputTestFixture
     {
         private Keyboard _keyboard;
         private PlayerGun _gun;

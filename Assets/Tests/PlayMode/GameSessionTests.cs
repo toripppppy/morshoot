@@ -13,7 +13,7 @@ using UnityEngine.UI;
 namespace Morshoot.Tests
 {
     /// <summary>被弾から終了、再挑戦までを、実際のシーンで確かめる。</summary>
-    public class GameSessionTests : InputTestFixture
+    public class GameSessionTests : SteadyInputTestFixture
     {
         private Keyboard _keyboard;
         private PlayerBody _player;

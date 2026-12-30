@@ -16,7 +16,7 @@ using Object = UnityEngine.Object;
 namespace Morshoot.Tests
 {
     /// <summary>実際のシーンで、キーの入力から弾の着弾までを確かめる。敵はテストから1体ずつ出す。</summary>
-    public class BattleTests : InputTestFixture
+    public class BattleTests : SteadyInputTestFixture
     {
         private Keyboard _keyboard;
         private EnemySpawner _spawner;
