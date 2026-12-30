@@ -25,7 +25,7 @@ MonoBehaviour:
   _toneFrequency: 600
   _toneVolume: 0.25
   _minToneTime: 0.04
-  _enemySpeed: 1.2
+  _enemySpeed: 2
   _weaveWidth: 1
   _weavePeriod: 4
   _shooterDepth: 2
