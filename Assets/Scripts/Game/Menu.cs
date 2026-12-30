@@ -1,16 +1,22 @@
+using System.Linq;
+using Morshoot.Core;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 namespace Morshoot.Game
 {
-    /// <summary>タイトルとステージ選択。2つの画面を切り替え、選んだステージのゲームを始める。</summary>
+    /// <summary>タイトル、難易度選択、ステージ選択。3つの画面を切り替え、選んだモードとステージのゲームを始める。</summary>
     [AutoStaticsCleanup]
     public sealed partial class Menu : MonoBehaviour
     {
-        // 次に開くとき、タイトルではなくステージ選択を見せる
-        private static bool _opensSelection;
+        // ステージのボタンの、1列の数
+        private const int Rows = 5;
+
+        // 次に開くときに見せる画面
+        private static Screen _opens;
 
         [SerializeField] private StageList _stages;
         [SerializeField] private Camera _camera;
@@ -18,54 +24,86 @@ namespace Morshoot.Game
         [Header("タイトル")]
         [SerializeField] private GameObject _title;
         [SerializeField] private GameObject _logo;
-        [SerializeField] private MenuButton _toSelection;
+        [SerializeField] private MenuButton _start;
         [SerializeField] private MenuButton _toTutorial;
+
+        [Header("難易度選択")]
+        [SerializeField] private GameObject _modes;
+        [Tooltip("LEARN、NORMAL、OPERATOR の順に並べる")]
+        [SerializeField] private MenuButton[] _modeButtons;
+        [SerializeField] private MenuButton _toTitle;
 
         [Header("ステージ選択")]
         [SerializeField] private GameObject _selection;
+        [SerializeField] private Text _modeName;
         [Tooltip("STAGE 1 から順に並べる")]
         [SerializeField] private MenuButton[] _stageButtons;
-        [SerializeField] private MenuButton _toTitle;
+        [SerializeField] private StageInfo _info;
+        [SerializeField] private MenuButton _toModes;
 
         [SerializeField] private InputActionReference _cancel;
 
-        /// <summary>ほかのシーンから、ステージ選択を開く。</summary>
+        private enum Screen
+        {
+            Title,
+            Modes,
+            Selection,
+        }
+
+        /// <summary>ほかのシーンから、いまのモードのステージ選択を開く。</summary>
         public static void OpenSelection()
         {
-            _opensSelection = true;
-            SceneManager.LoadScene("Menu");
+            Open(Screen.Selection);
+        }
+
+        public static void OpenModes()
+        {
+            Open(Screen.Modes);
         }
 
         public static void OpenTitle()
         {
+            Open(Screen.Title);
+        }
+
+        private static void Open(Screen screen)
+        {
+            _opens = screen;
             SceneManager.LoadScene("Menu");
+        }
+
+        private static void Play(int index)
+        {
+            StageChoice.Index = index;
+            SceneManager.LoadScene("Game");
         }
 
         private void Start()
         {
             // 練習から戻ったときは、選んだステージがない
             StageChoice.Index = Mathf.Max(0, StageChoice.Index);
+            _start.Chosen += () => Show(Screen.Modes);
             _toTutorial.Chosen += () => Play(StageChoice.Tutorial);
-            _toSelection.Chosen += ShowSelection;
-            _toTitle.Chosen += ShowTitle;
+            _toTitle.Chosen += () => Show(Screen.Title);
+            _toModes.Chosen += () => Show(Screen.Modes);
+            for (var i = 0; i < _modeButtons.Length; i++)
+            {
+                var mode = (GameMode)i;
+                _modeButtons[i].Chosen += () => Choose(mode);
+            }
+
             for (var i = 0; i < _stageButtons.Length; i++)
             {
                 var index = i;
-                _stageButtons[i].Label = $"STAGE {i + 1}";
                 _stageButtons[i].gameObject.SetActive(i < _stages.Count);
                 _stageButtons[i].Chosen += () => Play(index);
+                _stageButtons[i].Selected += () => _info.Show(StageChoice.Mode, index);
             }
 
-            if (_opensSelection)
-            {
-                ShowSelection();
-            }
-            else
-            {
-                ShowTitle();
-            }
-
-            _opensSelection = false;
+            LinkModeButtons();
+            LinkStageButtons();
+            Show(_opens);
+            _opens = Screen.Title;
         }
 
         private void OnEnable()
@@ -85,38 +123,97 @@ namespace Morshoot.Game
             _camera.orthographicSize = FieldCamera.SizeToFit(new Vector2(19.2f, 10.8f), _camera.aspect);
         }
 
-        private void ShowTitle()
+        // 自動で決めると、位置や大きさの違うボタンとの行き来で飛ばされるものが出るため、並びのとおりにつなぐ
+        private void LinkModeButtons()
         {
-            Show(false);
-            _toSelection.Select();
+            var buttons = _modeButtons.Append(_toTitle).Select(button => button.GetComponent<Button>()).ToArray();
+            for (var i = 0; i < buttons.Length; i++)
+            {
+                buttons[i].navigation = new Navigation
+                {
+                    mode = Navigation.Mode.Explicit,
+                    selectOnUp = i > 0 ? buttons[i - 1] : null,
+                    selectOnDown = i + 1 < buttons.Length ? buttons[i + 1] : null,
+                };
+            }
         }
 
-        /// <summary>最後に選んだステージを選んだ状態で開く。</summary>
-        private void ShowSelection()
+        private void LinkStageButtons()
         {
-            Show(true);
-            _stageButtons[StageChoice.Index].Select();
+            var buttons = _stageButtons.Take(_stages.Count).Select(button => button.GetComponent<Button>()).ToArray();
+            var last = _toModes.GetComponent<Button>();
+            for (var i = 0; i < buttons.Length; i++)
+            {
+                buttons[i].navigation = new Navigation
+                {
+                    mode = Navigation.Mode.Explicit,
+                    selectOnUp = i % Rows > 0 ? buttons[i - 1] : null,
+                    selectOnDown = i % Rows < Rows - 1 && i + 1 < buttons.Length ? buttons[i + 1] : last,
+                    selectOnLeft = i >= Rows ? buttons[i - Rows] : null,
+                    selectOnRight = i + Rows < buttons.Length ? buttons[i + Rows] : null,
+                };
+            }
+
+            last.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnUp = buttons[Mathf.Min(Rows, buttons.Length) - 1] };
         }
 
-        private void Show(bool selection)
+        private void Choose(GameMode mode)
         {
-            _title.SetActive(!selection);
-            _logo.SetActive(!selection);
-            _selection.SetActive(selection);
+            StageChoice.ChosenMode = mode;
+            Show(Screen.Selection);
+        }
+
+        private void Show(Screen screen)
+        {
+            _title.SetActive(screen == Screen.Title);
+            _logo.SetActive(screen == Screen.Title);
+            _modes.SetActive(screen == Screen.Modes);
+            _selection.SetActive(screen == Screen.Selection);
+            switch (screen)
+            {
+                case Screen.Title:
+                    _start.Select();
+                    break;
+                case Screen.Modes:
+                    _modeButtons[(int)(StageChoice.ChosenMode ?? GameMode.Learn)].Select();
+                    break;
+                case Screen.Selection:
+                    ShowStages();
+                    break;
+            }
+        }
+
+        /// <summary>最後に選んだステージを選んだ状態にする。このモードで未解禁なら、解禁した中で一番先のステージにする。</summary>
+        private void ShowStages()
+        {
+            var mode = StageChoice.Mode;
+            _modeName.text = mode.ToString().ToUpperInvariant();
+            for (var i = 0; i < _stageButtons.Length; i++)
+            {
+                var isLocked = !RecordStore.Records.IsOpen(mode, i);
+                _stageButtons[i].IsLocked = isLocked;
+                _stageButtons[i].Label = $"STAGE {i + 1}{(isLocked ? "\n<size=28>LOCKED</size>" : "")}";
+            }
+
+            var index = StageChoice.Index;
+            while (_stageButtons[index].IsLocked)
+            {
+                index--;
+            }
+
+            _stageButtons[index].Select();
         }
 
         private void OnCancel(InputAction.CallbackContext context)
         {
             if (_selection.activeSelf)
             {
-                ShowTitle();
+                Show(Screen.Modes);
             }
-        }
-
-        private static void Play(int index)
-        {
-            StageChoice.Index = index;
-            SceneManager.LoadScene("Game");
+            else if (_modes.activeSelf)
+            {
+                Show(Screen.Title);
+            }
         }
     }
 }

@@ -356,7 +356,7 @@ MonoBehaviour:
     m_FontStyle: 1
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 40
+    m_MaxSize: 48
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -1502,7 +1502,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2281587361435520628, guid: 0349795649a7e4945914cc6ee07e3828, type: 3}
       propertyPath: m_Name
-      value: STAGE 1
+      value: START
       objectReference: {fileID: 0}
     - target: {fileID: 4735942604036681516, guid: 0349795649a7e4945914cc6ee07e3828, type: 3}
       propertyPath: m_Pivot.x
@@ -1586,7 +1586,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7328218421300749395, guid: 0349795649a7e4945914cc6ee07e3828, type: 3}
       propertyPath: m_Text
-      value: STAGE 1
+      value: START
       objectReference: {fileID: 0}
     - target: {fileID: 7328218421300749395, guid: 0349795649a7e4945914cc6ee07e3828, type: 3}
       propertyPath: m_FontData.m_FontSize
@@ -2027,7 +2027,7 @@ MonoBehaviour:
   _next: {fileID: 965140369}
   _retry: {fileID: 109320412}
   _select: {fileID: 963788669}
-  _first: {fileID: 1579985191}
+  _start: {fileID: 1579985191}
   _title: {fileID: 801585092}
   _navigate: {fileID: -8784545083839296357, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
 --- !u!114 &1795329338

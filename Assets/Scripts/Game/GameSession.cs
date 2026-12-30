@@ -86,15 +86,6 @@ namespace Morshoot.Game
             IsOver = IsCleared = true;
         }
 
-        public void PlayFirstStage()
-        {
-            Leave(() =>
-            {
-                StageChoice.Index = 0;
-                SceneManager.LoadScene(gameObject.scene.buildIndex);
-            });
-        }
-
         public void PlayNext()
         {
             Leave(() =>
@@ -112,6 +103,11 @@ namespace Morshoot.Game
         public void LeaveToSelection()
         {
             Leave(Menu.OpenSelection);
+        }
+
+        public void LeaveToModes()
+        {
+            Leave(Menu.OpenModes);
         }
 
         public void LeaveToTitle()

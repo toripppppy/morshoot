@@ -138,7 +138,7 @@ namespace Morshoot.Tests
             // 取り消された行き先が、後に残らない
             yield return SceneManager.LoadSceneAsync("Menu");
             yield return Frames(3);
-            Assert.That(Selected(), Is.EqualTo("STAGE SELECT"));
+            Assert.That(Selected(), Is.EqualTo("START"));
         }
 
         [UnityTest]
@@ -155,6 +155,8 @@ namespace Morshoot.Tests
         [UnityTest]
         public IEnumerator 慣れは次のステージにも選択画面を通っても引き継ぐ([Values] bool throughSelection)
         {
+            // 選択画面から次のステージへ進めるよう、解禁しておく
+            RecordStore.Add(GameMode.Normal, 0, new ScoreEntry(100, true));
             yield return Play(0);
             var tuning = Resources.FindObjectsOfTypeAll<GameTuning>().Single();
             MorseCode.TryGet('E', out var code);
@@ -168,7 +170,7 @@ namespace Morshoot.Tests
             if (throughSelection)
             {
                 yield return Tap(_keyboard.escapeKey);
-                yield return Tap(_keyboard.rightArrowKey);
+                yield return Tap(_keyboard.downArrowKey);
             }
             else
             {
@@ -269,6 +271,12 @@ namespace Morshoot.Tests
             _keyboard ??= InputSystem.AddDevice<Keyboard>();
             _gamepad ??= InputSystem.AddDevice<Gamepad>();
             _mouse ??= InputSystem.AddDevice<Mouse>();
+            // 実際に遊べるのは、前のステージをクリアした後だけ
+            for (var stage = 0; stage < index; stage++)
+            {
+                RecordStore.Records.MarkCleared(StageChoice.Mode, stage);
+            }
+
             StageChoice.Index = index;
             yield return SceneManager.LoadSceneAsync("Game");
             yield return Frames(2);

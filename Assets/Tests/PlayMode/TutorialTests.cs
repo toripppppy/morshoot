@@ -32,6 +32,7 @@ namespace Morshoot.Tests
             _performer = null;
             _keyboard = null;
             StageChoice.Index = 0;
+            StageChoice.ChosenMode = null;
             base.TearDown();
         }
 
@@ -68,8 +69,8 @@ namespace Morshoot.Tests
             yield return Until(() => _session.IsOver);
             yield return Frames(3);
             Assert.That(ShownText(), Does.Contain("TUTORIAL CLEAR").And.Not.Contain("SCORE"));
-            Assert.That(Labels(), Is.EqualTo(new[] { "STAGE 1", "TITLE" }));
-            Assert.That(Selected(), Is.EqualTo("STAGE 1"));
+            Assert.That(Labels(), Is.EqualTo(new[] { "START", "TITLE" }));
+            Assert.That(Selected(), Is.EqualTo("START"));
         }
 
         [UnityTest]
@@ -153,7 +154,7 @@ namespace Morshoot.Tests
         }
 
         [UnityTest]
-        public IEnumerator 終わった後はSTAGE1かタイトルへ進める([Values] bool title)
+        public IEnumerator 終わった後は難易度選択かタイトルへ進める([Values] bool title)
         {
             yield return Open();
             _session.CompleteTutorial();
@@ -166,8 +167,17 @@ namespace Morshoot.Tests
 
             yield return Tap(_keyboard.enterKey);
             Assert.That(StageChoice.Index, Is.Zero);
-            Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo(title ? "Menu" : "Game"));
-            Assert.That(title ? Selected() == "STAGE SELECT" : ShownText().Contains("STAGE 1\nNORMAL\n\nSCORE"), Is.True);
+            Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("Menu"));
+            Assert.That(Selected(), Is.EqualTo(title ? "START" : "LEARN"));
+            if (title)
+            {
+                yield return Tap(_keyboard.enterKey);
+            }
+
+            yield return Tap(_keyboard.enterKey);
+            yield return Tap(_keyboard.enterKey);
+            Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("Game"));
+            Assert.That(ShownText(), Does.Contain("STAGE 1\nLEARN\n\nSCORE"));
             Assert.That(ShownText(), Does.Not.Contain("MOVE UNDER"), "ステージに案内が残っている");
         }
 
@@ -176,7 +186,9 @@ namespace Morshoot.Tests
         {
             yield return Open();
             yield return Tap(_keyboard.escapeKey);
-            Assert.That(Selected(), Is.EqualTo("STAGE SELECT"));
+            Assert.That(Selected(), Is.EqualTo("START"));
+            yield return Tap(_keyboard.enterKey);
+            Assert.That(Selected(), Is.EqualTo("LEARN"));
             yield return Tap(_keyboard.enterKey);
             Assert.That(Selected(), Is.EqualTo("STAGE 1"));
         }
@@ -196,8 +208,11 @@ namespace Morshoot.Tests
             Assert.That(Object.FindAnyObjectByType<ScoreKeeper>().IsMastered('M'), Is.False, "練習では、いつも符号を見せる");
             Study('E', tuning.DefeatsToMaster);
             _session.CompleteTutorial();
-            _session.PlayFirstStage();
+            _session.LeaveToModes();
             yield return Frames(3);
+            StageChoice.ChosenMode = GameMode.Normal;
+            yield return SceneManager.LoadSceneAsync("Game");
+            yield return Frames(2);
             Assert.That(Object.FindAnyObjectByType<ScoreKeeper>().IsMastered('M'), Is.True);
             Assert.That(Object.FindAnyObjectByType<ScoreKeeper>().IsMastered('E'), Is.False);
         }
