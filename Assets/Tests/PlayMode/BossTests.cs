@@ -265,6 +265,89 @@ namespace Morshoot.Tests
             Assert.That(_session.IsCleared, Is.True);
         }
 
+        [UnityTest]
+        public IEnumerator ボスを倒すとスローで白とグレーが入れ替わり散りきってから結果が出る()
+        {
+            yield return LoadGame();
+            _spawner.Begin(StageScript.Parse("0 TI boss"));
+            _spawner.enabled = true;
+            yield return Until(() => _spawner.Enemies.Count == 2, 1);
+            var camera = Camera.main;
+            var ship = _gun.GetComponent<LineRenderer>();
+            var gray = camera.backgroundColor;
+            var boss = Object.FindAnyObjectByType<Boss>();
+            var parts = _spawner.Enemies.ToArray();
+
+            // 最後の1文字より前では、始まらない
+            Defeat(boss, 1);
+            parts[0].Shatter();
+            yield return null;
+            yield return null;
+            Assert.That(Time.timeScale, Is.EqualTo(1));
+            Assert.That(camera.backgroundColor, Is.EqualTo(gray));
+
+            // 最後の1打を撃っても、弾が当たるまでは始まらない
+            Defeat(boss, 1);
+            for (var i = 0; i < 5; i++)
+            {
+                yield return null;
+                Assert.That(Time.timeScale, Is.EqualTo(1), "着弾の前にスローになった");
+                Assert.That(camera.backgroundColor, Is.EqualTo(gray), "着弾の前に反転した");
+            }
+
+            parts[1].Shatter();
+            yield return null;
+            yield return null;
+            yield return null;
+            var start = Time.time;
+            Assert.That(Time.timeScale, Is.EqualTo(_tuning.FinaleSpeed));
+            Assert.That(camera.backgroundColor.r, Is.EqualTo(1).Within(0.02f), "背景が白くない");
+            Assert.That(ship.startColor.r, Is.EqualTo(gray.r).Within(0.02f), "白い線がグレーになっていない");
+            var status = Object.FindObjectsByType<UnityEngine.UI.Text>().Single(text => text.name == "Status");
+            Assert.That(status.color.r, Is.EqualTo(gray.r).Within(0.02f), "白い文字が背景に溶けている");
+            Assert.That(_session.IsOver, Is.False, "散る前に結果が出た");
+
+            // 散りながら、少しずつ元に戻る
+            var last = camera.backgroundColor.r;
+            var halfway = false;
+            while (!_session.IsOver && Time.time - start < 5)
+            {
+                Assert.That(camera.backgroundColor.r, Is.LessThanOrEqualTo(last + 0.001f), "途中で反転に戻った");
+                last = camera.backgroundColor.r;
+                halfway |= last > gray.r + 0.2f && last < 0.8f;
+                yield return null;
+            }
+
+            Assert.That(halfway, Is.True, "徐々に戻っていない");
+            Assert.That(_session.IsCleared, Is.True);
+            Assert.That(Time.time - start, Is.EqualTo(_tuning.ShatterTime).Within(0.1f));
+            Assert.That(Time.timeScale, Is.EqualTo(1));
+            Assert.That(camera.backgroundColor, Is.EqualTo(gray));
+            Assert.That(ship.startColor, Is.EqualTo(Color.white));
+            Assert.That(status.color, Is.EqualTo(Color.white));
+            yield return null;
+            Assert.That(Object.FindObjectsByType<DefeatEffect>(), Is.Empty, "破片が残っているうちに結果が出た");
+        }
+
+        [UnityTest]
+        public IEnumerator ボスの演出の途中でシーンを離れてもスローのままにならない()
+        {
+            yield return LoadGame();
+            _spawner.Begin(StageScript.Parse("0 T boss"));
+            _spawner.enabled = true;
+            yield return Until(() => _spawner.Enemies.Count == 1, 1);
+            var part = _spawner.Enemies[0];
+            Defeat(Object.FindAnyObjectByType<Boss>(), 1);
+            part.Shatter();
+            yield return null;
+            yield return null;
+            yield return null;
+            Assert.That(Time.timeScale, Is.LessThan(1));
+
+            yield return LoadGame();
+            Assert.That(Time.timeScale, Is.EqualTo(1));
+        }
+
         /// <summary>弾が2発出るのを待ち、その間隔を _interval に入れる。1発目は狙える文字から出たことも確かめる。</summary>
         private IEnumerator MeasureInterval(Boss boss)
         {

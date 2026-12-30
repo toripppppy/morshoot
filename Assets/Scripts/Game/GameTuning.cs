@@ -54,6 +54,8 @@ namespace Morshoot.Game
         [SerializeField, Range(0, 2)] private float _shatterTime = 0.7f;
         [Tooltip("破片が散る距離")]
         [SerializeField, Range(0, 3)] private float _shatterDistance = 2;
+        [Tooltip("ボスを倒したときの、スローの速さ。1なら普段と同じ")]
+        [SerializeField, Range(0.05f, 1)] private float _finaleSpeed = 0.25f;
 
         [Header("射手と敵弾")]
         [Tooltip("射手が止まる、領域の上端からの距離")]
@@ -135,6 +137,8 @@ namespace Morshoot.Game
         public float ShatterTime => _shatterTime;
 
         public float ShatterDistance => _shatterDistance;
+
+        public float FinaleSpeed => _finaleSpeed;
 
         /// <summary>射手が止まる高さ</summary>
         public float ShooterStop => Field.yMax - _shooterDepth;

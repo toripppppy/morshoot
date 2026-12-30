@@ -11,6 +11,7 @@ namespace Morshoot.Game
         [SerializeField] private EnemySpawner _spawner;
         [SerializeField] private EnemyShots _shots;
         [SerializeField] private ScoreKeeper _score;
+        [SerializeField] private Finale _finale;
 
         // 連打の勢いで再挑戦しないよう、符号のボタンとは分ける
         [SerializeField] private InputActionReference _retry;
@@ -43,6 +44,17 @@ namespace Morshoot.Game
             {
                 // 最後の1打を撃った時点で勝ちが決まる。着弾を待つ間に弾に当たって負けないよう、残りの弾を消す
                 _shots.Clear();
+                if (_spawner.IsFinished && _spawner.HasBoss && !_finale.IsDone)
+                {
+                    // ボスが散りきるまで、結果を出さない
+                    if (!_finale.IsPlaying)
+                    {
+                        _finale.Begin();
+                    }
+
+                    return;
+                }
+
                 IsOver = IsCleared = _spawner.IsFinished;
             }
             else if (_player.Life.IsGone)

@@ -32,6 +32,7 @@ MonoBehaviour:
   _weavePeriod: 4
   _shatterTime: 0.7
   _shatterDistance: 2
+  _finaleSpeed: 0.25
   _shooterDepth: 2
   _shooterStay: 6
   _shotInterval: 1.8

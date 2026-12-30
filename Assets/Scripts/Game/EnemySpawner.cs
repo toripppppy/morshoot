@@ -36,6 +36,9 @@ namespace Morshoot.Game
         /// <summary>出現表の敵がボスまですべて出て、残りの撃破もすべて確定したら true。弾の着弾を待たない。</summary>
         public bool IsWon => HasAllAppeared && Enemies.All(enemy => enemy.Target.IsDefeated);
 
+        /// <summary>出現表の最後にボスがいれば true</summary>
+        public bool HasBoss => _script.Boss != null;
+
         private bool HasAllAppeared => _next == _script.Spawns.Count && (_script.Boss == null || _bossAppeared);
 
         private void Awake()
