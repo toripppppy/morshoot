@@ -79,7 +79,7 @@ unity command tune reset                                    # 保存されてい
 `main <- feature/prototype`
 
 - 試作の作業は `feature/prototype` で行う。
-- [合否基準](01-overview.md#試作の合否基準-仮)を満たしたら、PR で `main` に取り込む。
+- [合否基準](01-overview.md#試作の合否基準-決定)を満たしたら、PR で `main` に取り込む。
 - Git LFS は使わない。大きな画像や音源を追加する段階で検討する。**[仮]**
 
 ## 参考
