@@ -33,7 +33,7 @@
 2. Unity 6000.7.1f1(ブラウザ版も作るなら WebGL モジュールも)、Unity CLI、.NET SDK(元の PC は 10.0)、Python 3 を入れる。Claude Code には Unity プラグイン(`unity@claude-plugins-official`)を入れる。
 3. リポジトリで `git config core.hooksPath .githooks` を実行する。
 4. エディタでプロジェクトを開き、`Assets/Scenes/Prototype.unity` を開く。
-5. `unity status` が ready になったら、`python3 tools/check.py --force` で環境を確かめる。元の PC では、テスト249件が合格、Linter の指摘は0件。
+5. `unity status` が ready になったら、`python3 tools/check.py --force` で環境を確かめる。元の PC では、テスト253件が合格、Linter の指摘は0件。
 
 `tools/check.py` は macOS で作った。`fcntl` を使うため、Windows の Python では動かず、フックも失敗する。Windows で作業するなら、先に対応が要る。検査の基準の変更なので、ユーザーの確認を得る。
 
@@ -48,6 +48,7 @@
 ## 残っている小さな課題
 
 画面:
+- 斜め下へ動きながら長点を撃つと、弾の先端の近くに小さな折れが残る。撃ったフレームで2つ目の点を足さなければ防げる(`Bullet.Emit`)。
 - 隊列で O などの長い符号が隣り合うと、符号どうしがつながって見える。
 - 縦長の画面では、プレイ中の得点、コンボ、体力の表示が敵と重なる。
 - 正方形に近い画面では、符号表が戦場に重なる。符号表の列も揃っていない。

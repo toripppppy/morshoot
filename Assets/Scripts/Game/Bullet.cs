@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Morshoot.Core;
 using UnityEngine;
 
@@ -25,10 +26,16 @@ namespace Morshoot.Game
         private bool _arrived;
         private bool _straight;
 
+        // まっすぐ飛ぶ弾が、押している間に自機から出た各部分の位置。先に出たものから並び、どれも真上へ進む
+        private readonly List<Vector3> _trail = new();
+
         /// <summary>弾かれて跳ね返っている間は true</summary>
         public bool IsBouncing => _bounceLeft > 0;
 
         public MorseSymbol Symbol { get; private set; }
+
+        /// <summary>伸びる前の棒の、中心から端までの長さ</summary>
+        private float HalfLength => LineShapes.Symbol(Symbol)[1].x;
 
         /// <summary>生成の直後に、1回だけ呼ぶ。標的がなければ enemy は null にする。
         /// straight なら敵を追わず、まっすぐ上へ飛ぶ。</summary>
@@ -53,17 +60,32 @@ namespace Morshoot.Game
         public void Hold(Transform muzzle)
         {
             _muzzle = muzzle;
+            if (_straight)
+            {
+                Emit(muzzle.position);
+            }
         }
 
         /// <summary>自機から切り離す。伸びた長さのまま飛び続ける。</summary>
         public void LetGo()
         {
             _muzzle = null;
+            if (!_arrived && _trail.Count > 0 && _trail[^1].y > transform.position.y - HalfLength)
+            {
+                // もとの棒より短いうちに離したら、もとの棒にする
+                _trail.Clear();
+                SetTail(0);
+            }
         }
 
         private void Update()
         {
             var step = _tuning.BulletSpeed * Time.deltaTime;
+            for (var i = 0; i < _trail.Count; i++)
+            {
+                _trail[i] += Vector3.up * step;
+            }
+
             if (IsBouncing)
             {
                 Bounce(step);
@@ -85,22 +107,80 @@ namespace Morshoot.Game
         private void LateUpdate()
         {
             // 自機が動き終えてから、後ろの端を合わせる
-            if (_muzzle != null)
+            if (_straight)
             {
-                var bar = transform.position - _muzzle.position;
-                if (_straight)
+                if (_muzzle != null)
                 {
-                    // 自機が左右に動いても、弾は傾けない
-                    bar.x = 0;
+                    Emit(_muzzle.position);
                 }
 
+                if (_trail.Count > 0)
+                {
+                    DrawTrail();
+                }
+            }
+            else if (_muzzle != null)
+            {
+                var bar = transform.position - _muzzle.position;
                 if (bar.sqrMagnitude > 0)
                 {
                     PointAlong(bar);
                 }
 
-                SetTail(bar.magnitude - LineShapes.Symbol(Symbol)[1].x);
+                SetTail(bar.magnitude - HalfLength);
             }
+        }
+
+        private void Emit(Vector3 from)
+        {
+            if (_trail.Count > 0 && _trail[^1].y <= from.y)
+            {
+                // 撃ったフレームでは、前の点がまだ進んでいない。同じ高さに点を足すと、弾に段ができる
+                return;
+            }
+
+            // 左右に動いていない間は、点を増やさずに後ろの端だけを動かす
+            if (_trail.Count >= 2 && _trail[^1].x == from.x && _trail[^2].x == from.x)
+            {
+                _trail[^1] = from;
+            }
+            else
+            {
+                _trail.Add(from);
+            }
+        }
+
+        /// <summary>自機の動きに沿って曲がった弾を、後ろの端から先へ向かって描く。</summary>
+        private void DrawTrail()
+        {
+            // 先端が着いた後は、それより上へ進んだ部分を描かない
+            var top = transform.position.y + HalfLength;
+            if (_trail[^1].y >= top)
+            {
+                _line.enabled = false;
+                return;
+            }
+
+            _line.enabled = true;
+            var points = new List<Vector3>();
+            var next = _trail.Count - 1;
+            for (; next >= 0 && _trail[next].y < top; next--)
+            {
+                points.Add(_trail[next]);
+            }
+
+            var x = next < 0
+                ? _trail[0].x
+                : Mathf.Lerp(points[^1].x, _trail[next].x, Mathf.InverseLerp(points[^1].y, _trail[next].y, top));
+            points.Add(new Vector3(x, top));
+            _trail.RemoveRange(0, Mathf.Max(0, next));
+
+            for (var i = 0; i < points.Count; i++)
+            {
+                points[i] = transform.InverseTransformPoint(points[i]);
+            }
+
+            _line.SetShape(points.ToArray());
         }
 
         private void FlyAway(float step)
@@ -140,6 +220,17 @@ namespace Morshoot.Game
             transform.position = _destination;
             if (_muzzle != null)
             {
+                return;
+            }
+
+            if (_trail.Count > 0)
+            {
+                // 残りの部分が、先端の高さまで進みきったら消える
+                if (_trail[^1].y >= transform.position.y + HalfLength)
+                {
+                    Destroy(gameObject);
+                }
+
                 return;
             }
 
@@ -187,6 +278,7 @@ namespace Morshoot.Game
             {
                 // 伸びた分は切れ、もとの長さで、飛んできた向きから少しそれて跳ね返る
                 LetGo();
+                _trail.Clear();
                 SetTail(0);
                 _direction = Quaternion.Euler(0, 0, 150) * _direction;
                 _bounceLeft = _bounceTime;
@@ -200,7 +292,7 @@ namespace Morshoot.Game
             }
 
             _arrived = true;
-            if (_muzzle == null && _tail <= 0)
+            if (_muzzle == null && _tail <= 0 && _trail.Count == 0)
             {
                 Destroy(gameObject);
             }

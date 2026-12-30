@@ -834,10 +834,141 @@ namespace Morshoot.Tests
             _gun.transform.position += Vector3.right;
             yield return new WaitForSeconds(3 / _tuning.BulletSpeed);
             Assert.That(BarLength(bullet), Is.GreaterThan(1.5f));
-            Assert.That(BarEnd(bullet, 0).x, Is.EqualTo(x).Within(0.001f));
-            Assert.That(BarEnd(bullet, 1).x, Is.EqualTo(x).Within(0.001f));
+
+            // 根元は自機から出て、先端は最初に撃った位置から真上へ進む
+            var points = Shape(bullet);
+            Assert.That(points[0].x, Is.EqualTo(_gun.transform.position.x).Within(0.001f));
+            Assert.That(points[^1].x, Is.EqualTo(x).Within(0.001f));
             Release(_keyboard.spaceKey);
             yield return WaitForBullets();
+        }
+
+        [UnityTest]
+        public IEnumerator 押したまま動くと弾は自機の通った跡に沿って曲がり離した後も形を保つ()
+        {
+            yield return LoadGame();
+            UseManualAim();
+            Time.timeScale = 0.2f;
+            yield return HoldUntilFired();
+            var bullet = Bullets().Single();
+            var start = _gun.transform.position;
+
+            // 右へ動いてから、左へ戻る
+            foreach (var direction in new[] { Vector3.right, Vector3.left })
+            {
+                var since = Time.time;
+                while (Time.time - since < 0.12f)
+                {
+                    _gun.transform.position += direction * (_tuning.PlayerSpeed * Time.deltaTime);
+                    yield return null;
+                    Assert.That(Shape(bullet)[0].x, Is.EqualTo(_gun.transform.position.x).Within(0.1f), "根元が自機から離れた");
+                }
+            }
+
+            yield return null;
+            var points = Shape(bullet);
+            AssertRises(points);
+            Assert.That(points.Max(point => point.x) - start.x, Is.GreaterThan(0.4f), "動いた跡に沿って曲がっていない");
+            Assert.That(points[^1].x, Is.EqualTo(start.x).Within(0.001f));
+
+            Release(_keyboard.spaceKey);
+            yield return null;
+            yield return null;
+            var before = Shape(bullet);
+            yield return new WaitForSeconds(0.5f / _tuning.BulletSpeed);
+            var after = Shape(bullet);
+            Assert.That(after.Length, Is.EqualTo(before.Length));
+            var rise = after[0].y - before[0].y;
+            Assert.That(rise, Is.GreaterThan(0.4f), "離した後も自機につながっている");
+            for (var i = 0; i < before.Length; i++)
+            {
+                Assert.That(Vector3.Distance(after[i], before[i] + (Vector3.up * rise)), Is.LessThan(0.01f), $"{i} 番目の点が真上へ進んでいない");
+            }
+
+            Time.timeScale = 1;
+            yield return WaitForBullets();
+        }
+
+        [UnityTest]
+        public IEnumerator 曲がった弾は着弾した高さより上へはみ出さず離すと縮んで消える()
+        {
+            yield return LoadGame();
+            UseManualAim();
+            var enemy = SpawnAbovePlayer('T', 4);
+            enemy.enabled = false;
+            var top = enemy.transform.position.y + 0.5f;
+            yield return null;
+            yield return HoldUntilFired();
+            var bullet = Bullets().Single();
+            var since = Time.time;
+            while (Time.time - since < 0.4f)
+            {
+                _gun.transform.position += Vector3.right * (3 * Time.deltaTime);
+                yield return null;
+                Assert.That(Shape(bullet).Max(point => point.y), Is.LessThan(top + 0.01f));
+            }
+
+            Assert.That(enemy == null, Is.True);
+            Time.timeScale = 0.2f;
+            Release(_keyboard.spaceKey);
+            yield return null;
+            yield return null;
+            var first = Shape(bullet)[0].y;
+            var root = first;
+            var halfway = false;
+            for (since = Time.time; bullet != null && Time.time - since < 1;)
+            {
+                var points = Shape(bullet);
+                Assert.That(points[0].y, Is.GreaterThanOrEqualTo(root), "縮んでいない");
+                Assert.That(points.Max(point => point.y), Is.LessThan(top + 0.01f));
+                root = points[0].y;
+                halfway |= root > first + 1 && root < top - 1;
+                yield return null;
+            }
+
+            Assert.That(bullet == null, Is.True);
+            Assert.That(halfway, Is.True, "縮まずに、いきなり消えた");
+        }
+
+        [UnityTest]
+        public IEnumerator 動きながら撃っても弾に段ができない()
+        {
+            yield return LoadGame();
+            UseManualAim();
+            Time.timeScale = 0.2f;
+            var start = currentTime;
+            Press(_keyboard.spaceKey, start);
+            yield return null;
+            currentTime = start + _tuning.DashThreshold + 0.01;
+            var since = Time.time;
+            while (Time.time - since < 0.1f)
+            {
+                _gun.transform.position += Vector3.right * (_tuning.PlayerSpeed * Time.deltaTime);
+                yield return null;
+            }
+
+            yield return null;
+            var points = Shape(Bullets().Single());
+            Assert.That(points.Length, Is.GreaterThan(3));
+            AssertRises(points);
+        }
+
+        [UnityTest]
+        public IEnumerator 長点になってすぐ離すともとの長さのまっすぐな棒で飛ぶ()
+        {
+            yield return LoadGame();
+            UseManualAim();
+            Time.timeScale = 0.05f;
+            yield return HoldUntilFired();
+            var bullet = Bullets().Single();
+            _gun.transform.position += Vector3.right * 0.1f;
+            Release(_keyboard.spaceKey);
+            yield return null;
+            yield return null;
+            var points = Shape(bullet);
+            Assert.That(points.Length, Is.EqualTo(2));
+            Assert.That(points[1].x, Is.EqualTo(points[0].x).Within(0.001f));
+            Assert.That(points[1].y - points[0].y, Is.EqualTo(1).Within(0.001f));
         }
 
         [UnityTest]
@@ -1059,6 +1190,22 @@ namespace Morshoot.Tests
         private static Vector3 BarEnd(Bullet bullet, int index)
         {
             return bullet.transform.TransformPoint(bullet.GetComponent<LineRenderer>().GetPosition(index));
+        }
+
+        /// <summary>後ろの端から先まで、必ず上へ進んでいる。真横の線があると、段になって見える。</summary>
+        private static void AssertRises(Vector3[] points)
+        {
+            for (var i = 1; i < points.Length; i++)
+            {
+                Assert.That(points[i].y - points[i - 1].y, Is.GreaterThan(0.001f), $"{i} 番目の点で、真横に折れているか折り返している");
+            }
+        }
+
+        /// <summary>弾の線を、後ろの端から先へ向かって返す。</summary>
+        private static Vector3[] Shape(Bullet bullet)
+        {
+            var line = bullet.GetComponent<LineRenderer>();
+            return Enumerable.Range(0, line.positionCount).Select(i => bullet.transform.TransformPoint(line.GetPosition(i))).ToArray();
         }
 
         private static float BarLength(Bullet bullet)
