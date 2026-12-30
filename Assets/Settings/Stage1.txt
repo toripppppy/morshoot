@@ -1,5 +1,5 @@
 # 秒 文字 動き 左右の位置(0が左端、1が右端)。仕様: docs/core/04-stage-and-progression.md
-# 動きは straight(直進)、weave(蛇行)、shooter(上部で止まって撃つ)。2文字以上を続けて書くと、横一列の隊列になる。
+# 動きは straight(直進)、weave(蛇行)、shooter(上部で止まって撃つ)。[SOS] のように囲むと、まとめて1体の「単語レベルの敵」になる。動きは straight か weave。
 # 出現より前の行に、敵の速さ「speed 1.2」、敵弾の速さ「shotspeed 1.2」、弾の間隔「shotinterval 0.8」の倍率を書ける。省くと1倍。
 # 最後の行の boss はボス。ほかの敵がいなくなるまで待ってから出る。
 
@@ -63,7 +63,7 @@
 97.5  T     shooter   0
 
 # 区間4: 全8文字と、単語の隊列
-101   SOS   straight  0.5
+101   [SOS]   straight  0.5
 103.5 E     straight  0.3
 104.7 T     straight  0.7
 106   A     straight  0.2
@@ -72,7 +72,7 @@
 110   M     shooter   0
 111.2 E     straight  0.7
 112.4 A     straight  0.4
-114   TEAM  straight  0.5
+114   [TEAM]  straight  0.5
 116.5 N     straight  0.5
 118   S     shooter   1
 119.2 O     weave     0.3
@@ -81,10 +81,10 @@
 123   T     straight  0.5
 124   E     straight  0.2
 125   A     straight  0.7
-127   TIME  weave     0.5
+127   [TIME]  weave     0.5
 129.5 O     straight  0.3
 130.7 N     straight  0.7
-133   SOS   straight  0.5
+133   [SOS]   straight  0.5
 
 # ボス
 135   TITAN boss

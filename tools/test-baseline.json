@@ -192,6 +192,7 @@
   "Morshoot.Tests.SidetoneTests.音声の出力先が変わっても鳴り続ける": 1,
   "Morshoot.Tests.StageScriptTests.ステージが進むほど難しくなる": 1,
   "Morshoot.Tests.StageScriptTests.ステージごとに決めた新しい文字が出て5までに26文字が揃う": 1,
+  "Morshoot.Tests.StageScriptTests.ステージで横に並ぶ文字はどれも単語としてまとまっている": 1,
   "Morshoot.Tests.StageScriptTests.ステージの区間ごとに決めた文字がすべて出る": 4,
   "Morshoot.Tests.StageScriptTests.ステージの敵はどれもプレイ領域に収まる": 1,
   "Morshoot.Tests.StageScriptTests.ステージの最後はTITANで揺れても領域に収まる": 1,
@@ -199,7 +200,9 @@
   "Morshoot.Tests.StageScriptTests.一覧にはSTAGE1から10までの出現表が順に並ぶ": 1,
   "Morshoot.Tests.StageScriptTests.倍率の書き方の誤りは行番号で知らせる": 7,
   "Morshoot.Tests.StageScriptTests.出る文字にはボスの文字も入り重複しない": 1,
+  "Morshoot.Tests.StageScriptTests.単語の書き方の誤りは行番号で知らせる": 7,
   "Morshoot.Tests.StageScriptTests.単語は同時に出て中心から左右に並ぶ": 1,
+  "Morshoot.Tests.StageScriptTests.囲んだ文字はまとめて1つの単語になる": 1,
   "Morshoot.Tests.StageScriptTests.射手が2体同時に出るのは8から": 1,
   "Morshoot.Tests.StageScriptTests.射手は3つ目の区間の最後から出る": 1,
   "Morshoot.Tests.StageScriptTests.敵どうしが重ならず文字と符号を読める": 1,
@@ -238,5 +241,11 @@
   "Morshoot.Tests.TutorialTests.終わった後はSTAGE1かタイトルへ進める": 2,
   "Morshoot.Tests.TutorialTests.練習で倒した数は慣れに数えずそれまでの慣れは残る": 1,
   "Morshoot.Tests.TutorialTests.誤って打つと進まず正しく打ち直すと進む": 1,
-  "Morshoot.Tests.TutorialTests.途中でEscを押すとタイトルへ戻りステージ選択も開ける": 1
+  "Morshoot.Tests.TutorialTests.途中でEscを押すとタイトルへ戻りステージ選択も開ける": 1,
+  "Morshoot.Tests.WordEnemyTests.すべてに弾が着くとまとめて散り打った符号は浮かばない": 1,
+  "Morshoot.Tests.WordEnemyTests.すべての撃破が確定すれば下へ抜けても弾が着くまで残る": 1,
+  "Morshoot.Tests.WordEnemyTests.どの文字からでも倒せて縮んだ文字には当たらず触れても被弾しない": 1,
+  "Morshoot.Tests.WordEnemyTests.倒した文字は縮んで残り単語と一緒に下りる": 2,
+  "Morshoot.Tests.WordEnemyTests.単語は素早く入り倍率の速さで下りて蛇行では揺れる": 1,
+  "Morshoot.Tests.WordEnemyTests.残したまま下へ抜けると縮んだ文字も一緒に消える": 1
 }

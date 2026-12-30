@@ -57,15 +57,15 @@ shotinterval  0.95
 77.5  B     straight  0.06
 
 # 総まとめ
-79.5  COPY  weave     0.5
+79.5  [COPY]  weave     0.5
 82.6  E     weave     0.31
 84.1  I     straight  0.51
 85.6  A     weave     0.82
-87.6  BABY  straight  0.5
+87.6  [BABY]  straight  0.5
 90.5  A     straight  0.8
 92    M     straight  0.38
 93.5  D     weave     0.59
-95.5  CAVE  straight  0.5
+95.5  [CAVE]  straight  0.5
 97.7  V     straight  0.31
 99.2  R     straight  0.76
 100.7 Y     straight  0.5
@@ -73,7 +73,7 @@ shotinterval  0.95
 104   E     straight  0.85
 105.5 T     straight  0.74
 107   P     weave     0.46
-109   PRAY  straight  0.5
+109   [PRAY]  straight  0.5
 111.7 U     straight  0.61
 113.2 B     straight  0.83
 114.7 P     straight  0.62

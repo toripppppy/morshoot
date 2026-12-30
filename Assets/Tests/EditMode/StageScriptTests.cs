@@ -46,6 +46,41 @@ namespace Morshoot.Tests
         }
 
         [Test]
+        public void 囲んだ文字はまとめて1つの単語になる()
+        {
+            var spawns = StageScript.Parse("1 [JAZZ] weave 0.5\n2 SO straight 0.5\n3 E straight 0.5").Spawns;
+
+            Assert.That(spawns.Select(s => s.Letter), Is.EqualTo("JAZZSOE"));
+            Assert.That(spawns.Take(4).Select(s => s.Word), Is.All.EqualTo("JAZZ"));
+            Assert.That(spawns.Skip(4).Select(s => s.Word), Is.All.Null);
+            Assert.That(spawns.Take(4).Select(s => s.Offset), Is.EqualTo(Enumerable.Range(0, 4).Select(i => StageScript.FormationOffset(i, 4))));
+            Assert.That(spawns.Take(4).Select(s => s.IsInFormation), Is.All.True);
+        }
+
+        [TestCase("[JAZZ straight 0.5")]
+        [TestCase("JAZZ] straight 0.5")]
+        [TestCase("[] straight 0.5")]
+        [TestCase("[J] straight 0.5")]
+        [TestCase("[J1] straight 0.5")]
+        [TestCase("[JAZZ] shooter 0.5")]
+        [TestCase("[JAZZ] boss")]
+        public void 単語の書き方の誤りは行番号で知らせる(string text)
+        {
+            Assert.That(() => StageScript.Parse("1 E straight 0.5\n2 " + text), Throws.TypeOf<FormatException>().With.Message.Contains("2行目"));
+        }
+
+        [Test]
+        public void ステージで横に並ぶ文字はどれも単語としてまとまっている()
+        {
+            for (var number = 1; number <= StageCount; number++)
+            {
+                var rows = Stage(number).Spawns.Where(s => s.IsInFormation).ToArray();
+                Assert.That(rows, Is.Not.Empty, $"STAGE {number}");
+                Assert.That(rows.Select(s => s.Word), Is.All.Not.Null, $"STAGE {number}");
+            }
+        }
+
+        [Test]
         public void 出る文字にはボスの文字も入り重複しない()
         {
             Assert.That(StageScript.Parse("1 E straight 0.5\n2 SOS straight 0.5\n3 TITAN boss").Letters, Is.EquivalentTo("ESOTIAN"));

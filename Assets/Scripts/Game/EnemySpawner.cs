@@ -72,9 +72,19 @@ namespace Morshoot.Game
         private void Update()
         {
             _elapsed += Time.deltaTime;
-            for (; _next < _script.Spawns.Count && _script.Spawns[_next].Time <= _elapsed; _next++)
+            while (_next < _script.Spawns.Count && _script.Spawns[_next].Time <= _elapsed)
             {
                 var spawn = _script.Spawns[_next];
+                if (spawn.Word != null)
+                {
+                    // 単語の文字は、出現表に続けて並んでいる
+                    var center = HorizontalPosition(spawn) - spawn.Offset;
+                    SpawnWord("Word", spawn.Word, center, false).Fall(spawn.Motion, _script.Pace);
+                    _next += spawn.Word.Length;
+                    continue;
+                }
+
+                _next++;
                 Spawn(spawn.Letter, new Vector2(HorizontalPosition(spawn), _tuning.Field.yMax + Enemy.HalfHeight), spawn.Motion, spawn.IsInFormation).Enter();
             }
 
@@ -88,20 +98,29 @@ namespace Morshoot.Game
         /// <summary>文字を横に並べたボスを出す。</summary>
         public Boss SpawnBoss(string letters)
         {
-            var boss = new GameObject("Boss").AddComponent<Boss>();
-            boss.transform.SetParent(transform);
-            boss.transform.position = new Vector3(0, _tuning.Field.yMax + Enemy.HalfHeight);
+            var word = SpawnWord("Boss", letters, 0, true);
+            var boss = word.gameObject.AddComponent<Boss>();
+            boss.Begin(_tuning, _shots, word, _script.Pace);
+            return boss;
+        }
+
+        /// <summary>文字を横に並べた単語を、枠のすぐ上に出す。</summary>
+        private WordEnemy SpawnWord(string objectName, string letters, float x, bool isInOrder)
+        {
+            var word = new GameObject(objectName).AddComponent<WordEnemy>();
+            word.transform.SetParent(transform);
+            word.transform.position = new Vector3(x, _tuning.Field.yMax + Enemy.HalfHeight);
             var parts = new Enemy[letters.Length];
             for (var i = 0; i < letters.Length; i++)
             {
-                parts[i] = Instantiate(_enemyPrefab, boss.transform);
+                parts[i] = Instantiate(_enemyPrefab, word.transform);
                 parts[i].transform.localPosition = new Vector3(StageScript.FormationOffset(i, letters.Length), 0);
-                parts[i].SpawnAsPart(letters[i], boss, _score);
+                parts[i].SpawnAsPart(letters[i], word, _score);
                 _enemies.Add(parts[i]);
             }
 
-            boss.Begin(_tuning, _shots, parts, _script.Pace);
-            return boss;
+            word.Begin(_tuning, parts, isInOrder);
+            return word;
         }
 
         /// <summary>敵を1体出す。隣に別の文字が並ぶなら、isInFormation を true にする。</summary>

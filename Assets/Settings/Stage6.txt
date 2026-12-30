@@ -13,7 +13,7 @@ shotinterval  0.85
 8     D     straight  0.59
 9.4   B     straight  0.34
 10.7  E     straight  0.57
-12.6  FLY   straight  0.5
+12.6  [FLY]   straight  0.5
 14.8  B     weave     0.78
 16.2  E     weave     0.48
 17.5  Q     straight  0.67
@@ -32,7 +32,7 @@ shotinterval  0.85
 35.4  A     weave     0.38
 
 # 区間2
-37.2  WAVE  straight  0.5
+37.2  [WAVE]  straight  0.5
 39.1  N     weave     0.34
 40.4  K     straight  0.14
 41.8  F     straight  0.41
@@ -48,7 +48,7 @@ shotinterval  0.85
 55.6  T     straight  0.1
 56.9  Z     weave     0.32
 58.3  C     straight  0.72
-60.1  CODE  straight  0.5
+60.1  [CODE]  straight  0.5
 62.2  W     straight  0.92
 63.5  T     straight  0.34
 64.9  H     straight  0.82
@@ -66,7 +66,7 @@ shotinterval  0.85
 78.7  T     weave     0.6
 80    I     weave     0.76
 81.4  K     straight  0.24
-83.2  JUMP  straight  0.5
+83.2  [JUMP]  straight  0.5
 85.6  I     straight  0.37
 87    T     straight  0.86
 88.3  J     straight  0.72

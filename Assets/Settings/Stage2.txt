@@ -53,15 +53,15 @@ shotinterval  1
 70.7  K     weave     0.39
 
 # 総まとめ
-72.7  RED   straight  0.5
+72.7  [RED]   straight  0.5
 74.4  M     straight  0.3
 75.9  N     straight  0.7
 77.4  U     weave     0.35
-79.4  TREK  straight  0.5
+79.4  [TREK]  straight  0.5
 81    T     straight  0.13
 82.5  U     straight  0.27
 84    K     straight  0.64
-86    DARK  straight  0.5
+86    [DARK]  straight  0.5
 88.3  T     weave     0.79
 89.8  A     weave     0.61
 91.3  T     straight  0.3

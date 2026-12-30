@@ -20,7 +20,7 @@ namespace Morshoot.Core
     /// <summary>敵1体の出現</summary>
     public readonly struct EnemySpawn
     {
-        public EnemySpawn(double time, char letter, EnemyMotion motion, float position, float offset, bool isInFormation = false)
+        public EnemySpawn(double time, char letter, EnemyMotion motion, float position, float offset, bool isInFormation = false, string word = null)
         {
             Time = time;
             Letter = letter;
@@ -28,6 +28,7 @@ namespace Morshoot.Core
             Position = position;
             Offset = offset;
             IsInFormation = isInFormation;
+            Word = word;
         }
 
         /// <summary>ステージの開始からの秒数</summary>
@@ -43,8 +44,11 @@ namespace Morshoot.Core
         /// <summary>単語の隊列の中で、中心から左右にずれる距離</summary>
         public float Offset { get; }
 
-        /// <summary>隣に別の文字が並ぶ、単語の隊列の1文字なら true</summary>
+        /// <summary>隣に別の文字が並ぶなら true</summary>
         public bool IsInFormation { get; }
+
+        /// <summary>単語レベルの敵の1文字なら、その単語。文字レベルの敵なら null。同じ単語の文字は、左から続けて並ぶ。</summary>
+        public string Word { get; }
     }
 
     /// <summary>ステージの最後に出るボス</summary>
@@ -84,7 +88,7 @@ namespace Morshoot.Core
     }
 
     /// <summary>
-    /// ステージの出現表。1行に「秒 文字 動き 左右の位置」を書く。2文字以上なら横一列の隊列になる。
+    /// ステージの出現表。1行に「秒 文字 動き 左右の位置」を書く。[JAZZ] のように囲むと単語レベルの敵、囲まずに続けると文字レベルの敵の横並びになる。
     /// 出現より前の行には「speed 倍率」「shotspeed 倍率」「shotinterval 倍率」で激しさを書ける。
     /// 最後の行には「秒 文字 boss」でボスを書ける。
     /// </summary>
@@ -178,10 +182,13 @@ namespace Morshoot.Core
             var isMotion = Enum.TryParse<EnemyMotion>(words[2], true, out var motion) && !char.IsDigit(words[2][0]);
             Require(isMotion, line, $"知らない動き: {words[2]}。使える動き: {string.Join(", ", Enum.GetNames(typeof(EnemyMotion)))}");
 
-            var letters = ParseLetters(words[1], line);
+            var isWord = words[1].Length > 2 && words[1][0] == '[' && words[1][^1] == ']';
+            var letters = ParseLetters(isWord ? words[1][1..^1] : words[1], line);
+            Require(!isWord || letters.Length > 1, line, $"単語は2文字以上にする: {words[1]}");
+            Require(!isWord || motion != EnemyMotion.Shooter, line, "単語の動きは straight か weave にする");
             for (var i = 0; i < letters.Length; i++)
             {
-                spawns.Add(new EnemySpawn(time, letters[i], motion, (float)position, FormationOffset(i, letters.Length), letters.Length > 1));
+                spawns.Add(new EnemySpawn(time, letters[i], motion, (float)position, FormationOffset(i, letters.Length), letters.Length > 1, isWord ? letters : null));
             }
         }
 

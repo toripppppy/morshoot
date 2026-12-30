@@ -33,6 +33,8 @@ MonoBehaviour:
   _weavePeriod: 4
   _shatterTime: 0.7
   _shatterDistance: 2
+  _shrinkTime: 0.15
+  _fallenScale: 0.4
   _finaleSpeed: 0.25
   _shakeTime: 0.3
   _shakeDistance: 0.25

@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Morshoot.Game
 {
     /// <summary>
-    /// 撃破の演出。文字は破片になって散り、打った符号が文字のあった場所に浮かび上がる。
+    /// 撃破の演出。文字は破片になって散り、1文字の敵では、打った符号が文字のあった場所に浮かび上がる。
     /// 見せるだけで、当たり判定や標的には関わらない。
     /// </summary>
     public sealed class DefeatEffect : MonoBehaviour
@@ -25,7 +25,7 @@ namespace Morshoot.Game
         private float _duration;
         private float _age;
 
-        /// <summary>生成の直後に、1回だけ呼ぶ。code は敵の下に出ていた符号で、このオブジェクトが引き取る。</summary>
+        /// <summary>生成の直後に、1回だけ呼ぶ。code は敵の下に出ていた符号で、このオブジェクトが引き取る。浮かべないなら null</summary>
         public void Play(char letter, LineRenderer strokePrefab, Transform code, GameTuning tuning)
         {
             _duration = tuning.ShatterTime;
@@ -40,6 +40,11 @@ namespace Morshoot.Game
                 // 弾に突き上げられたように、外側と少し上へ散らす。左右で逆に回す
                 var travel = (center.normalized + (Vector3.up * 0.4f)) * tuning.ShatterDistance;
                 _pieces.Add(new Piece(line, center, travel, center.x < 0 ? 200 : -200));
+            }
+
+            if (code == null)
+            {
+                return;
             }
 
             _code = code;
@@ -69,6 +74,11 @@ namespace Morshoot.Game
             {
                 piece.Line.transform.SetLocalPositionAndRotation(piece.From + (piece.Travel * eased), Quaternion.Euler(0, 0, piece.Spin * eased));
                 piece.Line.widthMultiplier = piece.Width * (1 - progress);
+            }
+
+            if (_code == null)
+            {
+                return;
             }
 
             // 符号は読めるよう、後半になってから細くする

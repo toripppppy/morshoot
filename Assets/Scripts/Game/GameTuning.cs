@@ -56,6 +56,10 @@ namespace Morshoot.Game
         [SerializeField, Range(0, 2)] private float _shatterTime = 0.7f;
         [Tooltip("破片が散る距離")]
         [SerializeField, Range(0, 3)] private float _shatterDistance = 2;
+        [Tooltip("単語の文字を倒したとき、縮むのにかかる時間(秒)")]
+        [SerializeField, Range(0.01f, 1)] private float _shrinkTime = 0.15f;
+        [Tooltip("単語の文字が縮んだ後の大きさ。1なら縮まない")]
+        [SerializeField, Range(0.1f, 1)] private float _fallenScale = 0.4f;
         [Tooltip("ボスを倒したときの、スローの速さ。1なら普段と同じ")]
         [SerializeField, Range(0.05f, 1)] private float _finaleSpeed = 0.25f;
 
@@ -179,6 +183,10 @@ namespace Morshoot.Game
         public int BossAngryParts => _bossAngryParts;
 
         public ScoreRules ScoreRules => new(_pointsPerSymbol, _comboPerMultiplier, _maxMultiplier, _memoryBonus);
+
+        public float ShrinkTime => _shrinkTime;
+
+        public float FallenScale => _fallenScale;
 
         public float EntranceTime => _entranceTime;
 

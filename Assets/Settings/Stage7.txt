@@ -12,7 +12,7 @@ shotinterval  0.8
 6.3   U     straight  0.42
 7.5   R     straight  0.63
 8.8   N     straight  0.48
-10.6  PLAY  straight  0.5
+10.6  [PLAY]  straight  0.5
 13    W     straight  0.26
 14.2  I     weave     0.51
 15.5  X     weave     0.65
@@ -28,7 +28,7 @@ shotinterval  0.8
 28.3  E     weave     0.57
 
 # 区間2
-30    HELP  straight  0.5
+30    [HELP]  straight  0.5
 32.2  W     straight  0.83
 33.5  U     straight  0.54
 34.7  N     weave     0.26
@@ -43,7 +43,7 @@ shotinterval  0.8
 46.3  O     weave     0.45
 47.5  B     straight  0.29
 48.8  J     weave     0.79
-50.5  QUAD  weave     0.5
+50.5  [QUAD]  weave     0.5
 52.6  Y     straight  0.73
 53.9  D     straight  0.13
 55.1  T     straight  0.3
@@ -59,7 +59,7 @@ shotinterval  0.8
 65.4  X     weave     0.47
 66.7  P     weave     0.83
 67.9  D     straight  0.34
-69.7  BEEP  straight  0.5
+69.7  [BEEP]  straight  0.5
 71.4  U     straight  0.06
 72.6  C     straight  0.33
 73.9  L     straight  0.87
@@ -76,7 +76,7 @@ shotinterval  0.8
 87.9  V     weave     0.17
 
 # 区間4
-89.7  ZERO  straight  0.5
+89.7  [ZERO]  straight  0.5
 91.6  X     straight  0.22
 92.8  E     weave     0.58
 94.1  K     weave     0.75
