@@ -23,6 +23,12 @@ namespace Morshoot.Game
         /// <summary>次に倒したときの倍率</summary>
         public int Multiplier => Score.Multiplier(_tuning.ScoreRules);
 
+        /// <summary>いまの得点の記録。理論値かどうかも確かめる。</summary>
+        public ScoreEntry Entry(bool isCleared)
+        {
+            return new ScoreEntry(Score.Points, isCleared, _spawner.IsPerfect(Score, Keying));
+        }
+
         /// <summary>慣れた文字なら true</summary>
         public bool IsMastered(char letter)
         {
@@ -32,14 +38,19 @@ namespace Morshoot.Game
         /// <summary>標的の符号の表示を消すなら true</summary>
         public bool HidesCode(CodedTarget target)
         {
-            return _study.HidesCode(target, _tuning.DefeatsToMaster);
+            return StageChoice.Mode switch
+            {
+                GameMode.Learn => false,
+                GameMode.Operator => true,
+                _ => _study.HidesCode(target, _tuning.DefeatsToMaster),
+            };
         }
 
         /// <summary>ゲームのシーンを離れる直前に呼び、文字の慣れを次の挑戦へ引き継ぐ。ほかは引き継がない。</summary>
         public void CarryOverStudy()
         {
-            // 練習で倒した数は数えず、それまでの慣れを残す
-            if (!StageChoice.IsTutorial)
+            // ほかのモードや練習で倒した数は数えず、それまでの慣れを残す
+            if (StageChoice.Mode == GameMode.Normal)
             {
                 _carried = _study;
             }
@@ -47,7 +58,7 @@ namespace Morshoot.Game
 
         private void Awake()
         {
-            if (StageChoice.IsTutorial)
+            if (StageChoice.Mode != GameMode.Normal)
             {
                 _study = new LetterStudy();
                 return;
@@ -69,12 +80,10 @@ namespace Morshoot.Game
 
         private void OnFired(Shot shot)
         {
-            // 慣れを数える前に見る。表示を消すきっかけになった撃破では、まだ符号が見えていたため
-            var fromMemory = shot.Target != null && HidesCode(shot.Target);
             var multiplier = Multiplier;
             var defeated = shot.Result == StrikeResult.Defeated ? _spawner.EnemyOf(shot.Target) : null;
             var wall = defeated == null ? null : defeated.Wall;
-            var points = Score.Record(shot, _tuning.ScoreRules, fromMemory, wall != null);
+            var points = Score.Record(shot, _tuning.ScoreRules, wall != null);
             if (wall != null)
             {
                 wall.Points = points;

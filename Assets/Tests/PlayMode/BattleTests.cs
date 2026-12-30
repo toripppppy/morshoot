@@ -432,7 +432,7 @@ namespace Morshoot.Tests
             yield return Tap(0.01);
             Assert.That(keeper.Score.Points, Is.EqualTo(100));
             Assert.That(keeper.Score.Combo, Is.EqualTo(1));
-            Assert.That(ShownText(), Does.Contain("STAGE 1\n\nSCORE\n100\n").And.Contain("COMBO  1\nx1\n"));
+            Assert.That(ShownText(), Does.Contain("STAGE 1\nNORMAL\n\nSCORE\n100\n").And.Contain("COMBO  1\nx1\n"));
 
             SpawnAbovePlayer('T', 8);
             yield return null;

@@ -5,20 +5,38 @@ using UnityEngine.UI;
 
 namespace Morshoot.Game
 {
-    /// <summary>画面を選ぶボタン。選んでいる間は枠を太くする。マウスを乗せても選べる。</summary>
-    [RequireComponent(typeof(Button))]
+    /// <summary>画面を選ぶボタン。選んでいる間は枠を太くする。マウスを乗せても選べる。鍵がかかっている間は、選べても決定できない。</summary>
+    [RequireComponent(typeof(Button), typeof(Image))]
     public sealed class MenuButton : MonoBehaviour, ISelectHandler, IDeselectHandler, IPointerEnterHandler, IPointerMoveHandler
     {
         private const float ThinFrame = 4;
         private const float ThickFrame = 12;
+
+        private static readonly Color _lockedColor = new(0.55f, 0.55f, 0.55f);
 
         [SerializeField] private Text _label;
 
         // 枠の内側を塗る面。縁を残すことで、枠に見せる
         [SerializeField] private RectTransform _inside;
 
+        private bool _isLocked;
+
         /// <summary>決定したとき</summary>
         public event Action Chosen;
+
+        /// <summary>選んだとき。まだ決定はしていない</summary>
+        public event Action Selected;
+
+        /// <summary>true の間は暗くし、決定しても何も起こさない。</summary>
+        public bool IsLocked
+        {
+            get => _isLocked;
+            set
+            {
+                _isLocked = value;
+                _label.color = GetComponent<Image>().color = value ? _lockedColor : Color.white;
+            }
+        }
 
         public string Label
         {
@@ -31,7 +49,15 @@ namespace Morshoot.Game
 
         private void Awake()
         {
-            GetComponent<Button>().onClick.AddListener(() => Chosen?.Invoke());
+            GetComponent<Button>().onClick.AddListener(Choose);
+        }
+
+        private void Choose()
+        {
+            if (!IsLocked)
+            {
+                Chosen?.Invoke();
+            }
         }
 
         // 選んだまま隠れても、次に開いたときに太い枠を残さない
@@ -48,6 +74,7 @@ namespace Morshoot.Game
         void ISelectHandler.OnSelect(BaseEventData eventData)
         {
             SetFrame(ThickFrame);
+            Selected?.Invoke();
         }
 
         void IDeselectHandler.OnDeselect(BaseEventData eventData)

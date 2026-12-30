@@ -25,6 +25,7 @@ namespace Morshoot.Tests
         {
             Time.timeScale = 1;
             StageChoice.Index = 0;
+            StageChoice.ChosenMode = null;
             _keyboard = null;
             _gamepad = null;
             _mouse = null;
@@ -137,7 +138,7 @@ namespace Morshoot.Tests
             // 取り消された行き先が、後に残らない
             yield return SceneManager.LoadSceneAsync("Menu");
             yield return Frames(3);
-            Assert.That(Selected(), Is.EqualTo("STAGE SELECT"));
+            Assert.That(Selected(), Is.EqualTo("START"));
         }
 
         [UnityTest]
@@ -154,6 +155,10 @@ namespace Morshoot.Tests
         [UnityTest]
         public IEnumerator 慣れは次のステージにも選択画面を通っても引き継ぐ([Values] bool throughSelection)
         {
+            StageChoice.ChosenMode = GameMode.Normal;
+
+            // 選択画面から次のステージへ進めるよう、解禁しておく
+            RecordStore.Add(GameMode.Normal, 0, new ScoreEntry(100, true));
             yield return Play(0);
             var tuning = Resources.FindObjectsOfTypeAll<GameTuning>().Single();
             MorseCode.TryGet('E', out var code);
@@ -167,14 +172,26 @@ namespace Morshoot.Tests
             if (throughSelection)
             {
                 yield return Tap(_keyboard.escapeKey);
-                yield return Tap(_keyboard.rightArrowKey);
+                yield return Tap(_keyboard.downArrowKey);
+                yield return Tap(_keyboard.enterKey);
             }
             else
             {
-                yield return Finish(true);
+                // NORMAL では、クリアするとそのまま次へ進む
+                Object.FindAnyObjectByType<EnemySpawner>().Begin(StageScript.Parse(""));
+                foreach (var enemy in Object.FindAnyObjectByType<EnemySpawner>().Enemies)
+                {
+                    Object.Destroy(enemy.gameObject);
+                }
+
+                for (var start = Time.time; StageChoice.Index == 0 && Time.time - start < 5;)
+                {
+                    yield return null;
+                }
+
+                yield return Frames(5);
             }
 
-            yield return Tap(_keyboard.enterKey);
             AssertPlaying(1);
             Assert.That(Object.FindAnyObjectByType<ScoreKeeper>().IsMastered('E'), Is.True);
             Assert.That(Object.FindAnyObjectByType<ScoreKeeper>().IsMastered('T'), Is.False);
@@ -183,6 +200,7 @@ namespace Morshoot.Tests
         [UnityTest]
         public IEnumerator どの画面比でもボタンは画面に収まり結果と符号表に重ならない([Values(21f / 9, 16f / 9, 4f / 3, 1, 9f / 16)] float aspect)
         {
+            StageChoice.ChosenMode = GameMode.Learn;
             yield return Play(5);
             foreach (var letter in MorseCode.Letters)
             {
@@ -267,6 +285,15 @@ namespace Morshoot.Tests
             _keyboard ??= InputSystem.AddDevice<Keyboard>();
             _gamepad ??= InputSystem.AddDevice<Gamepad>();
             _mouse ??= InputSystem.AddDevice<Mouse>();
+            // クリア画面が出るモードで確かめる
+            StageChoice.ChosenMode ??= GameMode.Learn;
+
+            // 実際に遊べるのは、前のステージをクリアした後だけ
+            for (var stage = 0; stage < index; stage++)
+            {
+                RecordStore.Records.MarkCleared(StageChoice.Mode, stage);
+            }
+
             StageChoice.Index = index;
             yield return SceneManager.LoadSceneAsync("Game");
             yield return Frames(2);

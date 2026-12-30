@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Morshoot は、文字の姿をした敵を、その文字のモールス符号を打って倒す縦スクロールシューティング。Unity 6000.7.1f1(URP 2D、Input System)で、対象は PC と WebGL。
 
-タイトル、ステージ選択、全10ステージ、チュートリアルまで実装した。いまはユーザーが遊んで確かめる段階。起動すると `Assets/Scenes/Menu.unity`(タイトルとステージ選択)が開き、選んだステージを `Assets/Scenes/Game.unity` で遊ぶ。コードを追加したら、このファイルの構成も更新する。
+タイトル、3つのモード、ステージ選択、全10ステージ、チュートリアル、解禁とスコアの記録まで実装した。いまはユーザーが遊んで確かめる段階。起動すると `Assets/Scenes/Menu.unity`(タイトル、難易度選択、ステージ選択)が開き、選んだステージを `Assets/Scenes/Game.unity` で遊ぶ。コードを追加したら、このファイルの構成も更新する。
 
 ## 引き継ぎメモ
 
@@ -98,4 +98,4 @@ unity command build run --target WebGL --output-path Builds/WebGL --confirm true
 
 ## ブランチ
 
-`main <- feature/stages <- feature/word-enemies`。`feature/stages`(タイトルと10ステージ)は PR #2 で `main` に取り込む。単語レベルの敵、壁、素早い登場は `feature/word-enemies` で進め、すべてできてユーザーが確かめたら、PR で `main` に取り込む。
+`main <- feature/mode`。3つのモード、ステージの解禁とスコアの記録、ステージ選択の改修は `feature/mode` で進め、すべてできてユーザーが確かめたら、PR で `main` に取り込む。ブラウザ版の対応は、後で別のブランチを切る。

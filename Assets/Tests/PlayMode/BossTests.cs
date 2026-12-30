@@ -30,12 +30,14 @@ namespace Morshoot.Tests
             _performer?.Dispose();
             _performer = null;
             Object.DestroyImmediate(_trialTuning);
+            StageChoice.ChosenMode = null;
             base.TearDown();
         }
 
         [UnityTest]
         public IEnumerator 左の文字から順に狙い全部壊すとクリアになる()
         {
+            StageChoice.ChosenMode = GameMode.Learn;
             yield return LoadGame();
             _player.enabled = false;
             _spawner.Begin(StageScript.Parse("0 TITAN boss"));
@@ -225,6 +227,7 @@ namespace Morshoot.Tests
         [UnityTest]
         public IEnumerator 最後の1打を撃てば着弾の前に弾に当たっても負けない()
         {
+            StageChoice.ChosenMode = GameMode.Learn;
             yield return LoadGame();
             _spawner.Begin(StageScript.Parse("0 TI boss"));
             _spawner.enabled = true;
@@ -289,6 +292,7 @@ namespace Morshoot.Tests
         [UnityTest]
         public IEnumerator ボスを倒すとスローで白とグレーが入れ替わり散りきってから結果が出る()
         {
+            StageChoice.ChosenMode = GameMode.Learn;
             yield return LoadGame();
             _spawner.Begin(StageScript.Parse("0 TI boss"));
             _spawner.enabled = true;

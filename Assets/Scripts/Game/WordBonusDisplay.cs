@@ -26,6 +26,8 @@ namespace Morshoot.Game
 
         private readonly List<(Text Text, Vector3 From, float Start)> _shown = new();
 
+        public bool IsShowing => _shown.Count > 0;
+
         /// <summary>戦場の上の位置に、得点を出す。0点なら出さない。</summary>
         public void Show(Vector3 position, long points, string title = "WORD BONUS")
         {

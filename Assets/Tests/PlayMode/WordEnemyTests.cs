@@ -20,6 +20,7 @@ namespace Morshoot.Tests
         public override void TearDown()
         {
             Time.timeScale = 1;
+            StageChoice.ChosenMode = null;
             base.TearDown();
         }
 
@@ -74,6 +75,7 @@ namespace Morshoot.Tests
         [UnityTest]
         public IEnumerator すべてに弾が着くとまとめて散り打った符号は浮かばない()
         {
+            StageChoice.ChosenMode = GameMode.Learn;
             yield return Open("0 [TEA] straight 0.5");
             var parts = _spawner.Enemies.ToArray();
             foreach (var part in parts)

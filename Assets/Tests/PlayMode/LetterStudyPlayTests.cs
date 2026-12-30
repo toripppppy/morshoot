@@ -30,6 +30,7 @@ namespace Morshoot.Tests
             _performer?.Dispose();
             _performer = null;
             _keyboard = null;
+            StageChoice.ChosenMode = null;
             base.TearDown();
         }
 
@@ -39,7 +40,7 @@ namespace Morshoot.Tests
             yield return LoadGame();
             yield return Master('A');
             var points = _score.Score.Points;
-            Assert.That(points, Is.EqualTo(3 * 200), "符号が見えているうちに割り増しが付いた");
+            Assert.That(points, Is.EqualTo(3 * 200));
 
             var a = Spawn('A', 1);
             var n = Spawn('N', 3);
@@ -53,7 +54,7 @@ namespace Morshoot.Tests
 
             yield return Perform("T");
             Assert.That(a == null || a.Target.IsDefeated, Is.True);
-            Assert.That(_score.Score.Points - points, Is.EqualTo(300));
+            Assert.That(_score.Score.Points - points, Is.EqualTo(200), "お手本なしで倒して割り増しが付いた");
 
             // N を片付けてから、次の A を誤る
             yield return Perform("N");
@@ -65,7 +66,7 @@ namespace Morshoot.Tests
             yield return Frames(2);
             Assert.That(Shown(next), Is.EqualTo(new[] { true, true }));
 
-            // お手本を見て倒したので、割り増しは付かない。次の A では、また消える
+            // 誤った敵を倒した次の A では、また消える
             points = _score.Score.Points;
             yield return Perform("A");
             Assert.That(_score.Score.Points - points, Is.EqualTo(200));
@@ -177,6 +178,7 @@ namespace Morshoot.Tests
         [UnityTest]
         public IEnumerator 符号表は慣れても終わっても全文字を見せプレイ領域に重ならない()
         {
+            StageChoice.ChosenMode = GameMode.Learn;
             yield return LoadGame();
             yield return Master('E');
             var table = Object.FindAnyObjectByType<CodeTable>();
@@ -190,6 +192,7 @@ namespace Morshoot.Tests
         [UnityTest]
         public IEnumerator 全文字を誤っても結果は符号表に重ならない()
         {
+            StageChoice.ChosenMode = GameMode.Learn;
             yield return LoadGame();
             foreach (var letter in MorseCode.Letters)
             {
@@ -219,6 +222,7 @@ namespace Morshoot.Tests
         [UnityTest]
         public IEnumerator 符号表はどの画面比でも戦場の外に収まり縦長では下に置く([Values("AEIMNOST", "ABCDEFGHIJKLMNOPQRSTUVWXYZ")] string letters)
         {
+            StageChoice.ChosenMode = GameMode.Learn;
             // 符号表は最初のフレームで文字を決めるため、その前に出現表を差し替える
             void UseLetters(Scene scene, LoadSceneMode mode)
             {

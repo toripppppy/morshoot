@@ -25,6 +25,7 @@ namespace Morshoot.Tests
         public override void TearDown()
         {
             Object.DestroyImmediate(_trialTuning);
+            StageChoice.ChosenMode = null;
             base.TearDown();
         }
 
@@ -280,6 +281,7 @@ namespace Morshoot.Tests
         [UnityTest]
         public IEnumerator 敵がすべて出ていなくなるとクリアになり最初からにできる()
         {
+            StageChoice.ChosenMode = GameMode.Learn;
             yield return LoadGame();
             _spawner.Begin(StageScript.Parse("0 E straight 0"));
             Assert.That(_spawner.IsFinished, Is.False);
@@ -357,6 +359,7 @@ namespace Morshoot.Tests
         [UnityTest]
         public IEnumerator 終わると戦場は暗い幕に隠れ結果と符号表は幕の手前に出る([Values] bool cleared)
         {
+            StageChoice.ChosenMode = GameMode.Learn;
             yield return LoadGame();
             var backdrop = Object.FindAnyObjectByType<Hud>().GetComponentInChildren<Image>();
             yield return null;
@@ -411,7 +414,7 @@ namespace Morshoot.Tests
 
                 Assert.That(_spawner.Letters, Is.EquivalentTo("ETIANMSOK"));
                 Assert.That(Object.FindAnyObjectByType<EnemyShots>().SpeedRate, Is.EqualTo(2));
-                Assert.That(ShownText(), Does.Contain("STAGE 2\n\nSCORE"));
+                Assert.That(ShownText(), Does.Contain("STAGE 2\nNORMAL\n\nSCORE"));
             }
             finally
             {
@@ -423,6 +426,7 @@ namespace Morshoot.Tests
         [UnityTest]
         public IEnumerator 誤りがなければNONEと出て全文字を誤っても画面に収まる()
         {
+            StageChoice.ChosenMode = GameMode.Learn;
             yield return LoadGame();
             var keeper = Object.FindAnyObjectByType<ScoreKeeper>();
             _spawner.Begin(StageScript.Parse(""));
