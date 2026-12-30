@@ -20,14 +20,16 @@ namespace Morshoot.Core
     /// <summary>敵1体の出現</summary>
     public readonly struct EnemySpawn
     {
-        public EnemySpawn(double time, char letter, EnemyMotion motion, float position, float offset, bool isInFormation = false)
+        public EnemySpawn(double time, char letter, EnemyMotion motion, float position, float offset, float spacing = 0, string word = null, string wall = null)
         {
             Time = time;
             Letter = letter;
             Motion = motion;
             Position = position;
             Offset = offset;
-            IsInFormation = isInFormation;
+            Spacing = spacing;
+            Word = word;
+            Wall = wall;
         }
 
         /// <summary>ステージの開始からの秒数</summary>
@@ -40,11 +42,22 @@ namespace Morshoot.Core
         /// <summary>左右の位置。0が左端、1が右端</summary>
         public float Position { get; }
 
-        /// <summary>単語の隊列の中で、中心から左右にずれる距離</summary>
+        /// <summary>単語の中や、壁を置く横幅の中で、中心から左右にずれる距離</summary>
         public float Offset { get; }
 
-        /// <summary>隣に別の文字が並ぶ、単語の隊列の1文字なら true</summary>
-        public bool IsInFormation { get; }
+        /// <summary>隣に並ぶ文字との間隔。1文字だけで出るなら0</summary>
+        public float Spacing { get; }
+
+        /// <summary>隣に別の文字が並ぶなら true</summary>
+        public bool IsInFormation => Spacing > 0;
+
+        /// <summary>壁なら、「**W**___」のような形。壁でなければ null</summary>
+        public string Wall { get; }
+
+        public bool IsWall => Wall != null;
+
+        /// <summary>単語レベルの敵の1文字なら、その単語。文字レベルの敵なら null。同じ単語の文字は、左から続けて並ぶ。</summary>
+        public string Word { get; }
     }
 
     /// <summary>ステージの最後に出るボス</summary>
@@ -84,7 +97,8 @@ namespace Morshoot.Core
     }
 
     /// <summary>
-    /// ステージの出現表。1行に「秒 文字 動き 左右の位置」を書く。2文字以上なら横一列の隊列になる。
+    /// ステージの出現表。1行に「秒 文字 動き 左右の位置」を書く。[JAZZ] のように囲むと単語レベルの敵、囲まずに続けると文字レベルの敵の横並びになる。
+    /// 「秒 **W**___ wall」は、横幅を8つに分けて置く壁。文字の場所が窓、* がブロック、_ が空き。
     /// 出現より前の行には「speed 倍率」「shotspeed 倍率」「shotinterval 倍率」で激しさを書ける。
     /// 最後の行には「秒 文字 boss」でボスを書ける。
     /// </summary>
@@ -93,6 +107,17 @@ namespace Morshoot.Core
         /// <summary>隊列の文字の間隔</summary>
         public const float FormationSpacing = 1.2f;
 
+        /// <summary>壁を分ける枠の数</summary>
+        public const int WallSlots = 8;
+
+        /// <summary>壁の1枠の幅。8つでプレイ領域の横幅になる</summary>
+        public const float WallSpacing = 1.125f;
+
+        /// <summary>壁の空きの印</summary>
+        public const char WallGap = '_';
+
+        private const char WallBlock = '*';
+        private const string WallWord = "wall";
         private const string BossWord = "boss";
         private const string SpeedWord = "speed";
         private const string ShotSpeedWord = "shotspeed";
@@ -147,6 +172,10 @@ namespace Morshoot.Core
                 {
                     boss = new BossSpawn(ParseTime(words[0], i + 1, spawns), ParseLetters(words[1], i + 1));
                 }
+                else if (words.Length == 3 && words[2].Equals(WallWord, StringComparison.OrdinalIgnoreCase))
+                {
+                    AddWall(words, i + 1, spawns);
+                }
                 else
                 {
                     AddLine(words, i + 1, spawns);
@@ -178,11 +207,26 @@ namespace Morshoot.Core
             var isMotion = Enum.TryParse<EnemyMotion>(words[2], true, out var motion) && !char.IsDigit(words[2][0]);
             Require(isMotion, line, $"知らない動き: {words[2]}。使える動き: {string.Join(", ", Enum.GetNames(typeof(EnemyMotion)))}");
 
-            var letters = ParseLetters(words[1], line);
+            var isWord = words[1].Length > 2 && words[1][0] == '[' && words[1][^1] == ']';
+            var letters = ParseLetters(isWord ? words[1][1..^1] : words[1], line);
+            Require(!isWord || letters.Length > 1, line, $"単語は2文字以上にする: {words[1]}");
+            Require(!isWord || motion != EnemyMotion.Shooter, line, "単語の動きは straight か weave にする");
             for (var i = 0; i < letters.Length; i++)
             {
-                spawns.Add(new EnemySpawn(time, letters[i], motion, (float)position, FormationOffset(i, letters.Length), letters.Length > 1));
+                spawns.Add(new EnemySpawn(time, letters[i], motion, (float)position, FormationOffset(i, letters.Length), letters.Length > 1 ? FormationSpacing : 0, isWord ? letters : null));
             }
+        }
+
+        private static void AddWall(string[] words, int line, List<EnemySpawn> spawns)
+        {
+            var time = ParseTime(words[0], line, spawns);
+            var slots = words[1];
+            Require(slots.Length == WallSlots, line, $"壁は{WallSlots}文字で書く。ブロックは {WallBlock}、空きは {WallGap}: {slots}");
+            var letters = ParseLetters(slots.Replace(WallGap.ToString(), "").Replace(WallBlock.ToString(), ""), line);
+            Require(letters.Length == 1, line, $"壁の文字は1つだけ書く: {slots}");
+            Require(!slots.Trim(WallGap).Contains(WallGap), line, $"壁の途中に空きは作れない: {slots}");
+            var offset = (slots.IndexOf(letters[0]) - ((WallSlots - 1) / 2f)) * WallSpacing;
+            spawns.Add(new EnemySpawn(time, letters[0], EnemyMotion.Straight, 0.5f, offset, wall: slots));
         }
 
         private static double ParseTime(string word, int line, List<EnemySpawn> spawns)

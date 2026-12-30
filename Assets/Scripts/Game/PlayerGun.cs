@@ -132,7 +132,7 @@ namespace Morshoot.Game
             _candidates.Clear();
             foreach (var enemy in _spawner.Enemies)
             {
-                if (!enemy.IsTargetable || !IsAbove(enemy))
+                if (!enemy.IsTargetable || !IsAbove(enemy) || BlockerBelow(enemy.transform.position.y) != null)
                 {
                     continue;
                 }
@@ -148,7 +148,24 @@ namespace Morshoot.Game
         private bool IsAbove(Enemy enemy)
         {
             var offset = enemy.transform.position - transform.position;
-            return offset.y > 0 && Mathf.Abs(offset.x) <= _tuning.AimReach;
+            return offset.y > 0 && Mathf.Abs(offset.x) <= (enemy.Wall == null ? _tuning.AimReach : Wall.HalfWindow);
+        }
+
+        /// <summary>まっすぐ上に撃った弾を、この高さより手前で止める壁。窓の下にいるか、壁がなければ null</summary>
+        private Enemy BlockerBelow(float y)
+        {
+            Enemy nearest = null;
+            foreach (var enemy in _spawner.Enemies)
+            {
+                if (enemy.Wall != null && enemy.IsTargetable && !enemy.Target.IsDefeated && !IsAbove(enemy)
+                    && enemy.Wall.Covers(transform.position.x) && enemy.transform.position.y > transform.position.y
+                    && enemy.transform.position.y < y && (nearest == null || enemy.transform.position.y < nearest.transform.position.y))
+                {
+                    nearest = enemy;
+                }
+            }
+
+            return nearest;
         }
 
         /// <summary>出した弾を返す。何も撃っていなければ null</summary>
@@ -161,6 +178,11 @@ namespace Morshoot.Game
 
             var bullet = Instantiate(_bulletPrefab, transform.position, Quaternion.identity);
             bullet.Launch(fired.Symbol, FindEnemy(fired.Target), fired.Result);
+            if (fired.Target == null)
+            {
+                bullet.StopAt(BlockerBelow(float.PositiveInfinity));
+            }
+
             Fired?.Invoke(fired);
             return bullet;
         }

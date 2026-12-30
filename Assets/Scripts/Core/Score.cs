@@ -5,12 +5,14 @@ namespace Morshoot.Core
     /// <summary>得点の決まり。</summary>
     public readonly struct ScoreRules
     {
-        public ScoreRules(int pointsPerSymbol, int comboPerMultiplier, int maxMultiplier, double memoryBonus = 1)
+        public ScoreRules(int pointsPerSymbol, int comboPerMultiplier, int maxMultiplier, double memoryBonus = 1, double wordBonus = 0, double wallBonus = 1)
         {
             PointsPerSymbol = pointsPerSymbol;
             ComboPerMultiplier = comboPerMultiplier;
             MaxMultiplier = maxMultiplier;
             MemoryBonus = memoryBonus;
+            WordBonus = wordBonus;
+            WallBonus = wallBonus;
         }
 
         /// <summary>符号1打あたりの基本点</summary>
@@ -23,6 +25,12 @@ namespace Morshoot.Core
 
         /// <summary>符号の表示なしで倒したときに、得点に掛ける数</summary>
         public double MemoryBonus { get; }
+
+        /// <summary>単語をすべて倒したときに、全部の文字の基本点に掛けて加える数</summary>
+        public double WordBonus { get; }
+
+        /// <summary>壁を壊したときに、得点に掛ける数</summary>
+        public double WallBonus { get; }
     }
 
     /// <summary>得点とコンボ。仕様: docs/core/04-stage-and-progression.md</summary>
@@ -42,8 +50,8 @@ namespace Morshoot.Core
         }
 
         /// <summary>1打を撃つたびに呼ぶ。標的がなかった1打は、得点にもコンボにも影響しない。
-        /// 標的の符号を表示していなければ、fromMemory を true にする。</summary>
-        public void Record(Shot shot, ScoreRules rules, bool fromMemory = false)
+        /// 標的の符号を表示していなければ fromMemory を、壁なら isWall を true にする。入った得点を返す。</summary>
+        public long Record(Shot shot, ScoreRules rules, bool fromMemory = false, bool isWall = false)
         {
             if (shot.Result == StrikeResult.Rejected)
             {
@@ -51,11 +59,23 @@ namespace Morshoot.Core
             }
             else if (shot.Result == StrikeResult.Defeated)
             {
-                var points = (long)shot.Target.Code.Count * rules.PointsPerSymbol * Multiplier(rules);
-                Points += fromMemory ? (long)Math.Round(points * rules.MemoryBonus) : points;
+                var bonus = (fromMemory ? rules.MemoryBonus : 1) * (isWall ? rules.WallBonus : 1);
+                var points = (long)Math.Round((long)shot.Target.Code.Count * rules.PointsPerSymbol * Multiplier(rules) * bonus);
+                Points += points;
                 Combo++;
                 MaxCombo = Math.Max(MaxCombo, Combo);
+                return points;
             }
+
+            return 0;
+        }
+
+        /// <summary>単語をすべて倒したときに呼び、加えた得点を返す。multiplier には、最後の文字を倒したときの倍率を渡す。</summary>
+        public long AddWordBonus(int strokes, int multiplier, ScoreRules rules)
+        {
+            var points = (long)Math.Round((long)strokes * rules.PointsPerSymbol * multiplier * rules.WordBonus);
+            Points += points;
+            return points;
         }
     }
 }

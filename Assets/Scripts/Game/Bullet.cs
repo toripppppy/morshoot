@@ -16,6 +16,9 @@ namespace Morshoot.Game
         [SerializeField] private float _bounceTime = 0.4f;
 
         private Enemy _enemy;
+
+        // 途中で弾を止める壁。なければ null
+        private Enemy _blocker;
         private StrikeResult? _result;
         private Vector3 _destination;
         private Vector3 _direction = Vector3.up;
@@ -50,6 +53,12 @@ namespace Morshoot.Game
             _line = GetComponent<LineRenderer>();
             _line.SetSymbol(symbol);
             PointAlong(_direction);
+        }
+
+        /// <summary>標的のない弾を、この壁のブロックで跳ね返す。null なら上まで抜ける。</summary>
+        public void StopAt(Enemy blocker)
+        {
+            _blocker = blocker;
         }
 
         /// <summary>LetGo を呼ぶまで、後ろの端を muzzle につなぎ、弾を伸ばす。</summary>
@@ -165,6 +174,16 @@ namespace Morshoot.Game
         private void FlyAway(float step)
         {
             transform.position += Vector3.up * step;
+
+            // 着く前に壊れた壁は、通り抜ける
+            if (_blocker != null && !_blocker.Target.IsDefeated
+                && transform.position.y + HalfLength >= _blocker.transform.position.y - Wall.HalfHeight)
+            {
+                // 誤りではないため、赤くしない
+                BounceBack();
+                return;
+            }
+
             if (transform.position.y > _tuning.Field.yMax)
             {
                 transform.position = new Vector3(transform.position.x, _tuning.Field.yMax);
@@ -233,11 +252,7 @@ namespace Morshoot.Game
         {
             if (_result == StrikeResult.Rejected)
             {
-                // 伸びた分は切れ、もとの長さで、飛んできた向きから少しそれて跳ね返る
-                LetGo();
-                DropTrail();
-                _direction = Quaternion.Euler(0, 0, 150) * _direction;
-                _bounceLeft = _bounceTime;
+                BounceBack();
                 _line.SetColor(_rejectedColor);
                 return;
             }
@@ -252,6 +267,15 @@ namespace Morshoot.Game
             {
                 Destroy(gameObject);
             }
+        }
+
+        /// <summary>伸びた分は切れ、もとの長さで、飛んできた向きから少しそれて跳ね返る。</summary>
+        private void BounceBack()
+        {
+            LetGo();
+            DropTrail();
+            _direction = Quaternion.Euler(0, 0, 150) * _direction;
+            _bounceLeft = _bounceTime;
         }
 
         private void Bounce(float step)

@@ -46,6 +46,73 @@ namespace Morshoot.Tests
         }
 
         [Test]
+        public void 囲んだ文字はまとめて1つの単語になる()
+        {
+            var spawns = StageScript.Parse("1 [JAZZ] weave 0.5\n2 SO straight 0.5\n3 E straight 0.5").Spawns;
+
+            Assert.That(spawns.Select(s => s.Letter), Is.EqualTo("JAZZSOE"));
+            Assert.That(spawns.Take(4).Select(s => s.Word), Is.All.EqualTo("JAZZ"));
+            Assert.That(spawns.Skip(4).Select(s => s.Word), Is.All.Null);
+            Assert.That(spawns.Take(4).Select(s => s.Offset), Is.EqualTo(Enumerable.Range(0, 4).Select(i => StageScript.FormationOffset(i, 4))));
+            Assert.That(spawns.Take(4).Select(s => s.IsInFormation), Is.All.True);
+        }
+
+        [TestCase("[JAZZ straight 0.5")]
+        [TestCase("JAZZ] straight 0.5")]
+        [TestCase("[] straight 0.5")]
+        [TestCase("[J] straight 0.5")]
+        [TestCase("[J1] straight 0.5")]
+        [TestCase("[JAZZ] shooter 0.5")]
+        [TestCase("[JAZZ] boss")]
+        public void 単語の書き方の誤りは行番号で知らせる(string text)
+        {
+            Assert.That(() => StageScript.Parse("1 E straight 0.5\n2 " + text), Throws.TypeOf<FormatException>().With.Message.Contains("2行目"));
+        }
+
+        [Test]
+        public void ステージで横に並ぶ文字はどれも単語としてまとまっている()
+        {
+            for (var number = 1; number <= StageCount; number++)
+            {
+                var rows = Stage(number).Spawns.Where(s => s.IsInFormation && !s.IsWall).ToArray();
+                Assert.That(rows, Is.Not.Empty, $"STAGE {number}");
+                Assert.That(rows.Select(s => s.Word), Is.All.Not.Null, $"STAGE {number}");
+            }
+        }
+
+        [Test]
+        public void 壁は横幅いっぱいを8つに分けて並び空きには出ない()
+        {
+            var spawns = StageScript.Parse("1 **W**___ wall\n2 *******X wall").Spawns;
+
+            Assert.That(spawns.Select(s => s.Letter), Is.EqualTo("WX"));
+            Assert.That(spawns.Select(s => s.Wall), Is.EqualTo(new[] { "**W**___", "*******X" }));
+            Assert.That(spawns.All(s => s.Motion == EnemyMotion.Straight && s.IsWall && !s.IsInFormation && s.Word == null), Is.True);
+            Assert.That(spawns.Select(s => s.Offset), Is.EqualTo(new[] { -1.5f, 3.5f }.Select(i => i * StageScript.WallSpacing)).Within(0.0001f));
+            Assert.That(StageScript.WallSlots * StageScript.WallSpacing, Is.EqualTo(9), "横幅いっぱいにならない");
+            Assert.That(StageScript.Parse("1 [TEA] straight 0.5").Spawns.Select(s => s.IsWall), Is.All.False);
+        }
+
+        [TestCase("***X*** wall")]
+        [TestCase("****X**** wall")]
+        [TestCase("******** wall")]
+        [TestCase("***XX*** wall")]
+        [TestCase("**_X**** wall")]
+        [TestCase("***1**** wall")]
+        [TestCase("****X*** wall 0.5")]
+        [TestCase("****X*** straight 0.5")]
+        [TestCase("NNNNNNN wall")]
+        [TestCase("NNNNNNNNN wall")]
+        [TestCase("________ wall")]
+        [TestCase("NNNN1NNN wall")]
+        [TestCase("NNNNNNNN wall 0.5")]
+        [TestCase("NNN_ straight 0.5")]
+        public void 壁の書き方の誤りは行番号で知らせる(string text)
+        {
+            Assert.That(() => StageScript.Parse("1 E straight 0.5\n2 " + text), Throws.TypeOf<FormatException>().With.Message.Contains("2行目"));
+        }
+
+        [Test]
         public void 出る文字にはボスの文字も入り重複しない()
         {
             Assert.That(StageScript.Parse("1 E straight 0.5\n2 SOS straight 0.5\n3 TITAN boss").Letters, Is.EquivalentTo("ESOTIAN"));
@@ -245,8 +312,8 @@ namespace Morshoot.Tests
                 Assert.That(boss.Letters, Is.EqualTo(bosses[number - 1]));
                 Assert.That(stage.Pace, Is.EqualTo(paces[number - 1]), $"STAGE {number} の倍率");
 
-                // 1秒あたりに求める打数
-                var demand = stage.Spawns.Sum(s => MorseCode.Notation(s.Letter).Length) / boss.Time;
+                // 1秒あたりに求める打数。壁も含めて、すべて倒すとみなす
+                var demand = stage.Spawns.Sum(Strokes) / boss.Time;
                 Assert.That(demand, Is.GreaterThan(lastDemand * 1.05), $"STAGE {number} の忙しさ");
                 var strokes = boss.Letters.Sum(letter => MorseCode.Notation(letter).Length);
                 Assert.That(strokes, Is.GreaterThan(lastBoss), $"STAGE {number} のボスの打数");
@@ -254,6 +321,68 @@ namespace Morshoot.Tests
                 if (number > 1)
                 {
                     Assert.That(boss.Time, Is.InRange(100, 130), $"STAGE {number} の長さ");
+                }
+            }
+        }
+
+        /// <summary>何列まで重なるか。0なら、一部の壁だけ</summary>
+        [Test]
+        public void 壁は決めたステージから加わり重なる列が増える()
+        {
+            var most = new[] { 0, 0, 1, 1, 2, 2, 3, 3, 4 };
+            Assert.That(Blocks(Stage(1)), Is.Empty);
+            for (var number = 2; number <= StageCount; number++)
+            {
+                var blocks = Blocks(Stage(number));
+                Assert.That(blocks.Count, Is.InRange(2, 4), $"STAGE {number} の回数");
+                var layers = blocks.Select(rows => rows.All(IsFull) ? rows.Count : 0);
+                Assert.That(layers.Max(), Is.EqualTo(most[number - 2]), $"STAGE {number}");
+            }
+        }
+
+        [Test]
+        public void 壁の文字はそれまでに練習している()
+        {
+            var known = "";
+            for (var number = 1; number <= StageCount; number++)
+            {
+                var stage = Stage(number);
+                foreach (var wall in stage.Spawns.Where(s => s.IsWall))
+                {
+                    var practiced = known.Contains(wall.Letter) || stage.Spawns.Any(s => !s.IsWall && s.Letter == wall.Letter && s.Time <= wall.Time - 3);
+                    Assert.That(practiced, Is.True, $"STAGE {number} の{wall.Time}秒の {wall.Letter}");
+                }
+
+                known += _newLetters[number - 1];
+            }
+        }
+
+        /// <summary>1打0.35秒と、狙いを合わせる0.5秒で、どの壁も自機の高さに届くまでに壊せる。</summary>
+        [Test]
+        public void 全面の壁は届くまでに打てる時間があり射手と一緒に出ない()
+        {
+            var tuning = AssetDatabase.LoadAssetAtPath<GameTuning>("Assets/Settings/GameTuning.asset");
+            const float playerY = -4;
+            for (var number = 2; number <= StageCount; number++)
+            {
+                var stage = Stage(number);
+                var speed = tuning.EnemySpeed * stage.Pace.EnemySpeed;
+                var fall = tuning.EntranceTime + ((tuning.Field.yMax - Enemy.HalfHeight - playerY - Enemy.HalfHeight - tuning.HitRadius) / speed);
+                var shooterStay = tuning.EntranceTime + ((tuning.Field.yMax - Enemy.HalfHeight - tuning.ShooterStop) / speed) + tuning.ShooterStay;
+                foreach (var rows in Blocks(stage))
+                {
+                    var broken = 0.0;
+                    foreach (var row in rows)
+                    {
+                        var time = row.Time;
+                        Assert.That(time, Is.GreaterThanOrEqualTo(broken - 0.001), $"STAGE {number} の{time}秒の壁は、前の列との間が短い");
+                        broken = time + (Strokes(row) * 0.35) + 0.5;
+                        Assert.That(broken, Is.LessThan(time + fall), $"STAGE {number} の{time}秒の壁は打ち終わらない");
+                    }
+
+                    var (first, last) = (rows[0].Time, rows[^1].Time);
+                    var together = stage.Spawns.Where(s => s.Motion == EnemyMotion.Shooter && s.Time + shooterStay > first && s.Time < last + fall);
+                    Assert.That(together, Is.Empty, $"STAGE {number} の{first}秒の壁");
                 }
             }
         }
@@ -347,7 +476,10 @@ namespace Morshoot.Tests
 
                             // 文字は幅0.8、高さ1。符号は文字の中心から0.85下に並ぶ
                             var width = (0.8f + Mathf.Max(CodeWidth(one.Spawn), CodeWidth(other.Spawn))) / 2;
-                            if (Mathf.Abs(gap.x) < width && Mathf.Abs(gap.y) < 0.5f + 1)
+                            var isOver = one.Spawn.IsWall || other.Spawn.IsWall
+                                ? Bounds(one.Spawn, one.At).Overlaps(Bounds(other.Spawn, other.At))
+                                : Mathf.Abs(gap.x) < width && Mathf.Abs(gap.y) < 0.5f + 1;
+                            if (isOver)
                             {
                                 overlaps.Add($"STAGE {number}: {one.Spawn.Time}秒の {one.Spawn.Letter} と {other.Spawn.Time}秒の {other.Spawn.Letter}");
                             }
@@ -366,22 +498,69 @@ namespace Morshoot.Tests
             return spawn.IsInFormation ? 1.4f : Mathf.Max(1.4f, code.Sum(symbol => symbol == '.' ? 0.16f : 0.36f) + ((code.Length - 1) * 0.16f));
         }
 
+        /// <summary>文字か壁と、その下の符号を合わせた範囲</summary>
+        private static Rect Bounds(EnemySpawn spawn, Vector2 at)
+        {
+            var code = CodeWidth(spawn) / 2;
+            if (!spawn.IsWall)
+            {
+                return Rect.MinMaxRect(at.x - Mathf.Max(0.4f, code), at.y - 1, at.x + Mathf.Max(0.4f, code), at.y + Enemy.HalfHeight);
+            }
+
+            // 壁の符号は窓の幅に収まる
+            var window = spawn.Wall.IndexOf(spawn.Letter);
+            var left = (spawn.Wall.Length - spawn.Wall.TrimStart('_').Length - window - 0.5f) * StageScript.WallSpacing;
+            var right = (spawn.Wall.TrimEnd('_').Length - window - 0.5f) * StageScript.WallSpacing;
+            return Rect.MinMaxRect(at.x + left, at.y + Wall.CodeHeight - 0.07f, at.x + right, at.y + Wall.HalfHeight);
+        }
+
         /// <summary>仕様どおりに動いたときの、出現から age 秒後の位置</summary>
         private static Vector2 PositionAt(EnemySpawn spawn, float age, GameTuning tuning, StagePace pace)
         {
             var field = tuning.Field;
-            var top = field.yMax + Enemy.HalfHeight;
-            var moving = age;
             var speed = tuning.EnemySpeed * pace.EnemySpeed;
+
+            // 一瞬で飛び込む分だけ、先に下りている
+            var left = 1 - Mathf.Clamp01(age / tuning.EntranceTime);
+            var top = field.yMax + Enemy.HalfHeight - ((tuning.EntranceDistance - (speed * tuning.EntranceTime)) * (1 - (left * left)));
+            var moving = age;
             if (spawn.Motion == EnemyMotion.Shooter)
             {
-                var untilStop = (top - tuning.ShooterStop) / speed;
+                var untilStop = tuning.EntranceTime + ((field.yMax + Enemy.HalfHeight - tuning.EntranceDistance - tuning.ShooterStop) / speed);
                 moving = age - Mathf.Clamp(age - untilStop, 0, tuning.ShooterStay);
             }
 
             var sway = spawn.Motion == EnemyMotion.Weave ? tuning.WeaveWidth * Mathf.Sin(2 * Mathf.PI * age / tuning.WeavePeriod) : 0;
             var x = Mathf.Lerp(field.xMin + 1, field.xMax - 1, spawn.Position) + spawn.Offset + sway;
             return new Vector2(x, top - (speed * moving));
+        }
+
+        private static int Strokes(EnemySpawn spawn)
+        {
+            return MorseCode.Notation(spawn.Letter).Length;
+        }
+
+        /// <summary>横幅いっぱいの壁なら true</summary>
+        private static bool IsFull(EnemySpawn wall)
+        {
+            return !wall.Wall.Contains('_');
+        }
+
+        /// <summary>続けて下りてくる壁を、1回にまとめる。</summary>
+        private static List<List<EnemySpawn>> Blocks(StageScript stage)
+        {
+            var blocks = new List<List<EnemySpawn>>();
+            foreach (var row in stage.Spawns.Where(s => s.IsWall))
+            {
+                if (blocks.Count == 0 || row.Time - blocks[^1][^1].Time > 4)
+                {
+                    blocks.Add(new List<EnemySpawn>());
+                }
+
+                blocks[^1].Add(row);
+            }
+
+            return blocks;
         }
 
         private static StageScript Stage(int number = 1)

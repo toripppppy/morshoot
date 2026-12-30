@@ -42,6 +42,10 @@ namespace Morshoot.Game
 
         [Header("敵")]
         [SerializeField, Min(0.1f)] private float _enemySpeed = 1.2f;
+        [Tooltip("枠の上から、文字の全体が見える位置まで飛び込む時間(秒)")]
+        [SerializeField, Range(0.01f, 1)] private float _entranceTime = 0.15f;
+        [Tooltip("現れてから、その時間のうちに下りる距離。1なら、文字の全体がちょうど枠に入る")]
+        [SerializeField, Range(0, 3)] private float _entranceDistance = 1;
         [Tooltip("蛇行する敵が、中心から左右に揺れる距離")]
         [SerializeField, Range(0, 3)] private float _weaveWidth = 1;
         [Tooltip("蛇行する敵が、1往復する時間(秒)")]
@@ -52,6 +56,12 @@ namespace Morshoot.Game
         [SerializeField, Range(0, 2)] private float _shatterTime = 0.7f;
         [Tooltip("破片が散る距離")]
         [SerializeField, Range(0, 3)] private float _shatterDistance = 2;
+        [Tooltip("単語の文字を倒したとき、縮むのにかかる時間(秒)")]
+        [SerializeField, Range(0.01f, 1)] private float _shrinkTime = 0.15f;
+        [Tooltip("壁のブロックが崩れ落ちて消えるまでの時間(秒)。0なら出さない")]
+        [SerializeField, Range(0, 2)] private float _crumbleTime = 0.9f;
+        [Tooltip("単語の文字が縮んだ後の大きさ。1なら縮まない")]
+        [SerializeField, Range(0.1f, 1)] private float _fallenScale = 0.4f;
         [Tooltip("ボスを倒したときの、スローの速さ。1なら普段と同じ")]
         [SerializeField, Range(0.05f, 1)] private float _finaleSpeed = 0.25f;
 
@@ -102,6 +112,12 @@ namespace Morshoot.Game
         [Tooltip("倍率が1上がるまでに、誤入力なしで倒す数")]
         [SerializeField, Min(1)] private int _comboPerMultiplier = 10;
         [SerializeField, Min(1)] private int _maxMultiplier = 5;
+        [Tooltip("単語をすべて倒したときに、全部の文字の基本点に掛けて加える数")]
+        [SerializeField, Min(0)] private float _wordBonus = 2;
+        [Tooltip("壁を壊したときに、得点に掛ける数")]
+        [SerializeField, Min(1)] private float _wallBonus = 1.5f;
+        [Tooltip("単語と壁のボーナスの文字が消えるまでの時間(秒)")]
+        [SerializeField, Range(0.1f, 3)] private float _wordBonusTime = 1;
 
         /// <summary>原点を中心とするプレイ領域</summary>
         public Rect Field => new(-_fieldSize / 2, _fieldSize);
@@ -174,7 +190,19 @@ namespace Morshoot.Game
 
         public int BossAngryParts => _bossAngryParts;
 
-        public ScoreRules ScoreRules => new(_pointsPerSymbol, _comboPerMultiplier, _maxMultiplier, _memoryBonus);
+        public ScoreRules ScoreRules => new(_pointsPerSymbol, _comboPerMultiplier, _maxMultiplier, _memoryBonus, _wordBonus, _wallBonus);
+
+        public float WordBonusTime => _wordBonusTime;
+
+        public float CrumbleTime => _crumbleTime;
+
+        public float ShrinkTime => _shrinkTime;
+
+        public float FallenScale => _fallenScale;
+
+        public float EntranceTime => _entranceTime;
+
+        public float EntranceDistance => _entranceDistance;
 
         public int DefeatsToMaster => _defeatsToMaster;
 

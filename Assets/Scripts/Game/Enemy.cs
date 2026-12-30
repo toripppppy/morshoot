@@ -3,16 +3,19 @@ using UnityEngine;
 
 namespace Morshoot.Game
 {
-    /// <summary>文字の姿をした敵。上から下りてくる。</summary>
+    /// <summary>文字の姿をした敵。上から下りてくる。単語レベルの敵の部品にもなる。</summary>
     public sealed class Enemy : MonoBehaviour
     {
         /// <summary>文字の中心から上下の端までの長さ</summary>
         public const float HalfHeight = 0.5f;
 
-        /// <summary>隣の文字の符号とつながって見えないよう、隊列の間隔より狭くする。区切りは、符号の中の隙間より広く取る。</summary>
-        private const float FormationCodeWidth = StageScript.FormationSpacing - 0.28f;
+        /// <summary>隣の文字の符号とつながって見えないよう、符号の間に空ける幅。符号の中の隙間より広く取る。</summary>
+        private const float CodeSeparation = 0.28f;
 
         private const float HalfWidth = 0.4f;
+
+        /// <summary>縮んだ線の太さの下限。これより細いと、小さな画面で線が欠ける。</summary>
+        private const float MinLineWidth = 0.03f;
 
         [SerializeField] private GameTuning _tuning;
         [SerializeField] private LineRenderer _strokePrefab;
@@ -20,11 +23,19 @@ namespace Morshoot.Game
 
         private EnemyMotion _motion;
         private EnemyShots _shots;
-        private Boss _boss;
+        private WordEnemy _word;
+        private Wall _wall;
         private StagePace _pace;
+        private Entrance _entrance;
+        private bool _isEntering;
         private float _age;
         private float _stayed;
         private float _sinceShot;
+
+        // 縮み始めたときの線と、もとの太さ
+        private LineRenderer[] _lines;
+        private float[] _widths;
+        private float _shrinkAge;
 
         public char Letter { get; private set; }
 
@@ -36,39 +47,79 @@ namespace Morshoot.Game
             get
             {
                 var y = transform.position.y;
-                return y - HalfHeight <= _tuning.Field.yMax && y + HalfHeight >= _tuning.Field.yMin;
+                var half = _wall == null ? HalfHeight : Wall.HalfHeight;
+                return y - half <= _tuning.Field.yMax && y + half >= _tuning.Field.yMin;
             }
         }
 
         /// <summary>いま狙えるなら true。ボスの文字は、順番が来るまで狙えない。</summary>
-        public bool IsTargetable => IsInField && (_boss == null || _boss.OpenPart == this);
+        public bool IsTargetable => IsInField && (_word == null || _word.IsOpen(this));
+
+        /// <summary>この文字が部品になっている単語。文字レベルの敵なら null</summary>
+        public WordEnemy Word => _word;
+
+        /// <summary>壁なら、その白いブロック。壁でなければ null</summary>
+        public Wall Wall => _wall;
+
+        /// <summary>単語の部品として倒され、縮んでいれば true</summary>
+        public bool IsFallen { get; private set; }
 
         /// <summary>自機の当たり判定の円に触れていれば true。撃破が確定した敵には触れない。</summary>
         public bool Touches(Vector2 center, float radius)
         {
+            if (_wall != null)
+            {
+                return !Target.IsDefeated && _wall.Touches(center, radius);
+            }
+
             var offset = center - (Vector2)transform.position;
             var half = new Vector2(HalfWidth, HalfHeight);
             var nearest = Vector2.Max(-half, Vector2.Min(half, offset));
             return !Target.IsDefeated && (offset - nearest).sqrMagnitude <= radius * radius;
         }
 
-        /// <summary>生成の直後に、1回だけ呼ぶ。</summary>
-        public void Spawn(char letter, EnemyMotion motion, EnemyShots shots, ScoreKeeper score, bool isInFormation, StagePace pace)
+        /// <summary>生成の直後に、1回だけ呼ぶ。隣に文字が並ぶなら、その間隔を spacing に渡す。</summary>
+        public void Spawn(char letter, EnemyMotion motion, EnemyShots shots, ScoreKeeper score, float spacing, StagePace pace)
         {
             _pace = pace;
             _motion = motion;
             _shots = shots;
-            Show(letter, score, isInFormation);
+            Show(letter, score, spacing);
         }
 
-        /// <summary>生成の直後に、Spawn の代わりに1回だけ呼ぶ。自分では動かず、ボスに付いて動く。</summary>
-        public void SpawnAsPart(char letter, Boss boss, ScoreKeeper score)
+        /// <summary>枠の上に出した直後に呼ぶ。文字の全体が見える位置まで、一瞬で飛び込む。</summary>
+        public void Enter()
         {
-            _boss = boss;
-            Show(letter, score, true);
+            _isEntering = true;
         }
 
-        private void Show(char letter, ScoreKeeper score, bool isInFormation)
+        /// <summary>生成の直後に、Spawn の代わりに1回だけ呼ぶ。自分では動かず、単語に付いて動く。</summary>
+        public void SpawnAsPart(char letter, WordEnemy word, ScoreKeeper score)
+        {
+            _word = word;
+            Show(letter, score, StageScript.FormationSpacing);
+        }
+
+        /// <summary>生成の直後に、Spawn の代わりに1回だけ呼ぶ。shape は「**W**___」のような壁の形</summary>
+        public void SpawnAsWall(char letter, Wall wall, string shape, ScoreKeeper score, StagePace pace)
+        {
+            _pace = pace;
+            _motion = EnemyMotion.Straight;
+            Show(letter, score, StageScript.WallSpacing + CodeSeparation);
+            foreach (Transform child in transform)
+            {
+                if (child != _label.transform)
+                {
+                    child.localScale = Vector3.one * Wall.LetterScale;
+                }
+            }
+
+            _label.transform.localPosition = new Vector3(0, Wall.CodeHeight);
+            _wall = wall;
+            wall.Build(shape, _strokePrefab);
+        }
+
+        private void Show(char letter, ScoreKeeper score, float spacing)
         {
             if (!MorseCode.TryGet(letter, out var code))
             {
@@ -82,27 +133,61 @@ namespace Morshoot.Game
                 Instantiate(_strokePrefab, transform).SetShape(stroke);
             }
 
-            _label.Show(Target, () => score.HidesCode(Target), _tuning, isInFormation ? FormationCodeWidth : float.PositiveInfinity);
+            _label.Show(Target, () => score.HidesCode(Target), _tuning, spacing > 0 ? spacing - CodeSeparation : float.PositiveInfinity);
         }
 
         /// <summary>最後の弾が着弾したとき、弾から呼ばれる。</summary>
         public void Shatter()
         {
+            if (_wall != null)
+            {
+                PlayEffect(null);
+                _wall.Crumble(_tuning);
+                Destroy(gameObject);
+            }
+            else if (_word == null)
+            {
+                _label.ShowAll();
+                PlayEffect(_label.transform);
+                Destroy(gameObject);
+            }
+            else if (!IsFallen)
+            {
+                // 単語の部品は、すべて倒すまで縮んで残る
+                IsFallen = true;
+                _label.ShowAll();
+                _lines = GetComponentsInChildren<LineRenderer>();
+                _widths = System.Array.ConvertAll(_lines, line => line.widthMultiplier);
+                _word.OnPartFallen();
+            }
+        }
+
+        /// <summary>単語がまとめて散るときに、単語から呼ばれる。消すのは単語に任せる。</summary>
+        public void Scatter()
+        {
+            PlayEffect(null);
+        }
+
+        private void PlayEffect(Transform code)
+        {
             if (_tuning.ShatterTime > 0)
             {
                 var effect = new GameObject("Defeat Effect").AddComponent<DefeatEffect>();
                 effect.transform.position = transform.position;
-                _label.ShowAll();
-                effect.Play(Letter, _strokePrefab, _label.transform, _tuning);
+                effect.transform.localScale = Vector3.one * (_wall == null ? 1 : Wall.LetterScale);
+                effect.Play(Letter, _strokePrefab, code, _tuning);
             }
-
-            Destroy(gameObject);
         }
 
         private void Update()
         {
-            if (_boss != null)
+            if (_word != null)
             {
+                if (IsFallen)
+                {
+                    Shrink();
+                }
+
                 return;
             }
 
@@ -112,14 +197,36 @@ namespace Morshoot.Game
                 return;
             }
 
-            var before = Sway();
+            var before = Sway(_motion, _age, _tuning);
             _age += Time.deltaTime;
-            transform.position += new Vector3(Sway() - before, -_tuning.EnemySpeed * _pace.EnemySpeed * Time.deltaTime);
+            var speed = _tuning.EnemySpeed * _pace.EnemySpeed;
+            var fall = speed * Time.deltaTime;
+            if (_isEntering)
+            {
+                fall += _entrance.Advance(_tuning, speed, Time.deltaTime);
+            }
+
+            transform.position += new Vector3(Sway(_motion, _age, _tuning) - before, -fall);
 
             // 撃破が確定した敵は、弾が届くまで残す
             if (!Target.IsDefeated && transform.position.y < _tuning.Field.yMin - 1)
             {
                 Destroy(gameObject);
+            }
+        }
+
+        private void Shrink()
+        {
+            _shrinkAge += Time.deltaTime;
+            var scale = Mathf.SmoothStep(1, _tuning.FallenScale, Mathf.InverseLerp(0, _tuning.ShrinkTime, _shrinkAge));
+            transform.localScale = Vector3.one * scale;
+            for (var i = 0; i < _lines.Length; i++)
+            {
+                // 線の太さは、大きさを変えても付いてこない。赤い弾の表示は、途中で消えることがある
+                if (_lines[i] != null)
+                {
+                    _lines[i].widthMultiplier = Mathf.Max(_widths[i] * scale, Mathf.Min(_widths[i], MinLineWidth));
+                }
             }
         }
 
@@ -137,10 +244,10 @@ namespace Morshoot.Game
             }
         }
 
-        /// <summary>出現した位置から左右にずれる距離</summary>
-        private float Sway()
+        /// <summary>下り始めてから age 秒後に、出現した位置から左右にずれる距離</summary>
+        public static float Sway(EnemyMotion motion, float age, GameTuning tuning)
         {
-            return _motion == EnemyMotion.Weave ? _tuning.WeaveWidth * Mathf.Sin(2 * Mathf.PI * _age / _tuning.WeavePeriod) : 0;
+            return motion == EnemyMotion.Weave ? tuning.WeaveWidth * Mathf.Sin(2 * Mathf.PI * age / tuning.WeavePeriod) : 0;
         }
     }
 }

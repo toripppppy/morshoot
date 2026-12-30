@@ -13,6 +13,7 @@ namespace Morshoot.Game
         [SerializeField] private EnemyShots _shots;
         [SerializeField] private ScoreKeeper _score;
         [SerializeField] private StageList _stages;
+        [SerializeField] private WordBonusDisplay _bonus;
 
         private readonly List<Enemy> _enemies = new();
         private StageScript _script;
@@ -59,6 +60,12 @@ namespace Morshoot.Game
             Begin(_stages.Load(StageChoice.Index));
         }
 
+        /// <summary>この標的の敵。いなければ null</summary>
+        public Enemy EnemyOf(CodedTarget target)
+        {
+            return Enemies.FirstOrDefault(enemy => enemy.Target == target);
+        }
+
         /// <summary>出現表の最初から始める。すでに出ている敵は残る。</summary>
         public void Begin(StageScript script)
         {
@@ -72,10 +79,21 @@ namespace Morshoot.Game
         private void Update()
         {
             _elapsed += Time.deltaTime;
-            for (; _next < _script.Spawns.Count && _script.Spawns[_next].Time <= _elapsed; _next++)
+            while (_next < _script.Spawns.Count && _script.Spawns[_next].Time <= _elapsed)
             {
                 var spawn = _script.Spawns[_next];
-                Spawn(spawn.Letter, new Vector2(HorizontalPosition(spawn), _tuning.Field.yMax + Enemy.HalfHeight), spawn.Motion, spawn.IsInFormation);
+                if (spawn.Word != null)
+                {
+                    // 単語の文字は、出現表に続けて並んでいる
+                    var center = HorizontalPosition(spawn) - spawn.Offset;
+                    SpawnWord("Word", spawn.Word, center, false).Fall(spawn.Motion, _script.Pace);
+                    _next += spawn.Word.Length;
+                    continue;
+                }
+
+                _next++;
+                var position = new Vector2(HorizontalPosition(spawn), _tuning.Field.yMax + Enemy.HalfHeight);
+                (spawn.IsWall ? SpawnWall(spawn, position) : Spawn(spawn.Letter, position, spawn.Motion, spawn.Spacing)).Enter();
             }
 
             if (!_bossAppeared && _script.Boss is { } boss && _elapsed >= boss.Time && _next == _script.Spawns.Count && Enemies.Count == 0)
@@ -88,27 +106,48 @@ namespace Morshoot.Game
         /// <summary>文字を横に並べたボスを出す。</summary>
         public Boss SpawnBoss(string letters)
         {
-            var boss = new GameObject("Boss").AddComponent<Boss>();
-            boss.transform.SetParent(transform);
-            boss.transform.position = new Vector3(0, _tuning.Field.yMax + Enemy.HalfHeight);
-            var parts = new Enemy[letters.Length];
-            for (var i = 0; i < letters.Length; i++)
-            {
-                parts[i] = Instantiate(_enemyPrefab, boss.transform);
-                parts[i].transform.localPosition = new Vector3(StageScript.FormationOffset(i, letters.Length), 0);
-                parts[i].SpawnAsPart(letters[i], boss, _score);
-                _enemies.Add(parts[i]);
-            }
-
-            boss.Begin(_tuning, _shots, parts, _script.Pace);
+            var word = SpawnWord("Boss", letters, 0, true);
+            var boss = word.gameObject.AddComponent<Boss>();
+            boss.Begin(_tuning, _shots, word, _script.Pace);
             return boss;
         }
 
-        /// <summary>敵を1体出す。隣に別の文字が並ぶなら、isInFormation を true にする。</summary>
-        public Enemy Spawn(char letter, Vector2 position, EnemyMotion motion = EnemyMotion.Straight, bool isInFormation = false)
+        /// <summary>文字を横に並べた単語を、枠のすぐ上に出す。</summary>
+        private WordEnemy SpawnWord(string objectName, string letters, float x, bool isInOrder)
+        {
+            var word = new GameObject(objectName).AddComponent<WordEnemy>();
+            word.transform.SetParent(transform);
+            word.transform.position = new Vector3(x, _tuning.Field.yMax + Enemy.HalfHeight);
+            var parts = new Enemy[letters.Length];
+            for (var i = 0; i < letters.Length; i++)
+            {
+                parts[i] = Instantiate(_enemyPrefab, word.transform);
+                parts[i].transform.localPosition = new Vector3(StageScript.FormationOffset(i, letters.Length), 0);
+                parts[i].SpawnAsPart(letters[i], word, _score);
+                _enemies.Add(parts[i]);
+            }
+
+            word.Begin(_tuning, parts, isInOrder);
+            word.Scattered += () => _bonus.Show(word.transform.position, word.Bonus ?? 0);
+            return word;
+        }
+
+        /// <summary>敵を1体出す。隣に別の文字が並ぶなら、その間隔を spacing に渡す。</summary>
+        public Enemy Spawn(char letter, Vector2 position, EnemyMotion motion = EnemyMotion.Straight, float spacing = 0)
         {
             var enemy = Instantiate(_enemyPrefab, position, Quaternion.identity, transform);
-            enemy.Spawn(letter, motion, _shots, _score, isInFormation, _script.Pace);
+            enemy.Spawn(letter, motion, _shots, _score, spacing, _script.Pace);
+            _enemies.Add(enemy);
+            return enemy;
+        }
+
+        /// <summary>窓の文字を position に合わせて、壁を1枚出す。</summary>
+        private Enemy SpawnWall(EnemySpawn spawn, Vector2 position)
+        {
+            var enemy = Instantiate(_enemyPrefab, position, Quaternion.identity, transform);
+            var wall = enemy.gameObject.AddComponent<Wall>();
+            enemy.SpawnAsWall(spawn.Letter, wall, spawn.Wall, _score, _script.Pace);
+            wall.Broken += () => _bonus.Show(wall.transform.position, wall.Points, "WALL BREAK");
             _enemies.Add(enemy);
             return enemy;
         }

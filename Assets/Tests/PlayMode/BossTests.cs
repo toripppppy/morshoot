@@ -136,7 +136,7 @@ namespace Morshoot.Tests
             Time.timeScale = 5;
             var start = Time.time;
             yield return Until(() => boss.transform.position.y <= _tuning.BossStop, 20);
-            Assert.That(Time.time - start, Is.EqualTo((_tuning.Field.yMax + Enemy.HalfHeight - _tuning.BossStop) / _tuning.EnemySpeed).Within(0.3f));
+            Assert.That(Time.time - start, Is.EqualTo(_tuning.EntranceTime + ((_tuning.Field.yMax + Enemy.HalfHeight - _tuning.EntranceDistance - _tuning.BossStop) / _tuning.EnemySpeed)).Within(0.3f));
 
             var min = 0f;
             var max = 0f;

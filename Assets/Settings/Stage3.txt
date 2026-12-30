@@ -5,77 +5,79 @@ shotspeed     1
 shotinterval  0.95
 
 # G を追加
-1     G     straight  0.5
-4.1   E     straight  0.37
-5.6   M     straight  0.52
-7.1   E     weave     0.33
-8.6   G     straight  0.14
-10.1  M     straight  0.38
-11.6  I     straight  0.1
-13.1  G     straight  0.32
+1     G       straight  0.5
+4.1   E       straight  0.37
+5.6   M       straight  0.52
+7.1   E       weave     0.33
+8.6   G       straight  0.14
+10.1  M       straight  0.38
+11.6  I       straight  0.1
+13.1  G       straight  0.32
 
 # W を追加
-16.2  W     straight  0.5
-19.3  T     straight  0.27
-20.8  W     straight  0.61
-22.3  M     straight  0.85
-23.8  A     weave     0.69
-25.3  I     shooter   1
-27.1  R     weave     0.32
-28.6  T     straight  0.76
-30.1  W     straight  0.48
+16.2  W       straight  0.5
+19.3  T       straight  0.27
+20.8  W       straight  0.61
+22.3  M       straight  0.85
+23.8  A       weave     0.69
+25.3  I       shooter   1
+27.1  R       weave     0.32
+28.6  T       straight  0.76
+30.1  W       straight  0.48
 
 # L を追加
-33.2  L     straight  0.5
-36.3  T     weave     0.24
-37.8  N     weave     0.63
-39.3  T     straight  0.49
-40.8  L     straight  0.06
-42.3  T     weave     0.36
-43.8  W     straight  0.47
-45.3  M     straight  0.24
+33.2  L       straight  0.5
+36.3  T       weave     0.24
+37.2  ____**G* wall
+39.3  T       straight  0.49
+40.8  L       straight  0.06
+42.3  T       weave     0.36
+43.8  W       straight  0.47
+45.3  M       straight  0.24
 
 # F を追加
-48.4  F     straight  0.5
-51.5  E     straight  0.36
-53    G     straight  0.48
-54.5  U     straight  0.91
-56    L     weave     0.73
-57.5  W     straight  0.36
-59    F     straight  0.12
-60.5  T     weave     0.32
+48.4  F       straight  0.5
+51.5  E       straight  0.36
+53    G       straight  0.48
+54.5  U       straight  0.91
+56    L       weave     0.73
+57.5  W       straight  0.36
+59    F       straight  0.12
+60.5  T       weave     0.32
 
 # H を追加
-63.6  H     straight  0.5
-66.7  G     weave     0.68
-68.2  F     straight  0.43
-69.7  G     straight  0.58
-71.2  L     straight  0.2
-72.7  T     weave     0.36
-74.2  H     straight  0.76
-75.7  G     straight  0.59
+63.6  H       straight  0.5
+66.7  G       weave     0.68
+68.2  F       straight  0.43
+69.7  G       straight  0.58
+70.9  **W***__ wall
+72.3  L       straight  0.2
+73.8  T       weave     0.36
+75.3  H       straight  0.76
+76.8  G       straight  0.59
 
 # 総まとめ
-77.2  K     shooter   1
-79    W     straight  0.34
-80.5  A     straight  0.75
-82    H     straight  0.53
-84    WOLF  straight  0.5
-86.9  W     straight  0.26
-88.4  G     straight  0.73
-89.9  T     weave     0.5
-91.4  W     shooter   1
-93.2  E     straight  0.06
-94.7  H     straight  0.43
-96.2  L     straight  0.72
-98.2  GLOW  straight  0.5
-100.9 W     straight  0.71
-102.4 H     straight  0.27
-103.9 E     straight  0.66
-105.9 HALF  straight  0.5
-108.8 I     weave     0.32
-110.3 M     weave     0.44
-111.8 G     weave     0.2
+78.3  K       shooter   1
+80.1  W       straight  0.34
+81.6  A       straight  0.75
+83.1  H       straight  0.53
+85.1  [WOLF]  straight  0.5
+88    W       straight  0.26
+89.5  G       straight  0.73
+91    T       weave     0.5
+92.5  W       shooter   1
+94.3  E       straight  0.06
+95.8  H       straight  0.43
+97.3  L       straight  0.72
+99.3  [GLOW]  straight  0.5
+102   W       straight  0.71
+103.2 __*F**** wall
+104.6 H       straight  0.27
+106.1 E       straight  0.66
+108.1 [HALF]  straight  0.5
+111   I       weave     0.32
+112.5 M       weave     0.44
+114   G       weave     0.2
 
 # ボス
-114   GOLEM boss
+117   GOLEM   boss

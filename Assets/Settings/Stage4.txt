@@ -5,82 +5,85 @@ shotspeed     1.05
 shotinterval  0.95
 
 # B を追加
-1     B     straight  0.5
-4.1   L     straight  0.37
-5.6   E     straight  0.17
-7.1   F     straight  0.49
-8.6   E     straight  0.66
-10.1  B     straight  0.92
-11.6  S     straight  0.49
-13.1  F     straight  0.13
+1     B       straight  0.5
+4.1   L       straight  0.37
+5.6   E       straight  0.17
+7.1   F       straight  0.49
+8.6   E       straight  0.66
+10.1  B       straight  0.92
+11.6  S       straight  0.49
+13.1  F       straight  0.13
 
 # C を追加
-16.2  C     straight  0.5
-19.3  E     weave     0.79
-20.8  D     straight  0.35
-22.3  H     straight  0.07
-23.8  I     straight  0.26
-25.3  N     shooter   0
-27.1  G     weave     0.45
-28.6  T     weave     0.57
-30.1  B     straight  0.78
+16.2  C       straight  0.5
+19.3  E       weave     0.79
+20.8  D       straight  0.35
+22.3  H       straight  0.07
+23.8  I       straight  0.26
+25.3  N       shooter   0
+27.1  G       weave     0.45
+28.6  T       weave     0.57
+30.1  B       straight  0.78
 
 # P を追加
-33.2  P     straight  0.5
-36.3  L     straight  0.94
-37.8  P     straight  0.78
-39.3  O     straight  0.44
-40.8  E     straight  0.3
-42.3  O     shooter   0
-44.1  C     straight  0.67
-45.6  I     weave     0.4
-47.1  E     straight  0.68
+33.2  P       straight  0.5
+36.3  L       straight  0.94
+37.8  P       straight  0.78
+39    ***I**** wall
+40.3  O       straight  0.44
+41.8  E       straight  0.3
+43.3  O       straight  0.06
+45.1  C       straight  0.67
+46.6  I       weave     0.4
+48.1  E       straight  0.68
 
 # V を追加
-50.2  V     straight  0.5
-53.3  P     weave     0.61
-54.8  G     straight  0.82
-56.3  D     weave     0.64
-57.8  A     straight  0.27
-59.3  W     straight  0.57
-60.8  P     straight  0.34
-62.3  V     straight  0.83
+51.2  V       straight  0.5
+54.3  P       weave     0.61
+55.8  G       straight  0.82
+57.3  D       weave     0.64
+58.8  A       straight  0.27
+60.3  W       straight  0.57
+61.8  P       straight  0.34
+63.3  V       straight  0.83
 
 # Y を追加
-65.4  Y     straight  0.5
-68.5  I     straight  0.86
-70    Y     weave     0.37
-71.5  B     straight  0.61
-73    U     straight  0.5
-74.5  T     straight  0.06
-76    V     straight  0.57
-77.5  B     straight  0.06
+66.4  Y       straight  0.5
+69.5  I       straight  0.86
+70.3  ***B*___ wall
+71.6  Y       weave     0.37
+73.1  B       straight  0.61
+74.6  U       straight  0.5
+76.1  T       straight  0.06
+77.6  V       straight  0.57
+79.1  B       straight  0.06
 
 # 総まとめ
-79.5  COPY  weave     0.5
-82.6  E     weave     0.31
-84.1  I     straight  0.51
-85.6  A     weave     0.82
-87.6  BABY  straight  0.5
-90.5  A     straight  0.8
-92    M     straight  0.38
-93.5  D     weave     0.59
-95.5  CAVE  straight  0.5
-97.7  V     straight  0.31
-99.2  R     straight  0.76
-100.7 Y     straight  0.5
-102.2 N     shooter   0
-104   E     straight  0.85
-105.5 T     straight  0.74
-107   P     weave     0.46
-109   PRAY  straight  0.5
-111.7 U     straight  0.61
-113.2 B     straight  0.83
-114.7 P     straight  0.62
-116.2 I     shooter   0
-118   A     straight  0.26
-119.5 T     straight  0.65
-121   M     straight  0.9
+81.1  [COPY]  weave     0.5
+84.1  E       weave     0.31
+85.6  I       straight  0.51
+87.1  A       weave     0.82
+89.1  [BABY]  straight  0.5
+92.1  A       straight  0.8
+93.6  M       straight  0.38
+94.8  *****C** wall
+96.1  D       weave     0.59
+98.1  [CAVE]  straight  0.5
+100.3 V       straight  0.31
+101.8 R       straight  0.76
+103.3 Y       straight  0.5
+104.8 N       shooter   0
+106.6 E       straight  0.85
+108.1 T       straight  0.74
+109.6 P       weave     0.46
+111.6 [PRAY]  straight  0.5
+114.3 U       straight  0.61
+115.8 B       straight  0.83
+117.3 P       straight  0.62
+118.8 I       shooter   0
+120.6 A       straight  0.26
+122.1 T       straight  0.65
+123.6 M       straight  0.9
 
 # ボス
-124   VIPER boss
+126   VIPER   boss

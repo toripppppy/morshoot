@@ -1,5 +1,6 @@
 # 秒 文字 動き 左右の位置(0が左端、1が右端)。仕様: docs/core/04-stage-and-progression.md
-# 動きは straight(直進)、weave(蛇行)、shooter(上部で止まって撃つ)。2文字以上を続けて書くと、横一列の隊列になる。
+# 動きは straight(直進)、weave(蛇行)、shooter(上部で止まって撃つ)。[SOS] のように囲むと、まとめて1体の「単語レベルの敵」になる。動きは straight か weave。
+# 「40 **W**___ wall」は壁。横幅を8つに分け、文字の場所が窓、* がブロック、_ が空き。文字は1つだけ書く。
 # 出現より前の行に、敵の速さ「speed 1.2」、敵弾の速さ「shotspeed 1.2」、弾の間隔「shotinterval 0.8」の倍率を書ける。省くと1倍。
 # 最後の行の boss はボス。ほかの敵がいなくなるまで待ってから出る。
 
@@ -24,46 +25,46 @@
 31    I     straight  0.5
 34    I     straight  0.3
 35.2  E     straight  0.7
-36.4  I     weave     0.5
-37.6  T     straight  0.2
-38.8  E     straight  0.8
-42    A     straight  0.5
-45    A     straight  0.3
-46.2  T     straight  0.7
-47.4  A     weave     0.5
-48.6  I     straight  0.8
-49.8  E     straight  0.2
-53    N     straight  0.5
-56    N     straight  0.7
-57.2  A     straight  0.3
-58.4  I     weave     0.6
-59.6  N     weave     0.4
-60.8  E     straight  0.8
-61.9  A     straight  0.2
-63    N     straight  0.6
+36.5  I     weave     0.5
+37.8  T     straight  0.2
+39    E     straight  0.8
+42.1  A     straight  0.5
+45.1  A     straight  0.3
+46.3  T     straight  0.7
+47.6  A     weave     0.5
+48.8  I     straight  0.8
+50    E     straight  0.2
+53.1  N     straight  0.5
+56.1  N     straight  0.7
+57.3  A     straight  0.3
+58.5  I     weave     0.6
+59.8  N     weave     0.4
+61    E     straight  0.8
+62.1  A     straight  0.2
+63.2  N     straight  0.6
 
 # 区間3: M S O を追加
 67    M     straight  0.5
 70    M     straight  0.3
 71.2  T     straight  0.7
-72.4  N     weave     0.5
-73.6  A     straight  0.8
-74.9  M     straight  0.2
-78    S     straight  0.5
-81    S     straight  0.7
-82.2  I     straight  0.3
-83.4  E     weave     0.5
-84.6  M     straight  0.8
-85.9  S     straight  0.2
-89    O     straight  0.5
-92    O     straight  0.3
-93.2  S     weave     0.6
-94.4  M     straight  0.2
-95.6  O     straight  0.7
-97.5  T     shooter   0
+72.5  N     weave     0.5
+73.7  A     straight  0.8
+75    M     straight  0.2
+78.1  S     straight  0.5
+81.1  S     straight  0.7
+82.3  I     straight  0.3
+83.6  E     weave     0.5
+84.8  M     straight  0.8
+86.1  S     straight  0.2
+89.2  O     straight  0.5
+92.2  O     straight  0.3
+93.4  S     weave     0.6
+94.6  M     straight  0.2
+95.8  O     straight  0.7
+97.7  T     shooter   0
 
 # 区間4: 全8文字と、単語の隊列
-101   SOS   straight  0.5
+101   [SOS]   straight  0.5
 103.5 E     straight  0.3
 104.7 T     straight  0.7
 106   A     straight  0.2
@@ -72,7 +73,7 @@
 110   M     shooter   0
 111.2 E     straight  0.7
 112.4 A     straight  0.4
-114   TEAM  straight  0.5
+114   [TEAM]  straight  0.5
 116.5 N     straight  0.5
 118   S     shooter   1
 119.2 O     weave     0.3
@@ -81,10 +82,10 @@
 123   T     straight  0.5
 124   E     straight  0.2
 125   A     straight  0.7
-127   TIME  weave     0.5
+127   [TIME]  weave     0.5
 129.5 O     straight  0.3
 130.7 N     straight  0.7
-133   SOS   straight  0.5
+133   [SOS]   straight  0.5
 
 # ボス
 135   TITAN boss

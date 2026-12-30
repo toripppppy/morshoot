@@ -1043,6 +1043,44 @@ namespace Morshoot.Tests
         }
 
         [UnityTest]
+        public IEnumerator 敵もボスも一瞬で枠の中へ入りその後は普段の速さで下りる([Values("0 E straight 0.5", "0 E weave 0.5", "0 E shooter 0", "0 TI boss")] string script, [Values(1, 1.7f)] float rate)
+        {
+            yield return LoadGame();
+            _spawner.Begin(StageScript.Parse($"speed {rate.ToString(System.Globalization.CultureInfo.InvariantCulture)}\n{script}"));
+            _spawner.enabled = true;
+            Time.captureDeltaTime = 0.01f;
+            while (_spawner.Enemies.Count == 0)
+            {
+                yield return null;
+            }
+
+            var enemy = _spawner.Enemies[0].transform;
+            var top = enemy.position.y;
+            Assert.That(top, Is.GreaterThanOrEqualTo(_tuning.Field.yMax + Enemy.HalfHeight - 0.2f), "最初から枠の中にいる");
+            var start = Time.time;
+            var last = top;
+            var fastest = 0f;
+            while (Time.time - start < 0.17f)
+            {
+                yield return null;
+                fastest = Mathf.Max(fastest, (last - enemy.position.y) / Time.deltaTime);
+                last = enemy.position.y;
+            }
+
+            Assert.That(last + Enemy.HalfHeight, Is.LessThanOrEqualTo(_tuning.Field.yMax), "まだ文字の全体が見えない");
+            Assert.That(last + Enemy.HalfHeight, Is.GreaterThan(_tuning.Field.yMax - 0.3f), "入りすぎた");
+            var speed = _tuning.EnemySpeed * rate;
+            Assert.That(fastest, Is.GreaterThan(speed * 2));
+
+            for (var i = 0; i < 10; i++)
+            {
+                yield return null;
+                Assert.That((last - enemy.position.y) / Time.deltaTime, Is.EqualTo(speed).Within(0.01f));
+                last = enemy.position.y;
+            }
+        }
+
+        [UnityTest]
         public IEnumerator 蛇行する敵は決めた幅で左右に揺れて元の位置に戻る()
         {
             yield return LoadGame();
