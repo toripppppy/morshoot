@@ -102,6 +102,12 @@ namespace Morshoot.Game
         [Tooltip("符号の表示なしで倒したときに、得点に掛ける数")]
         [SerializeField, Min(1)] private float _memoryBonus = 1.5f;
 
+        [Header("ステージの始まり")]
+        [Tooltip("ステージ名が現れてから、左右へ消えるまでの時間(秒)。0なら出さない")]
+        [SerializeField, Range(0, 5)] private float _stageIntroTime = 1.5f;
+        [Tooltip("次のステージへ続けて進んだとき、結果画面の暗い幕が上がりきるまでの時間(秒)")]
+        [SerializeField, Range(0, 2)] private float _curtainTime = 0.4f;
+
         [Header("チュートリアル")]
         [Tooltip("敵の速さに掛ける倍率。符号を読む時間を取れるよう、ゆっくりにする")]
         [SerializeField, Range(0.1f, 2)] private float _tutorialSpeed = 0.5f;
@@ -193,6 +199,10 @@ namespace Morshoot.Game
         public ScoreRules ScoreRules => new(_pointsPerSymbol, _comboPerMultiplier, _maxMultiplier, _memoryBonus, _wordBonus, _wallBonus);
 
         public float WordBonusTime => _wordBonusTime;
+
+        public float StageIntroTime => _stageIntroTime;
+
+        public float CurtainTime => _curtainTime;
 
         public float CrumbleTime => _crumbleTime;
 
