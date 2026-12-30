@@ -76,7 +76,7 @@ unity command build run --target WebGL --output-path Builds/WebGL --confirm true
 | `Assets/Scripts/Game/`(`Morshoot.Game`) | 入力、表示、動き。判定は Core に任せる |
 | `Assets/Scripts/Editor/`(`Morshoot.Editor`) | 開発用コマンド。Unity CLI から `unity command tune`、`unity command morse play` として使う |
 | `Assets/Settings/GameTuning.asset` | 遊びながら調整する数値 |
-| `Assets/Settings/Stage1.txt` | ステージの出現表とボス |
+| `Assets/Settings/Stage1.txt`〜`Stage10.txt` | ステージの出現表、倍率、ボス |
 | `Assets/Settings/StageList.asset` | 遊べるステージの一覧。出現表を STAGE 1 から順に並べる |
 | `Assets/Tests/EditMode/`、`Assets/Tests/PlayMode/` | テスト |
 | `tools/check.py` | 品質チェック。Claude、reviewer、フックが共通で使う |

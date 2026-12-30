@@ -14,3 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Morshoot.Game::Morshoot.Game.StageList
   _stages:
   - {fileID: 4900000, guid: 208e7041879d44f6abba5ff1d334369b, type: 3}
+  - {fileID: 4900000, guid: 044696febb618499eba988985288d4ea, type: 3}
+  - {fileID: 4900000, guid: 82453ece46f0149bea313144ae311926, type: 3}
+  - {fileID: 4900000, guid: 583263bde29f44dafa0c32d77118574f, type: 3}
+  - {fileID: 4900000, guid: 4c1ec0877259a4d61a0f67809bd586e5, type: 3}
+  - {fileID: 4900000, guid: f44799fafa3ab4627bba38133074a874, type: 3}
+  - {fileID: 4900000, guid: 873eb33a6d93b4ce4b3cf849f6a0d73c, type: 3}
+  - {fileID: 4900000, guid: d22942150292e404394038353396d4ad, type: 3}
+  - {fileID: 4900000, guid: a173e6d24f7144fddb56907179b91016, type: 3}
+  - {fileID: 4900000, guid: 2cc5cdd38d3394ff1bd2132a74c0b2b1, type: 3}
