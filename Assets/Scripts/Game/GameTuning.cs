@@ -49,6 +49,12 @@ namespace Morshoot.Game
         [Tooltip("蛇行する敵が、1往復する時間(秒)")]
         [SerializeField, Min(0.5f)] private float _weavePeriod = 4;
 
+        [Header("撃破の演出")]
+        [Tooltip("破片と符号が消えるまでの時間(秒)。0なら演出を出さない")]
+        [SerializeField, Range(0, 2)] private float _shatterTime = 0.7f;
+        [Tooltip("破片が散る距離")]
+        [SerializeField, Range(0, 3)] private float _shatterDistance = 2;
+
         [Header("射手と敵弾")]
         [Tooltip("射手が止まる、領域の上端からの距離")]
         [SerializeField, Range(0.5f, 6)] private float _shooterDepth = 2;
@@ -125,6 +131,10 @@ namespace Morshoot.Game
         public float WeaveWidth => _weaveWidth;
 
         public float WeavePeriod => _weavePeriod;
+
+        public float ShatterTime => _shatterTime;
+
+        public float ShatterDistance => _shatterDistance;
 
         /// <summary>射手が止まる高さ</summary>
         public float ShooterStop => Field.yMax - _shooterDepth;

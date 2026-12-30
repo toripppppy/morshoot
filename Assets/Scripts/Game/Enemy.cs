@@ -83,6 +83,14 @@ namespace Morshoot.Game
         /// <summary>最後の弾が着弾したとき、弾から呼ばれる。</summary>
         public void Shatter()
         {
+            if (_tuning.ShatterTime > 0)
+            {
+                var effect = new GameObject("Defeat Effect").AddComponent<DefeatEffect>();
+                effect.transform.position = transform.position;
+                _label.ShowAll();
+                effect.Play(Letter, _strokePrefab, _label.transform, _tuning);
+            }
+
             Destroy(gameObject);
         }
 

@@ -96,6 +96,92 @@ namespace Morshoot.Tests
         }
 
         [UnityTest]
+        public IEnumerator 撃破すると文字は破片になって散り打った符号が文字の場所に浮かんで消える()
+        {
+            yield return LoadGame();
+            var enemy = SpawnAbovePlayer('A', 5);
+            enemy.enabled = false;
+            var center = enemy.transform.position;
+            yield return Frames(2);
+            enemy.Target.Strike(MorseSymbol.Dot);
+            enemy.Target.Strike(MorseSymbol.Dash);
+            Time.timeScale = 0.2f;
+            enemy.Shatter();
+            var start = Time.time;
+            yield return Frames(2);
+            Assert.That(enemy == null, Is.True);
+            Assert.That(_spawner.Enemies, Is.Empty);
+
+            var effect = Object.FindAnyObjectByType<DefeatEffect>();
+            var code = effect.GetComponentInChildren<CodeLabel>().transform;
+            var symbols = code.GetComponentsInChildren<LineRenderer>();
+            var pieces = effect.GetComponentsInChildren<LineRenderer>().Except(symbols).ToArray();
+            Assert.That(pieces.Length, Is.GreaterThan(LineShapes.Letter('A').Length));
+            Assert.That(symbols.Length, Is.EqualTo(2));
+            Assert.That(symbols.All(symbol => symbol.enabled), Is.True);
+            var spread = pieces.Average(piece => Vector3.Distance(piece.transform.position, center));
+            var width = pieces[0].widthMultiplier;
+            var below = center.y - code.position.y;
+
+            yield return new WaitForSeconds(_tuning.ShatterTime * 0.6f);
+            Assert.That(pieces.Average(piece => Vector3.Distance(piece.transform.position, center)), Is.GreaterThan(spread + 0.3f), "散っていない");
+            Assert.That(pieces[0].widthMultiplier, Is.LessThan(width));
+            Assert.That(center.y - code.position.y, Is.LessThan(below / 2), "符号が浮かび上がっていない");
+            Assert.That(pieces.Select(piece => piece.startColor), Is.All.EqualTo(Color.white));
+            Assert.That(pieces.Select(piece => piece.sortingOrder), Is.All.LessThan(_gun.GetComponent<LineRenderer>().sortingOrder), "敵や弾より手前に出ている");
+
+            while (effect != null && Time.time - start < 5)
+            {
+                yield return null;
+            }
+
+            Assert.That(Time.time - start, Is.EqualTo(_tuning.ShatterTime).Within(0.1f));
+        }
+
+        [UnityTest]
+        public IEnumerator お手本なしで倒しても符号のすべてが黄色く浮かぶ()
+        {
+            yield return LoadGame();
+            var keeper = Object.FindAnyObjectByType<ScoreKeeper>();
+            var study = (LetterStudy)typeof(ScoreKeeper).GetField("_study", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(keeper);
+            var enemy = SpawnAbovePlayer('I', 5);
+            for (var i = 0; i < _tuning.DefeatsToMaster; i++)
+            {
+                study.Record(new Shot(MorseSymbol.Dot, new CodedTarget(enemy.Target.Code), StrikeResult.Defeated));
+            }
+
+            yield return Frames(2);
+            Assert.That(enemy.GetComponentInChildren<CodeLabel>().GetComponentsInChildren<LineRenderer>().Any(line => line.enabled), Is.False);
+
+            // 最後の1打と着弾が同じフレームでも、すべて出す
+            enemy.Target.Strike(MorseSymbol.Dot);
+            enemy.Target.Strike(MorseSymbol.Dot);
+            enemy.Shatter();
+            yield return null;
+            var symbols = Object.FindAnyObjectByType<DefeatEffect>().GetComponentInChildren<CodeLabel>().GetComponentsInChildren<LineRenderer>();
+            Assert.That(symbols.Length, Is.EqualTo(2));
+            foreach (var symbol in symbols)
+            {
+                Assert.That(symbol.enabled, Is.True);
+                Assert.That(symbol.startColor.g - symbol.startColor.b, Is.GreaterThan(0.5f), "黄色ではない");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator 演出の時間を0にすると破片を出さずに消える()
+        {
+            yield return LoadGame();
+            var enemy = SpawnAbovePlayer('E', 5);
+            _trialTuning = Object.Instantiate(_tuning);
+            JsonUtility.FromJsonOverwrite("{\"_shatterTime\":0}", _trialTuning);
+            typeof(Enemy).GetField("_tuning", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(enemy, _trialTuning);
+            enemy.Shatter();
+            yield return Frames(2);
+            Assert.That(enemy == null, Is.True);
+            Assert.That(Object.FindObjectsByType<DefeatEffect>(), Is.Empty);
+        }
+
+        [UnityTest]
         public IEnumerator 誤った弾は跳ね返り敵は最初から打ち直しになる()
         {
             yield return LoadGame();
@@ -1211,6 +1297,14 @@ namespace Morshoot.Tests
         private static float BarLength(Bullet bullet)
         {
             return Length(bullet.GetComponent<LineRenderer>());
+        }
+
+        private static IEnumerator Frames(int count)
+        {
+            for (var i = 0; i < count; i++)
+            {
+                yield return null;
+            }
         }
 
         private static IEnumerator WaitForBullets()

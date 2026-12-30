@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Morshoot.Core;
 using UnityEngine;
 
@@ -30,6 +31,25 @@ namespace Morshoot.Game
                 },
                 _ => throw new ArgumentOutOfRangeException(nameof(letter), letter, "形が決まっていない文字"),
             };
+        }
+
+        /// <summary>折れ線を、max 以下の長さのまっすぐな線に分ける。</summary>
+        public static List<(Vector3 From, Vector3 To)> Split(Vector3[][] strokes, float max)
+        {
+            var pieces = new List<(Vector3, Vector3)>();
+            foreach (var stroke in strokes)
+            {
+                for (var i = 1; i < stroke.Length; i++)
+                {
+                    var count = Mathf.CeilToInt(Vector3.Distance(stroke[i - 1], stroke[i]) / max);
+                    for (var j = 0; j < count; j++)
+                    {
+                        pieces.Add((Vector3.Lerp(stroke[i - 1], stroke[i], (float)j / count), Vector3.Lerp(stroke[i - 1], stroke[i], (float)(j + 1) / count)));
+                    }
+                }
+            }
+
+            return pieces;
         }
 
         /// <summary>短点は点、長点は横線。LineView.SetSymbol で描くと、短点は丸になる。</summary>

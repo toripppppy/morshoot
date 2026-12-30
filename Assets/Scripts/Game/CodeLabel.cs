@@ -48,6 +48,19 @@ namespace Morshoot.Game
             }
         }
 
+        /// <summary>撃破したとき、符号のすべてを打ち終えた色で見せ、以後は変えない。</summary>
+        public void ShowAll()
+        {
+            ClearMistake();
+            foreach (var symbol in _symbols)
+            {
+                symbol.enabled = true;
+                symbol.SetColor(_done);
+            }
+
+            enabled = false;
+        }
+
         private void LateUpdate()
         {
             // 次の1打が正しければ、赤い表示を待たずに新しい並びにする
