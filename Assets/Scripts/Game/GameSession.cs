@@ -1,4 +1,5 @@
 using System;
+using Morshoot.Core;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -20,6 +21,7 @@ namespace Morshoot.Game
         [SerializeField] private InputActionReference _leave;
 
         private bool _isLeaving;
+        private bool _isRecorded;
 
         /// <summary>体力が尽きたか、クリアしたら true</summary>
         public bool IsOver { get; private set; }
@@ -51,6 +53,8 @@ namespace Morshoot.Game
 
             if (_spawner.IsWon)
             {
+                Record(true);
+
                 // 最後の1打を撃った時点で勝ちが決まる。着弾を待つ間に弾に当たって負けないよう、残りの弾を消す
                 _shots.Clear();
                 if (_spawner.IsFinished && _spawner.HasBoss && !_finale.IsDone)
@@ -69,6 +73,7 @@ namespace Morshoot.Game
             else if (_player.Life.IsGone)
             {
                 IsOver = true;
+                Record(false);
                 _player.gameObject.SetActive(false);
                 _spawner.enabled = false;
                 _shots.enabled = false;
@@ -112,6 +117,16 @@ namespace Morshoot.Game
         public void LeaveToTitle()
         {
             Leave(Menu.OpenTitle);
+        }
+
+        // 演出や結果画面の途中で閉じても残るよう、勝ち負けが決まった時点で記録する
+        private void Record(bool isCleared)
+        {
+            if (!_isRecorded)
+            {
+                _isRecorded = true;
+                RecordStore.Add(StageChoice.Mode, StageChoice.Index, new ScoreEntry(_score.Score.Points, isCleared));
+            }
         }
 
         // 決定とクリックなどが同じフレームに重なっても、行き先は最初の1つだけにする
