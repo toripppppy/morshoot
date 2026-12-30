@@ -18,7 +18,7 @@ namespace Morshoot.Game
             Entries.Clear();
         }
 
-        /// <summary>結果が決まった得点。まだなら null。stage は STAGE 1 を0とする。</summary>
+        /// <summary>クリアして決まった得点。まだなら null。stage は STAGE 1 を0とする。</summary>
         public static ScoreEntry? Of(int stage)
         {
             return Entries.TryGetValue(stage, out var entry) ? entry : null;

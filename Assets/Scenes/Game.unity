@@ -759,8 +759,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 0}
   m_AnchorMax: {x: 1, y: 0}
-  m_AnchoredPosition: {x: -20, y: 20}
-  m_SizeDelta: {x: 300, y: 400}
+  m_AnchoredPosition: {x: -200, y: 80}
+  m_SizeDelta: {x: 260, y: 400}
   m_Pivot: {x: 1, y: 0}
 --- !u!114 &687944176
 MonoBehaviour:
@@ -777,8 +777,6 @@ MonoBehaviour:
   _tuning: {fileID: 11400000, guid: 4824415b8ac834a8e9e526eeeff3b457, type: 2}
   _camera: {fileID: 519420031}
   _stages: {fileID: 11400000, guid: d372c32cf2ede422ea342cee7e6518a5, type: 2}
-  _session: {fileID: 1788503682}
-  _score: {fileID: 1788503684}
   _numbers: {fileID: 1456363834}
   _points: {fileID: 961104340}
 --- !u!1 &749431421
@@ -2170,6 +2168,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b42850d7408e04c5e8c67a857cbe4c78, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Morshoot.Game::Morshoot.Game.GameSession
+  _tuning: {fileID: 11400000, guid: 4824415b8ac834a8e9e526eeeff3b457, type: 2}
   _player: {fileID: 1842892855329611721}
   _spawner: {fileID: 1743099104}
   _shots: {fileID: 993225185}

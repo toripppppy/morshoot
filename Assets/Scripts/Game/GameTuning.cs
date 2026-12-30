@@ -103,6 +103,8 @@ namespace Morshoot.Game
         [Header("ステージの始まり")]
         [Tooltip("ステージ名が現れてから、左右へ消えるまでの時間(秒)。0なら出さない")]
         [SerializeField, Range(0, 5)] private float _stageIntroTime = 1.5f;
+        [Tooltip("結果画面を出さずに次のステージへ進むとき、演出がすべて終わってから待つ時間(秒)")]
+        [SerializeField, Range(0, 3)] private float _nextStageDelay = 0.5f;
         [Tooltip("次のステージへ続けて進んだとき、結果画面の暗い幕が上がりきるまでの時間(秒)")]
         [SerializeField, Range(0, 2)] private float _curtainTime = 0.4f;
 
@@ -199,6 +201,8 @@ namespace Morshoot.Game
         public float WordBonusTime => _wordBonusTime;
 
         public float StageIntroTime => _stageIntroTime;
+
+        public float NextStageDelay => _nextStageDelay;
 
         public float CurtainTime => _curtainTime;
 

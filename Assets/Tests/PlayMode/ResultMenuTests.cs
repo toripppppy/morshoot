@@ -184,6 +184,11 @@ namespace Morshoot.Tests
                     Object.Destroy(enemy.gameObject);
                 }
 
+                for (var start = Time.time; StageChoice.Index == 0 && Time.time - start < 5;)
+                {
+                    yield return null;
+                }
+
                 yield return Frames(5);
             }
 

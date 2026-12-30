@@ -14,6 +14,7 @@ namespace Morshoot.Game
         // 次のステージへ続けて進むときの、自機の位置と、結果画面を出していたか
         private static (Vector3 Position, bool WasOver)? _arrival;
 
+        [SerializeField] private GameTuning _tuning;
         [SerializeField] private PlayerBody _player;
         [SerializeField] private EnemySpawner _spawner;
         [SerializeField] private EnemyShots _shots;
@@ -28,6 +29,7 @@ namespace Morshoot.Game
 
         private bool _isLeaving;
         private bool _isRecorded;
+        private float _rest;
 
         /// <summary>この場面で遊ぶステージ。次へ進む途中でも変わらない。STAGE 1 を0とする</summary>
         public int Stage { get; private set; }
@@ -119,8 +121,12 @@ namespace Morshoot.Game
             }
             else if (!_bonus.IsShowing)
             {
-                // ボスのボーナスの文字が、途中で切れないように待つ
-                PlayNext();
+                // ボスのボーナスの文字が消えてから、ひと呼吸おく
+                _rest += Time.deltaTime;
+                if (_rest >= _tuning.NextStageDelay)
+                {
+                    PlayNext();
+                }
             }
         }
 
@@ -169,7 +175,10 @@ namespace Morshoot.Game
                 _isRecorded = true;
                 var entry = _score.Entry(isCleared);
                 RecordStore.Add(StageChoice.Mode, Stage, entry);
-                RunLog.Record(Stage, entry);
+                if (isCleared)
+                {
+                    RunLog.Record(Stage, entry);
+                }
             }
         }
 

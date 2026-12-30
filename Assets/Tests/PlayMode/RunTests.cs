@@ -69,6 +69,94 @@ namespace Morshoot.Tests
         }
 
         [UnityTest]
+        public IEnumerator 演出が終わってからひと呼吸おいて次へ進む()
+        {
+            yield return Play(GameMode.Normal, 2);
+            _spawner.Begin(StageScript.Parse(""));
+            var start = Time.time;
+            while (StageChoice.Index == 2 && Time.time - start < 5)
+            {
+                yield return null;
+            }
+
+            var tuning = Resources.FindObjectsOfTypeAll<GameTuning>().Single();
+            Assert.That(tuning.NextStageDelay, Is.GreaterThan(0));
+            Assert.That(Time.time - start, Is.EqualTo(tuning.NextStageDelay).Within(0.1f));
+        }
+
+        [UnityTest]
+        public IEnumerator 右の表の得点はクリアで出てゲームオーバーでは出ない([Values] bool cleared)
+        {
+            yield return Play(GameMode.Learn, 2);
+            _spawner.Begin(StageScript.Parse("0 A straight 0.5\n0.1 A straight 0.5"));
+            yield return null;
+            DefeatAll();
+            yield return Frames(2);
+            Assert.That(Rows()[2], Is.EqualTo("-"), "途中の得点が出ている");
+
+            var life = Object.FindAnyObjectByType<PlayerBody>().Life;
+            for (var start = Time.time; !_session.IsOver && Time.time - start < 5;)
+            {
+                if (cleared)
+                {
+                    DefeatAll();
+                }
+                else
+                {
+                    life.TakeHit(Time.time + ((10 - life.Remaining) * 100));
+                }
+
+                yield return null;
+            }
+
+            yield return Frames(2);
+            Assert.That(_session.IsOver, Is.True);
+            Assert.That(_session.IsCleared, Is.EqualTo(cleared));
+            Assert.That(Rows()[2], Is.EqualTo(cleared ? $"{Yellow}400</color>" : "-"));
+        }
+
+        [UnityTest]
+        public IEnumerator 右の表は上の得点の表示と左端がそろう()
+        {
+            yield return Play(GameMode.Learn, 0);
+            var board = (RectTransform)Object.FindAnyObjectByType<RunBoard>().transform;
+            var canvas = board.GetComponentInParent<Canvas>();
+            canvas.GetComponent<CanvasScaler>().enabled = false;
+            canvas.renderMode = RenderMode.WorldSpace;
+            canvas.transform.localScale = Vector3.one;
+            ((RectTransform)canvas.transform).sizeDelta = new Vector2(1920, 1080);
+            Camera.main.aspect = 16f / 9;
+            yield return Frames(3);
+
+            var status = Object.FindObjectsByType<Text>().Single(text => text.name == "Status").rectTransform;
+            var (shown, above) = (new Vector3[4], new Vector3[4]);
+            board.GetWorldCorners(shown);
+            status.GetWorldCorners(above);
+            Assert.That(shown[0].x, Is.EqualTo(above[0].x).Within(0.5f));
+        }
+
+        [UnityTest]
+        public IEnumerator ボスのボーナスの文字が消えてから待ち始める()
+        {
+            yield return Play(GameMode.Normal, 2);
+            _spawner.Begin(StageScript.Parse("0 TI boss"));
+            var seen = -1f;
+            for (var start = Time.time; StageChoice.Index == 2 && Time.time - start < 10;)
+            {
+                DefeatAll();
+                yield return null;
+                if (StageChoice.Index == 2 && GameObject.Find("Word Bonus") != null)
+                {
+                    seen = Time.time;
+                }
+            }
+
+            var tuning = Resources.FindObjectsOfTypeAll<GameTuning>().Single();
+            Assert.That(seen, Is.GreaterThan(0), "ボーナスの文字が出ていない");
+            Assert.That(Time.time - seen, Is.EqualTo(tuning.NextStageDelay).Within(0.1f));
+        }
+
+        [UnityTest]
         public IEnumerator 最後のステージのクリアはどのモードでも結果を出す([Values] GameMode mode)
         {
             yield return Play(mode, 9);
@@ -99,17 +187,17 @@ namespace Morshoot.Tests
         }
 
         [UnityTest]
-        public IEnumerator 右下には通しの得点を並べ遊んでいるステージはいまの得点になる()
+        public IEnumerator 右の表には通しの得点を並べ遊んでいるステージは空けておく()
         {
             RunLog.Record(1, new ScoreEntry(1200, true, true));
             RunLog.Record(2, new ScoreEntry(700, false));
             yield return Play(GameMode.Normal, 2);
-            Assert.That(Rows(), Is.EqualTo(new[] { "-", $"{Yellow}1200</color>", "0", "-", "-", "-", "-", "-", "-", "-" }), "再挑戦の前の得点が残っている");
+            Assert.That(Rows(), Is.EqualTo(new[] { "-", $"{Yellow}1200</color>", "-", "-", "-", "-", "-", "-", "-", "-" }), "再挑戦の前の得点が残っている");
 
             var enemy = _spawner.Spawn('A', new Vector2(0, 2));
             Defeat(enemy);
             yield return Frames(2);
-            Assert.That(Rows()[2], Is.EqualTo("200"));
+            Assert.That(Rows()[2], Is.EqualTo("-"));
 
             StageChoice.Index = StageChoice.Tutorial;
             yield return SceneManager.LoadSceneAsync("Game");
@@ -131,7 +219,7 @@ namespace Morshoot.Tests
 
             UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject.GetComponent<Button>().onClick.Invoke();
             yield return Frames(3);
-            Assert.That(Rows(), Is.EqualTo(new[] { "0" }.Concat(Enumerable.Repeat("-", 9))));
+            Assert.That(Rows(), Is.EqualTo(Enumerable.Repeat("-", 10)));
         }
 
         [UnityTest]

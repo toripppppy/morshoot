@@ -136,7 +136,13 @@ namespace Morshoot.Tests
             yield return Frames(4);
             if (cleared && StageChoice.Mode != GameMode.Learn)
             {
-                // 結果画面を出さずに、次のステージへ進んでいる
+                // 結果画面を出さずに、ひと呼吸おいて次のステージへ進む
+                for (var start = Time.time; StageChoice.Index == 3 && Time.time - start < 5;)
+                {
+                    yield return null;
+                }
+
+                yield return Frames(4);
                 Assert.That(StageChoice.Index, Is.EqualTo(4));
                 yield break;
             }
