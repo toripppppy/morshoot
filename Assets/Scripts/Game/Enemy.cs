@@ -22,6 +22,8 @@ namespace Morshoot.Game
         private EnemyShots _shots;
         private Boss _boss;
         private StagePace _pace;
+        private Entrance _entrance;
+        private bool _isEntering;
         private float _age;
         private float _stayed;
         private float _sinceShot;
@@ -59,6 +61,12 @@ namespace Morshoot.Game
             _motion = motion;
             _shots = shots;
             Show(letter, score, isInFormation);
+        }
+
+        /// <summary>枠の上に出した直後に呼ぶ。文字の全体が見える位置まで、一瞬で飛び込む。</summary>
+        public void Enter()
+        {
+            _isEntering = true;
         }
 
         /// <summary>生成の直後に、Spawn の代わりに1回だけ呼ぶ。自分では動かず、ボスに付いて動く。</summary>
@@ -114,7 +122,14 @@ namespace Morshoot.Game
 
             var before = Sway();
             _age += Time.deltaTime;
-            transform.position += new Vector3(Sway() - before, -_tuning.EnemySpeed * _pace.EnemySpeed * Time.deltaTime);
+            var speed = _tuning.EnemySpeed * _pace.EnemySpeed;
+            var fall = speed * Time.deltaTime;
+            if (_isEntering)
+            {
+                fall += _entrance.Advance(_tuning, speed, Time.deltaTime);
+            }
+
+            transform.position += new Vector3(Sway() - before, -fall);
 
             // 撃破が確定した敵は、弾が届くまで残す
             if (!Target.IsDefeated && transform.position.y < _tuning.Field.yMin - 1)

@@ -42,6 +42,10 @@ namespace Morshoot.Game
 
         [Header("敵")]
         [SerializeField, Min(0.1f)] private float _enemySpeed = 1.2f;
+        [Tooltip("枠の上から、文字の全体が見える位置まで飛び込む時間(秒)")]
+        [SerializeField, Range(0.01f, 1)] private float _entranceTime = 0.15f;
+        [Tooltip("現れてから、その時間のうちに下りる距離。1なら、文字の全体がちょうど枠に入る")]
+        [SerializeField, Range(0, 3)] private float _entranceDistance = 1;
         [Tooltip("蛇行する敵が、中心から左右に揺れる距離")]
         [SerializeField, Range(0, 3)] private float _weaveWidth = 1;
         [Tooltip("蛇行する敵が、1往復する時間(秒)")]
@@ -175,6 +179,10 @@ namespace Morshoot.Game
         public int BossAngryParts => _bossAngryParts;
 
         public ScoreRules ScoreRules => new(_pointsPerSymbol, _comboPerMultiplier, _maxMultiplier, _memoryBonus);
+
+        public float EntranceTime => _entranceTime;
+
+        public float EntranceDistance => _entranceDistance;
 
         public int DefeatsToMaster => _defeatsToMaster;
 

@@ -27,6 +27,8 @@ MonoBehaviour:
   _toneVolume: 0.25
   _minToneTime: 0.04
   _enemySpeed: 2
+  _entranceTime: 0.15
+  _entranceDistance: 1
   _weaveWidth: 1
   _weavePeriod: 4
   _shatterTime: 0.7

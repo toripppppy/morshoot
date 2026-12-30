@@ -197,7 +197,7 @@ namespace Morshoot.Tests
             var boss = _spawner.SpawnBoss("PHOENIX");
             var start = Time.time;
             yield return Until(() => boss.transform.position.y <= _tuning.BossStop);
-            Assert.That(Time.time - start, Is.EqualTo((_tuning.Field.yMax + Enemy.HalfHeight - _tuning.BossStop) / (_tuning.EnemySpeed * 2)).Within(0.1f));
+            Assert.That(Time.time - start, Is.EqualTo(_tuning.EntranceTime + ((_tuning.Field.yMax + Enemy.HalfHeight - _tuning.EntranceDistance - _tuning.BossStop) / (_tuning.EnemySpeed * 2))).Within(0.1f));
 
             start = Time.time;
             yield return Until(() => _shots.Shots.Count > 0);

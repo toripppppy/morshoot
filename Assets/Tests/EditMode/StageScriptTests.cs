@@ -370,12 +370,15 @@ namespace Morshoot.Tests
         private static Vector2 PositionAt(EnemySpawn spawn, float age, GameTuning tuning, StagePace pace)
         {
             var field = tuning.Field;
-            var top = field.yMax + Enemy.HalfHeight;
-            var moving = age;
             var speed = tuning.EnemySpeed * pace.EnemySpeed;
+
+            // 一瞬で飛び込む分だけ、先に下りている
+            var left = 1 - Mathf.Clamp01(age / tuning.EntranceTime);
+            var top = field.yMax + Enemy.HalfHeight - ((tuning.EntranceDistance - (speed * tuning.EntranceTime)) * (1 - (left * left)));
+            var moving = age;
             if (spawn.Motion == EnemyMotion.Shooter)
             {
-                var untilStop = (top - tuning.ShooterStop) / speed;
+                var untilStop = tuning.EntranceTime + ((field.yMax + Enemy.HalfHeight - tuning.EntranceDistance - tuning.ShooterStop) / speed);
                 moving = age - Mathf.Clamp(age - untilStop, 0, tuning.ShooterStay);
             }
 

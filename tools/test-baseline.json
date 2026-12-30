@@ -22,6 +22,7 @@
   "Morshoot.Tests.BattleTests.撃破すると文字は破片になって散り打った符号が文字の場所に浮かんで消える": 1,
   "Morshoot.Tests.BattleTests.敵の符号は打ち終えた分だけ光る": 1,
   "Morshoot.Tests.BattleTests.敵は設定の速さで下り画面の下で消える": 1,
+  "Morshoot.Tests.BattleTests.敵もボスも一瞬で枠の中へ入りその後は普段の速さで下りる": 8,
   "Morshoot.Tests.BattleTests.曲がった弾は着弾した高さより上へはみ出さず離すと縮んで消える": 1,
   "Morshoot.Tests.BattleTests.標的がない長点は領域の上端まで伸び離すと消える": 1,
   "Morshoot.Tests.BattleTests.演出の時間を0にすると破片を出さずに消える": 1,

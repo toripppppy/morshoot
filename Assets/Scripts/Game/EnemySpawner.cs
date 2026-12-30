@@ -75,7 +75,7 @@ namespace Morshoot.Game
             for (; _next < _script.Spawns.Count && _script.Spawns[_next].Time <= _elapsed; _next++)
             {
                 var spawn = _script.Spawns[_next];
-                Spawn(spawn.Letter, new Vector2(HorizontalPosition(spawn), _tuning.Field.yMax + Enemy.HalfHeight), spawn.Motion, spawn.IsInFormation);
+                Spawn(spawn.Letter, new Vector2(HorizontalPosition(spawn), _tuning.Field.yMax + Enemy.HalfHeight), spawn.Motion, spawn.IsInFormation).Enter();
             }
 
             if (!_bossAppeared && _script.Boss is { } boss && _elapsed >= boss.Time && _next == _script.Spawns.Count && Enemies.Count == 0)

@@ -15,6 +15,7 @@ namespace Morshoot.Game
         private EnemyShots _shots;
         private IReadOnlyList<Enemy> _parts;
         private StagePace _pace;
+        private Entrance _entrance;
         private float _swayTime;
         private float _sinceShot;
 
@@ -50,7 +51,8 @@ namespace Morshoot.Game
 
             if (transform.position.y > _tuning.BossStop)
             {
-                var y = transform.position.y - (_tuning.EnemySpeed * _pace.EnemySpeed * Time.deltaTime);
+                var speed = _tuning.EnemySpeed * _pace.EnemySpeed;
+                var y = transform.position.y - (speed * Time.deltaTime) - _entrance.Advance(_tuning, speed, Time.deltaTime);
                 transform.position = new Vector3(transform.position.x, Mathf.Max(y, _tuning.BossStop));
                 return;
             }
