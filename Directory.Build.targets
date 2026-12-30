@@ -1,0 +1,8 @@
+<!-- VS Code 拡張に入っているアナライザーを外し、版を固定した NuGet 版だけを使う。 -->
+<Project>
+  <Target Name="UsePinnedUnityAnalyzers" BeforeTargets="CoreCompile">
+    <ItemGroup>
+      <Analyzer Remove="@(Analyzer)" Condition="'%(Filename)' == 'Microsoft.Unity.Analyzers' And '%(Analyzer.NuGetPackageId)' == ''" />
+    </ItemGroup>
+  </Target>
+</Project>

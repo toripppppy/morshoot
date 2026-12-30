@@ -1,0 +1,108 @@
+using System.Collections.Generic;
+using System.Linq;
+using Morshoot.Core;
+using UnityEngine;
+
+namespace Morshoot.Game
+{
+    /// <summary>出現表のとおりに敵を出す。毎回同じ順、同じ位置に出る。</summary>
+    public sealed class EnemySpawner : MonoBehaviour
+    {
+        [SerializeField] private GameTuning _tuning;
+        [SerializeField] private Enemy _enemyPrefab;
+        [SerializeField] private EnemyShots _shots;
+        [SerializeField] private ScoreKeeper _score;
+        [SerializeField] private TextAsset _stage;
+
+        private readonly List<Enemy> _enemies = new();
+        private StageScript _script;
+        private double _elapsed;
+        private int _next;
+        private bool _bossAppeared;
+
+        /// <summary>画面にいる敵。出現した順に並ぶ。</summary>
+        public IReadOnlyList<Enemy> Enemies
+        {
+            get
+            {
+                _enemies.RemoveAll(enemy => enemy == null);
+                return _enemies;
+            }
+        }
+
+        /// <summary>出現表の敵がボスまですべて出て、画面からいなくなったら true</summary>
+        public bool IsFinished => HasAllAppeared && Enemies.Count == 0;
+
+        /// <summary>出現表の敵がボスまですべて出て、残りの撃破もすべて確定したら true。弾の着弾を待たない。</summary>
+        public bool IsWon => HasAllAppeared && Enemies.All(enemy => enemy.Target.IsDefeated);
+
+        /// <summary>出現表の最後にボスがいれば true</summary>
+        public bool HasBoss => _script.Boss != null;
+
+        private bool HasAllAppeared => _next == _script.Spawns.Count && (_script.Boss == null || _bossAppeared);
+
+        private void Awake()
+        {
+            Begin(StageScript.Parse(_stage.text));
+        }
+
+        /// <summary>出現表の最初から始める。すでに出ている敵は残る。</summary>
+        public void Begin(StageScript script)
+        {
+            _script = script;
+            _elapsed = 0;
+            _next = 0;
+            _bossAppeared = false;
+        }
+
+        private void Update()
+        {
+            _elapsed += Time.deltaTime;
+            for (; _next < _script.Spawns.Count && _script.Spawns[_next].Time <= _elapsed; _next++)
+            {
+                var spawn = _script.Spawns[_next];
+                Spawn(spawn.Letter, new Vector2(HorizontalPosition(spawn), _tuning.Field.yMax + Enemy.HalfHeight), spawn.Motion);
+            }
+
+            if (!_bossAppeared && _script.Boss is { } boss && _elapsed >= boss.Time && _next == _script.Spawns.Count && Enemies.Count == 0)
+            {
+                _bossAppeared = true;
+                SpawnBoss(boss.Letters);
+            }
+        }
+
+        /// <summary>文字を横に並べたボスを出す。</summary>
+        public Boss SpawnBoss(string letters)
+        {
+            var boss = new GameObject("Boss").AddComponent<Boss>();
+            boss.transform.SetParent(transform);
+            boss.transform.position = new Vector3(0, _tuning.Field.yMax + Enemy.HalfHeight);
+            var parts = new Enemy[letters.Length];
+            for (var i = 0; i < letters.Length; i++)
+            {
+                parts[i] = Instantiate(_enemyPrefab, boss.transform);
+                parts[i].transform.localPosition = new Vector3(StageScript.FormationOffset(i, letters.Length), 0);
+                parts[i].SpawnAsPart(letters[i], boss, _score);
+                _enemies.Add(parts[i]);
+            }
+
+            boss.Begin(_tuning, _shots, parts);
+            return boss;
+        }
+
+        /// <summary>敵を1体出す。</summary>
+        public Enemy Spawn(char letter, Vector2 position, EnemyMotion motion = EnemyMotion.Straight)
+        {
+            var enemy = Instantiate(_enemyPrefab, position, Quaternion.identity, transform);
+            enemy.Spawn(letter, motion, _shots, _score);
+            _enemies.Add(enemy);
+            return enemy;
+        }
+
+        private float HorizontalPosition(EnemySpawn spawn)
+        {
+            var field = _tuning.Field;
+            return Mathf.Lerp(field.xMin + 1, field.xMax - 1, spawn.Position) + spawn.Offset;
+        }
+    }
+}

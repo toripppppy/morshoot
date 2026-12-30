@@ -112,3 +112,10 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# 品質チェックの実行記録
+/.claude/state/
+__pycache__/
+
+# 個人用の設定
+/.claude/settings.local.json

@@ -1,0 +1,62 @@
+using Morshoot.Core;
+using UnityEngine;
+
+namespace Morshoot.Game
+{
+    /// <summary>自機の当たり判定と体力。無敵の間は点滅する。</summary>
+    [RequireComponent(typeof(LineRenderer))]
+    public sealed class PlayerBody : MonoBehaviour
+    {
+        private const float BlinkInterval = 0.1f;
+
+        [SerializeField] private GameTuning _tuning;
+        [SerializeField] private EnemySpawner _spawner;
+        [SerializeField] private EnemyShots _shots;
+
+        private LineRenderer _shape;
+
+        public Life Life { get; private set; }
+
+        private void Awake()
+        {
+            _shape = GetComponent<LineRenderer>();
+            Life = new Life(_tuning.MaxLife, _tuning.InvincibleTime);
+        }
+
+        // 自機と敵が動き、撃破が決まった後に判定する
+        private void LateUpdate()
+        {
+            // 再生中に数値を調整できるよう、毎フレーム読み直す
+            Life.InvincibleTime = _tuning.InvincibleTime;
+
+            // 勝ちが決まった後は、もう被弾しない
+            if (!_spawner.IsWon)
+            {
+                TakeHits();
+            }
+
+            _shape.enabled = !Life.IsInvincible(Time.time) || Mathf.Repeat(Time.time, 2 * BlinkInterval) < BlinkInterval;
+        }
+
+        private void TakeHits()
+        {
+            foreach (var enemy in _spawner.Enemies)
+            {
+                if (enemy.Touches(transform.position, _tuning.HitRadius))
+                {
+                    Life.TakeHit(Time.time);
+                    break;
+                }
+            }
+
+            foreach (var shot in _shots.Shots)
+            {
+                if (shot.Touches(transform.position, _tuning.HitRadius) && Life.TakeHit(Time.time))
+                {
+                    Destroy(shot.gameObject);
+                    break;
+                }
+            }
+        }
+    }
+}

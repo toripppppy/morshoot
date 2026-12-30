@@ -1,0 +1,85 @@
+using System;
+using System.Collections.Generic;
+using Morshoot.Core;
+using UnityEngine;
+
+namespace Morshoot.Game
+{
+    /// <summary>文字や符号を線で表す。大きさは縦横およそ1で、中心が原点。</summary>
+    public static class LineShapes
+    {
+        /// <summary>文字を作る線の一覧。1本の中で折り返すと線の先が歪むため、分けて描く。</summary>
+        public static Vector3[][] Letter(char letter)
+        {
+            return letter switch
+            {
+                'E' => new[] { Points(0.4f, 0.5f, -0.35f, 0.5f, -0.35f, -0.5f, 0.4f, -0.5f), Points(-0.35f, 0, 0.25f, 0) },
+                'T' => new[] { Points(-0.4f, 0.5f, 0.4f, 0.5f), Points(0, 0.5f, 0, -0.5f) },
+                'I' => new[] { Points(-0.2f, 0.5f, 0.2f, 0.5f), Points(0, 0.5f, 0, -0.5f), Points(-0.2f, -0.5f, 0.2f, -0.5f) },
+                'A' => new[] { Points(-0.4f, -0.5f, 0, 0.5f, 0.4f, -0.5f), Points(-0.24f, -0.1f, 0.24f, -0.1f) },
+                'N' => new[] { Points(-0.35f, -0.5f, -0.35f, 0.5f, 0.35f, -0.5f, 0.35f, 0.5f) },
+                'M' => new[] { Points(-0.4f, -0.5f, -0.4f, 0.5f, 0, -0.1f, 0.4f, 0.5f, 0.4f, -0.5f) },
+                'S' => new[]
+                {
+                    Points(0.35f, 0.35f, 0.2f, 0.5f, -0.2f, 0.5f, -0.35f, 0.35f, -0.35f, 0.15f, -0.2f, 0, 0.2f, 0,
+                        0.35f, -0.15f, 0.35f, -0.35f, 0.2f, -0.5f, -0.2f, -0.5f, -0.35f, -0.35f),
+                },
+                'O' => new[]
+                {
+                    Points(-0.2f, 0.5f, 0.2f, 0.5f, 0.4f, 0.3f, 0.4f, -0.3f, 0.2f, -0.5f, -0.2f, -0.5f, -0.4f, -0.3f,
+                        -0.4f, 0.3f, -0.2f, 0.5f),
+                },
+                _ => throw new ArgumentOutOfRangeException(nameof(letter), letter, "形が決まっていない文字"),
+            };
+        }
+
+        /// <summary>折れ線を、max 以下の長さのまっすぐな線に分ける。</summary>
+        public static List<(Vector3 From, Vector3 To)> Split(Vector3[][] strokes, float max)
+        {
+            var pieces = new List<(Vector3, Vector3)>();
+            foreach (var stroke in strokes)
+            {
+                for (var i = 1; i < stroke.Length; i++)
+                {
+                    var count = Mathf.CeilToInt(Vector3.Distance(stroke[i - 1], stroke[i]) / max);
+                    for (var j = 0; j < count; j++)
+                    {
+                        pieces.Add((Vector3.Lerp(stroke[i - 1], stroke[i], (float)j / count), Vector3.Lerp(stroke[i - 1], stroke[i], (float)(j + 1) / count)));
+                    }
+                }
+            }
+
+            return pieces;
+        }
+
+        /// <summary>短点は点、長点は横線。LineView.SetSymbol で描くと、短点は丸になる。</summary>
+        public static Vector3[] Symbol(MorseSymbol symbol)
+        {
+            var half = symbol == MorseSymbol.Dot ? 0.01f : 0.5f;
+            return Points(-half, 0, half, 0);
+        }
+
+        /// <summary>誤りを示す斜線</summary>
+        public static Vector3[] Slash()
+        {
+            return Points(-0.5f, -0.6f, 0.5f, 0.6f);
+        }
+
+        /// <summary>敵の弾</summary>
+        public static Vector3[] Diamond()
+        {
+            return Points(0, 0.5f, 0.5f, 0, 0, -0.5f, -0.5f, 0, 0, 0.5f);
+        }
+
+        private static Vector3[] Points(params float[] xy)
+        {
+            var points = new Vector3[xy.Length / 2];
+            for (var i = 0; i < points.Length; i++)
+            {
+                points[i] = new Vector3(xy[2 * i], xy[(2 * i) + 1]);
+            }
+
+            return points;
+        }
+    }
+}

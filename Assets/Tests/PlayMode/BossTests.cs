@@ -1,0 +1,450 @@
+using System.Collections;
+using System.Linq;
+using System.Reflection;
+using Morshoot.Core;
+using Morshoot.EditorTools;
+using Morshoot.Game;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+
+namespace Morshoot.Tests
+{
+    /// <summary>TITAN の動き、壊す順番、攻撃を、実際のシーンで確かめる。</summary>
+    public class BossTests : SteadyInputTestFixture
+    {
+        private PlayerGun _gun;
+        private PlayerBody _player;
+        private EnemySpawner _spawner;
+        private EnemyShots _shots;
+        private GameSession _session;
+        private GameTuning _tuning;
+        private MorsePerformer _performer;
+        private float _interval;
+        private GameTuning _trialTuning;
+
+        public override void TearDown()
+        {
+            Time.timeScale = 1;
+            _performer?.Dispose();
+            _performer = null;
+            Object.DestroyImmediate(_trialTuning);
+            base.TearDown();
+        }
+
+        [UnityTest]
+        public IEnumerator 左の文字から順に狙い全部壊すとクリアになる()
+        {
+            yield return LoadGame();
+            _player.enabled = false;
+            _spawner.Begin(StageScript.Parse("0 TITAN boss"));
+            _spawner.enabled = true;
+            yield return null;
+            yield return null;
+            var parts = _spawner.Enemies.ToArray();
+            Assert.That(new string(parts.Select(part => part.Letter).ToArray()), Is.EqualTo("TITAN"));
+            Assert.That(parts.Select(part => part.transform.position.x), Is.Ordered);
+
+            var boss = Object.FindAnyObjectByType<Boss>();
+            for (var i = 0; i < parts.Length; i++)
+            {
+                Assert.That(boss.OpenPart, Is.SameAs(parts[i]));
+                AimAt(parts[i]);
+                Assert.That(_session.IsOver, Is.False);
+                yield return Perform(parts[i].Letter.ToString());
+                Assert.That(parts.Count(part => part == null || part.Target.IsDefeated), Is.EqualTo(i + 1));
+            }
+
+            yield return Until(() => _session.IsOver, 5);
+            Assert.That(_session.IsCleared, Is.True);
+
+            // 消えるのはフレームの終わりで、クリアを見た瞬間にはまだ残っていることがある
+            yield return null;
+            Assert.That(Object.FindObjectsByType<Boss>(), Is.Empty);
+        }
+
+        [UnityTest]
+        public IEnumerator 一度に何打も届いても続けて次の文字を打てる()
+        {
+            yield return LoadGame();
+
+            // 1フレームの間は自機を動かせないため、当たる範囲を広げて、どの文字にも届くようにする
+            _trialTuning = Object.Instantiate(_tuning);
+            JsonUtility.FromJsonOverwrite("{\"_aimReach\":100}", _trialTuning);
+            typeof(PlayerGun).GetField("_tuning", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(_gun, _trialTuning);
+            var boss = _spawner.SpawnBoss("TITAN");
+            yield return null;
+
+            _performer = new MorsePerformer(new MorseScore("TITAN", _gun.DashThreshold / 2), _gun);
+            yield return null;
+            currentTime += 10;
+            yield return null;
+            yield return null;
+
+            Assert.That(_performer.Shots.Select(shot => shot.Result), Is.All.Not.Null.And.All.Not.EqualTo(StrikeResult.Rejected));
+            Assert.That(boss == null || boss.OpenPart == null, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator 誤入力で戻るのはその文字だけで壊した文字は戻らない()
+        {
+            yield return LoadGame();
+            var boss = _spawner.SpawnBoss("TITAN");
+            yield return null;
+            AimAt(boss.OpenPart);
+            yield return Perform("T");
+
+            // I は「・・」。1打目を当ててから誤る
+            AimAt(boss.OpenPart);
+            yield return Perform("A");
+            var parts = _spawner.Enemies.Where(part => !part.Target.IsDefeated).ToArray();
+            Assert.That(new string(parts.Select(part => part.Letter).ToArray()), Is.EqualTo("ITAN"));
+            Assert.That(parts.Select(part => part.Target.Progress), Is.All.Zero);
+            Assert.That(boss.OpenPart, Is.SameAs(parts[0]));
+        }
+
+        [UnityTest]
+        public IEnumerator 順番の来た文字にだけ当たり真下を回って全部壊せる()
+        {
+            yield return LoadGame();
+            _player.enabled = false;
+            var boss = _spawner.SpawnBoss("TITAN");
+            yield return null;
+            var parts = _spawner.Enemies.ToArray();
+
+            // 順番が来ていない右端の文字に撃っても、通り抜ける
+            AimAt(parts[4]);
+            yield return Perform("N");
+            Assert.That(parts.Select(part => part.Target.Progress), Is.All.Zero);
+
+            foreach (var part in parts)
+            {
+                Assert.That(boss.OpenPart, Is.SameAs(part));
+                AimAt(part);
+                yield return Perform(part.Letter.ToString());
+                Assert.That(part == null || part.Target.IsDefeated, Is.True, $"{part.Letter} を壊せない");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator 決めた高さで止まり文字と一緒に左右へ揺れる()
+        {
+            yield return LoadGame();
+            _shots.enabled = false;
+            var boss = _spawner.SpawnBoss("TITAN");
+            Time.timeScale = 5;
+            var start = Time.time;
+            yield return Until(() => boss.transform.position.y <= _tuning.BossStop, 20);
+            Assert.That(Time.time - start, Is.EqualTo((_tuning.Field.yMax + Enemy.HalfHeight - _tuning.BossStop) / _tuning.EnemySpeed).Within(0.3f));
+
+            var min = 0f;
+            var max = 0f;
+            var last = _spawner.Enemies[4].transform;
+            start = Time.time;
+            while (Time.time - start < _tuning.BossSwayPeriod)
+            {
+                yield return null;
+                var x = boss.transform.position.x;
+                min = Mathf.Min(min, x);
+                max = Mathf.Max(max, x);
+                Assert.That(boss.transform.position.y, Is.EqualTo(_tuning.BossStop));
+                Assert.That(last.position.x - x, Is.EqualTo(2 * StageScript.FormationSpacing).Within(0.001f));
+            }
+
+            Assert.That(max, Is.EqualTo(_tuning.BossSwayWidth).Within(0.05f));
+            Assert.That(min, Is.EqualTo(-_tuning.BossSwayWidth).Within(0.05f));
+        }
+
+        [UnityTest]
+        public IEnumerator 狙える文字から撃ち残り2文字で間隔が短くなる()
+        {
+            yield return LoadGame();
+            _player.enabled = false;
+            var boss = _spawner.SpawnBoss("TITAN");
+            boss.transform.position = new Vector3(0, _tuning.BossStop);
+            Time.timeScale = 3;
+
+            Assert.That(boss.IsAngry, Is.False);
+            yield return MeasureInterval(boss);
+            Assert.That(_interval, Is.EqualTo(_tuning.BossShotInterval).Within(0.2f));
+
+            Defeat(boss, 2);
+            Assert.That(boss.IsAngry, Is.False);
+            Defeat(boss, 1);
+            Assert.That(boss.IsAngry, Is.True);
+            yield return MeasureInterval(boss);
+            Assert.That(_interval, Is.EqualTo(_tuning.BossAngryShotInterval).Within(0.2f));
+
+            Defeat(boss, 2);
+            _shots.Clear();
+            var start = Time.time;
+            while (Time.time - start < _tuning.BossShotInterval * 1.5f)
+            {
+                yield return null;
+                Assert.That(_shots.Shots, Is.Empty, "全部壊したのに撃った");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator ボスは時間が来てもほかの敵がいなくなるまで出ない()
+        {
+            yield return LoadGame();
+            _spawner.Begin(StageScript.Parse("0 E straight 0\n0.1 TITAN boss"));
+            _spawner.enabled = true;
+            var start = Time.time;
+            yield return Until(() => Time.time - start > 0.4f, 1);
+            Assert.That(_spawner.Enemies.Count, Is.EqualTo(1));
+            Assert.That(_spawner.IsFinished, Is.False);
+
+            Object.Destroy(_spawner.Enemies[0].gameObject);
+            yield return null;
+            yield return null;
+            Assert.That(_spawner.Enemies.Count, Is.EqualTo(5));
+            Assert.That(_session.IsOver, Is.False, "ボスが出る前にクリアになった");
+        }
+
+        [UnityTest]
+        public IEnumerator ボスはほかの敵がいなくても時間になるまで出ない()
+        {
+            yield return LoadGame();
+            _spawner.Begin(StageScript.Parse("2 TITAN boss"));
+            _spawner.enabled = true;
+            var start = Time.time;
+            while (Time.time - start < 1.8f)
+            {
+                Assert.That(_spawner.Enemies, Is.Empty, "時間より早くボスが出た");
+                Assert.That(_session.IsOver, Is.False, "ボスが出る前にクリアになった");
+                yield return null;
+            }
+
+            yield return Until(() => _spawner.Enemies.Count == 5, 1);
+            Assert.That(Time.time - start, Is.EqualTo(2).Within(0.2f));
+        }
+
+        [UnityTest]
+        public IEnumerator 最後の1打を撃てば着弾の前に弾に当たっても負けない()
+        {
+            yield return LoadGame();
+            _spawner.Begin(StageScript.Parse("0 TI boss"));
+            _spawner.enabled = true;
+            yield return Until(() => _spawner.Enemies.Count == 2, 1);
+            for (var i = 0; _player.Life.Remaining > 1; i++)
+            {
+                _player.Life.TakeHit(Time.time - 1000 + (i * 100));
+            }
+
+            // まだ1文字残っている間は、勝ちにならず弾も残る
+            var boss = Object.FindAnyObjectByType<Boss>();
+            var last = _spawner.Enemies[1];
+            Defeat(boss, 1);
+            _shots.Fire(new Vector2(-3, 4));
+            yield return null;
+            yield return null;
+            Assert.That(_shots.Shots.Count, Is.EqualTo(1));
+
+            // 最後の1打と同じフレームに当たる弾と、後から届く弾
+            _shots.Fire(_player.transform.position);
+            Defeat(boss, 1);
+            for (var i = 0; i < 5; i++)
+            {
+                yield return null;
+                Assert.That(_session.IsOver, Is.False, "着弾の前に終わった");
+            }
+
+            Assert.That(_shots.Shots, Is.Empty);
+            Assert.That(_player.gameObject.activeSelf, Is.True);
+
+            foreach (var part in _spawner.Enemies)
+            {
+                part.Shatter();
+            }
+
+            Assert.That(last != null, Is.True);
+            yield return Until(() => _session.IsOver, 1);
+            Assert.That(_session.IsCleared, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator 最後の1打と同時に弾や敵に触れても体力は減らない()
+        {
+            yield return LoadGame();
+            _spawner.Begin(StageScript.Parse("0 T boss"));
+            _spawner.enabled = true;
+            yield return Until(() => _spawner.Enemies.Count == 1, 1);
+            var boss = Object.FindAnyObjectByType<Boss>();
+
+            _shots.Fire(_player.transform.position);
+            boss.transform.position = _player.transform.position;
+            Defeat(boss, 1);
+            for (var i = 0; i < 5; i++)
+            {
+                yield return null;
+                Assert.That(_player.Life.Remaining, Is.EqualTo(_tuning.MaxLife));
+            }
+
+            Assert.That(_shots.Shots, Is.Empty);
+        }
+
+        [UnityTest]
+        public IEnumerator ボスを倒すとスローで白とグレーが入れ替わり散りきってから結果が出る()
+        {
+            yield return LoadGame();
+            _spawner.Begin(StageScript.Parse("0 TI boss"));
+            _spawner.enabled = true;
+            yield return Until(() => _spawner.Enemies.Count == 2, 1);
+            var camera = Camera.main;
+            var ship = _gun.GetComponent<LineRenderer>();
+            var gray = camera.backgroundColor;
+            var boss = Object.FindAnyObjectByType<Boss>();
+            var parts = _spawner.Enemies.ToArray();
+
+            // 最後の1文字より前では、始まらない
+            Defeat(boss, 1);
+            parts[0].Shatter();
+            yield return null;
+            yield return null;
+            Assert.That(Time.timeScale, Is.EqualTo(1));
+            Assert.That(camera.backgroundColor, Is.EqualTo(gray));
+
+            // 最後の1打を撃っても、弾が当たるまでは始まらない
+            Defeat(boss, 1);
+            for (var i = 0; i < 5; i++)
+            {
+                yield return null;
+                Assert.That(Time.timeScale, Is.EqualTo(1), "着弾の前にスローになった");
+                Assert.That(camera.backgroundColor, Is.EqualTo(gray), "着弾の前に反転した");
+            }
+
+            parts[1].Shatter();
+            yield return null;
+            yield return null;
+            yield return null;
+            var start = Time.time;
+            Assert.That(Time.timeScale, Is.EqualTo(_tuning.FinaleSpeed));
+            Assert.That(camera.backgroundColor.r, Is.EqualTo(1).Within(0.02f), "背景が白くない");
+            Assert.That(ship.startColor.r, Is.EqualTo(gray.r).Within(0.02f), "白い線がグレーになっていない");
+            var status = Object.FindObjectsByType<UnityEngine.UI.Text>().Single(text => text.name == "Status");
+            Assert.That(status.color.r, Is.EqualTo(gray.r).Within(0.02f), "白い文字が背景に溶けている");
+            Assert.That(_session.IsOver, Is.False, "散る前に結果が出た");
+
+            // 散りながら、少しずつ元に戻る
+            var last = camera.backgroundColor.r;
+            var halfway = false;
+            while (!_session.IsOver && Time.time - start < 5)
+            {
+                Assert.That(camera.backgroundColor.r, Is.LessThanOrEqualTo(last + 0.001f), "途中で反転に戻った");
+                last = camera.backgroundColor.r;
+                halfway |= last > gray.r + 0.2f && last < 0.8f;
+                yield return null;
+            }
+
+            Assert.That(halfway, Is.True, "徐々に戻っていない");
+            Assert.That(_session.IsCleared, Is.True);
+            Assert.That(Time.time - start, Is.EqualTo(_tuning.ShatterTime).Within(0.1f));
+            Assert.That(Time.timeScale, Is.EqualTo(1));
+            Assert.That(camera.backgroundColor, Is.EqualTo(gray));
+            Assert.That(ship.startColor, Is.EqualTo(Color.white));
+            Assert.That(status.color, Is.EqualTo(Color.white));
+            yield return null;
+            Assert.That(Object.FindObjectsByType<DefeatEffect>(), Is.Empty, "破片が残っているうちに結果が出た");
+        }
+
+        [UnityTest]
+        public IEnumerator ボスの演出の途中でシーンを離れてもスローのままにならない()
+        {
+            yield return LoadGame();
+            _spawner.Begin(StageScript.Parse("0 T boss"));
+            _spawner.enabled = true;
+            yield return Until(() => _spawner.Enemies.Count == 1, 1);
+            var part = _spawner.Enemies[0];
+            Defeat(Object.FindAnyObjectByType<Boss>(), 1);
+            part.Shatter();
+            yield return null;
+            yield return null;
+            yield return null;
+            Assert.That(Time.timeScale, Is.LessThan(1));
+
+            yield return LoadGame();
+            Assert.That(Time.timeScale, Is.EqualTo(1));
+        }
+
+        /// <summary>弾が2発出るのを待ち、その間隔を _interval に入れる。1発目は狙える文字から出たことも確かめる。</summary>
+        private IEnumerator MeasureInterval(Boss boss)
+        {
+            _shots.Clear();
+            yield return null;
+            yield return Until(() => _shots.Shots.Count > 0, 5);
+            var first = Time.time;
+            var from = (Vector2)_shots.Shots[0].transform.position;
+            Assert.That(Vector2.Distance(from, boss.OpenPart.transform.position), Is.LessThan(0.5f));
+
+            _shots.Clear();
+            yield return null;
+            yield return Until(() => _shots.Shots.Count > 0, 5);
+            _interval = Time.time - first;
+        }
+
+        /// <summary>自機を真下に合わせる。</summary>
+        private void AimAt(Enemy enemy)
+        {
+            _gun.transform.position = new Vector3(enemy.transform.position.x, _gun.transform.position.y);
+        }
+
+        private static void Defeat(Boss boss, int count)
+        {
+            for (var i = 0; i < count; i++)
+            {
+                var target = boss.OpenPart.Target;
+                foreach (var symbol in target.Code)
+                {
+                    target.Strike(symbol);
+                }
+            }
+        }
+
+        private static IEnumerator Until(System.Func<bool> condition, float seconds)
+        {
+            var start = Time.time;
+            while (!condition())
+            {
+                Assert.That(Time.time - start, Is.LessThan(seconds), "時間内に起きなかった");
+                yield return null;
+            }
+        }
+
+        private IEnumerator Perform(string text)
+        {
+            _performer = new MorsePerformer(new MorseScore(text, _gun.DashThreshold / 2), _gun);
+            for (var i = 0; i < 1000 && !_performer.IsFinished; i++)
+            {
+                currentTime += 0.01;
+                yield return null;
+            }
+
+            Assert.That(_performer.IsFinished, Is.True);
+            yield return null;
+            _performer.Dispose();
+            _performer = null;
+        }
+
+        private IEnumerator LoadGame()
+        {
+            yield return SceneManager.LoadSceneAsync(0);
+            yield return null;
+            _gun = Object.FindAnyObjectByType<PlayerGun>();
+            _player = Object.FindAnyObjectByType<PlayerBody>();
+            _spawner = Object.FindAnyObjectByType<EnemySpawner>();
+            _shots = Object.FindAnyObjectByType<EnemyShots>();
+            _session = Object.FindAnyObjectByType<GameSession>();
+            _tuning = Resources.FindObjectsOfTypeAll<GameTuning>().Single();
+            _spawner.enabled = false;
+            foreach (var enemy in _spawner.Enemies)
+            {
+                Object.Destroy(enemy.gameObject);
+            }
+
+            yield return null;
+        }
+    }
+}

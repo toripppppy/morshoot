@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 29a908674ddbd4f89b496f9cdecf4e96, type: 3}
+  m_Name: GameTuning
+  m_EditorClassIdentifier: Morshoot.Game::Morshoot.Game.GameTuning
+  _fieldSize: {x: 9, y: 12}
+  _playerSpeed: 6
+  _playerRadius: 0.35
+  _hitRadius: 0.2
+  _maxLife: 3
+  _invincibleTime: 1.5
+  _dashThreshold: 0.15
+  _errorLockout: 0
+  _bulletFlightTime: 0.5
+  _keyedCodeLinger: 0.4
+  _aimReach: 0.7
+  _toneFrequency: 600
+  _toneVolume: 0.25
+  _minToneTime: 0.04
+  _enemySpeed: 2
+  _weaveWidth: 1
+  _weavePeriod: 4
+  _shatterTime: 0.7
+  _shatterDistance: 2
+  _finaleSpeed: 0.25
+  _shakeTime: 0.3
+  _shakeDistance: 0.25
+  _shooterDepth: 2
+  _shooterStay: 6
+  _shotInterval: 1.8
+  _shotSpeed: 3
+  _shotRadius: 0.15
+  _bossDepth: 2.5
+  _bossSwayWidth: 1.2
+  _bossSwayPeriod: 8
+  _bossShotInterval: 2.4
+  _bossAngryShotInterval: 1.4
+  _bossAngryParts: 2
+  _defeatsToMaster: 3
+  _memoryBonus: 1.5
+  _pointsPerSymbol: 100
+  _comboPerMultiplier: 10
+  _maxMultiplier: 5

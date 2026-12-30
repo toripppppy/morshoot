@@ -1,0 +1,7 @@
+{
+    "name": "Morshoot.Editor",
+    "rootNamespace": "Morshoot.EditorTools",
+    "references": ["Morshoot.Core", "Morshoot.Game", "Unity.InputSystem", "Unity.Pipeline", "Unity.Pipeline.Attributes"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false
+}

@@ -1,0 +1,89 @@
+# 秒 文字 動き 左右の位置(0が左端、1が右端)。仕様: docs/core/04-stage-and-progression.md
+# 動きは straight(直進)、weave(蛇行)、shooter(上部で止まって撃つ)。2文字以上を続けて書くと、横一列の隊列になる。
+# 最後の行の boss はボス。ほかの敵がいなくなるまで待ってから出る。
+
+# 区間1: E T
+1     E     straight  0.5
+6     T     straight  0.5
+10    E     straight  0.3
+12    T     straight  0.7
+14    E     straight  0.6
+16    E     straight  0.3
+18    T     straight  0.5
+# ここ(8体目)から、新しい文字の前後3秒を除いて、約1.2秒おきに出す
+20    T     straight  0.2
+21.3  E     straight  0.7
+22.5  E     straight  0.4
+23.7  T     straight  0.8
+24.9  T     straight  0.3
+26.1  E     straight  0.6
+27.3  T     straight  0.3
+
+# 区間2: I A N を追加
+31    I     straight  0.5
+34    I     straight  0.3
+35.2  E     straight  0.7
+36.4  I     weave     0.5
+37.6  T     straight  0.2
+38.8  E     straight  0.8
+42    A     straight  0.5
+45    A     straight  0.3
+46.2  T     straight  0.7
+47.4  A     weave     0.5
+48.6  I     straight  0.8
+49.8  E     straight  0.2
+53    N     straight  0.5
+56    N     straight  0.7
+57.2  A     straight  0.3
+58.4  I     weave     0.6
+59.6  N     weave     0.4
+60.8  E     straight  0.8
+61.9  A     straight  0.2
+63    N     straight  0.6
+
+# 区間3: M S O を追加
+67    M     straight  0.5
+70    M     straight  0.3
+71.2  T     straight  0.7
+72.4  N     weave     0.5
+73.6  A     straight  0.8
+74.9  M     straight  0.2
+78    S     straight  0.5
+81    S     straight  0.7
+82.2  I     straight  0.3
+83.4  E     weave     0.5
+84.6  M     straight  0.8
+85.9  S     straight  0.2
+89    O     straight  0.5
+92    O     straight  0.3
+93.2  S     weave     0.6
+94.4  M     straight  0.2
+95.6  O     straight  0.7
+97.5  T     shooter   0
+
+# 区間4: 全8文字と、単語の隊列
+101   SOS   straight  0.5
+103.5 E     straight  0.3
+104.7 T     straight  0.7
+106   A     straight  0.2
+107.1 N     straight  0.8
+108.3 I     weave     0.5
+110   M     shooter   0
+111.2 E     straight  0.7
+112.4 A     straight  0.4
+114   TEAM  straight  0.5
+116.5 N     straight  0.5
+118   S     shooter   1
+119.2 O     weave     0.3
+120.6 I     straight  0.6
+121.8 M     straight  0.2
+123   T     straight  0.5
+124   E     straight  0.2
+125   A     straight  0.7
+127   TIME  weave     0.5
+129.5 O     straight  0.3
+130.7 N     straight  0.7
+133   SOS   straight  0.5
+
+# ボス
+135   TITAN boss
