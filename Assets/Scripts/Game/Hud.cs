@@ -15,6 +15,9 @@ namespace Morshoot.Game
         [SerializeField] private Text _message;
         [SerializeField] private Text _codeTable;
 
+        // 結果の文字を読めるよう、残った敵や自機を暗く沈める幕
+        [SerializeField] private Image _backdrop;
+
         private void Awake()
         {
             // 縦長の画面でもプレイ領域の下に収まるよう、3文字ずつ並べる
@@ -27,6 +30,7 @@ namespace Morshoot.Game
         {
             // 結果に重なって読めなくなるため、終わったら消す
             _status.text = _session.IsOver ? "" : $"SCORE\n{_score.Score.Points}\n\nCOMBO  {_score.Score.Combo}\nx{_score.Multiplier}\n\nLIFE  {_player.Life.Remaining}";
+            _backdrop.enabled = _session.IsOver;
             _message.text = _session.IsOver ? Result() : "";
         }
 

@@ -252,6 +252,41 @@ namespace Morshoot.Tests
         }
 
         [UnityTest]
+        public IEnumerator 終わると戦場は暗い幕に隠れ結果と符号表は幕の手前に出る([Values] bool cleared)
+        {
+            yield return LoadGame();
+            var backdrop = Object.FindAnyObjectByType<Hud>().GetComponentInChildren<Image>();
+            yield return null;
+            Assert.That(backdrop.enabled, Is.False, "プレイ中に幕が出ている");
+
+            if (cleared)
+            {
+                _spawner.Begin(StageScript.Parse(""));
+            }
+            else
+            {
+                for (var i = 0; !_player.Life.IsGone; i++)
+                {
+                    _player.Life.TakeHit(Time.time + (i * 100));
+                }
+            }
+
+            yield return null;
+            yield return null;
+            Assert.That(_session.IsCleared, Is.EqualTo(cleared));
+            Assert.That(backdrop.enabled, Is.True);
+            Assert.That(backdrop.color.a, Is.InRange(0.8f, 1f));
+            Assert.That(backdrop.color.maxColorComponent, Is.LessThan(0.1f));
+
+            var canvas = (RectTransform)backdrop.canvas.transform;
+            Assert.That(backdrop.rectTransform.rect.size, Is.EqualTo(canvas.rect.size), "画面の全体を覆っていない");
+            foreach (var text in Object.FindObjectsByType<Text>())
+            {
+                Assert.That(text.transform.GetSiblingIndex(), Is.GreaterThan(backdrop.transform.GetSiblingIndex()), $"{text.name} が幕に隠れている");
+            }
+        }
+
+        [UnityTest]
         public IEnumerator 誤りがなければNONEと出て全文字を誤っても画面に収まる()
         {
             yield return LoadGame();
