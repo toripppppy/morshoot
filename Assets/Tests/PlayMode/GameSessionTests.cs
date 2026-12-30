@@ -382,7 +382,13 @@ namespace Morshoot.Tests
             Assert.That(backdrop.rectTransform.rect.size, Is.EqualTo(canvas.rect.size), "画面の全体を覆っていない");
             foreach (var text in Object.FindObjectsByType<Text>())
             {
-                Assert.That(text.transform.GetSiblingIndex(), Is.GreaterThan(backdrop.transform.GetSiblingIndex()), $"{text.name} が幕に隠れている");
+                var top = text.transform;
+                while (top.parent != backdrop.transform.parent)
+                {
+                    top = top.parent;
+                }
+
+                Assert.That(top.GetSiblingIndex(), Is.GreaterThan(backdrop.transform.GetSiblingIndex()), $"{text.name} が幕に隠れている");
             }
         }
 
@@ -405,7 +411,14 @@ namespace Morshoot.Tests
             yield return null;
             var message = Object.FindObjectsByType<Text>().Single(text => text.text.Contains("STAGE CLEAR"));
             Assert.That(message.text, Does.Contain("O  ---  x100"));
+            Assert.That(message.text, Does.Not.Contain("D  -..  x100"), "9文字目まで出ている");
             Assert.That(message.preferredHeight, Is.LessThanOrEqualTo(message.rectTransform.rect.height));
+
+            // 符号表では最後の文字でも、一番多く誤れば先頭に出る
+            Miss(keeper, 'Z', 1);
+            yield return null;
+            yield return null;
+            Assert.That(message.text, Does.Contain("MISTAKES\nZ  --..  x101\nE  .  x100"));
         }
 
         private static void Miss(ScoreKeeper keeper, char letter, int count)

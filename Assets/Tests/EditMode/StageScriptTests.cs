@@ -11,6 +11,8 @@ namespace Morshoot.Tests
 {
     public class StageScriptTests
     {
+        private const string FirstLetters = "ETIANMSO";
+
         [Test]
         public void 行ごとに出現を読みコメントと空行は飛ばす()
         {
@@ -30,6 +32,21 @@ namespace Morshoot.Tests
             Assert.That(spawns.Select(s => s.Time), Is.All.EqualTo(2));
             const float gap = StageScript.FormationSpacing;
             Assert.That(spawns.Select(s => s.Offset), Is.EqualTo(new[] { -gap, 0, gap, -gap / 2, gap / 2 }).Within(0.0001f));
+        }
+
+        [Test]
+        public void 隣に文字が並ぶのは単語の隊列だけ()
+        {
+            var spawns = StageScript.Parse("1 E straight 0.5\n2 SOS straight 0.5\n3 TITAN boss").Spawns;
+
+            Assert.That(spawns.Select(s => s.IsInFormation), Is.EqualTo(new[] { false, true, true, true }));
+        }
+
+        [Test]
+        public void 出る文字にはボスの文字も入り重複しない()
+        {
+            Assert.That(StageScript.Parse("1 E straight 0.5\n2 SOS straight 0.5\n3 TITAN boss").Letters, Is.EquivalentTo("ESOTIAN"));
+            Assert.That(StageScript.Parse("1 E straight 0.5").Letters, Is.EqualTo("E"));
         }
 
         [Test]
@@ -55,13 +72,13 @@ namespace Morshoot.Tests
         }
 
         [TestCase("1 E boss 0.5")]
-        [TestCase("1 TIX boss")]
+        [TestCase("1 TI5 boss")]
         [TestCase("0.5 E boss")]
         [TestCase("1 E straight")]
         [TestCase("1 E straight 0.5 0.5")]
         [TestCase("-1 E straight 0.5")]
         [TestCase("NaN E straight 0.5")]
-        [TestCase("1 X straight 0.5")]
+        [TestCase("1 5 straight 0.5")]
         [TestCase("1 e straight 0.5")]
         [TestCase("1 E zigzag 0.5")]
         [TestCase("1 E 1 0.5")]
@@ -111,7 +128,7 @@ namespace Morshoot.Tests
         public void 新しい文字は直進で単独で出る()
         {
             var spawns = Stage().Spawns;
-            foreach (var letter in MorseCode.Letters)
+            foreach (var letter in FirstLetters)
             {
                 var first = spawns.First(s => s.Letter == letter);
                 Assert.That(first.Motion, Is.EqualTo(EnemyMotion.Straight), $"{letter}");
@@ -129,7 +146,7 @@ namespace Morshoot.Tests
             }
 
             Assert.That(spawns[7].Time, Is.EqualTo(20));
-            var newLetters = MorseCode.Letters.Select(letter => spawns.First(s => s.Letter == letter).Time).ToArray();
+            var newLetters = FirstLetters.Select(letter => spawns.First(s => s.Letter == letter).Time).ToArray();
             var checkedCount = 0;
             for (var i = 8; i < spawns.Count; i++)
             {

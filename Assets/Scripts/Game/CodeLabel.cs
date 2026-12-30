@@ -23,12 +23,16 @@ namespace Morshoot.Game
         private Func<bool> _hidesCode;
         private GameTuning _tuning;
 
+        // 幅を収めるための縮小。1なら元の大きさ
+        private float _fit = 1;
+
         // 赤く見せている、誤った1打
         private int _mistakeAt = -1;
         private float _mistakeUntil;
         private LineRenderer _received;
 
-        public void Show(CodedTarget target, Func<bool> hidesCode, GameTuning tuning)
+        /// <summary>生成の直後に、1回だけ呼ぶ。maxWidth を超える長い符号は、形を保って縮める。</summary>
+        public void Show(CodedTarget target, Func<bool> hidesCode, GameTuning tuning, float maxWidth)
         {
             _tuning = tuning;
             target.Rejected += OnRejected;
@@ -40,11 +44,12 @@ namespace Morshoot.Game
                 width += Width(symbol) + _gap;
             }
 
-            var x = -width / 2;
+            _fit = Mathf.Min(1, maxWidth / width);
+            var x = -width * _fit / 2;
             foreach (var symbol in target.Code)
             {
                 _symbols.Add(AddSymbol(symbol, x));
-                x += Width(symbol) + _gap;
+                x += Width(symbol) + (_gap * _fit);
             }
         }
 
@@ -109,13 +114,14 @@ namespace Morshoot.Game
             var line = Instantiate(_symbolPrefab, transform);
             line.SetSymbol(symbol);
             line.transform.localPosition = new Vector3(left + (Width(symbol) / 2), 0);
-            line.transform.localScale = Vector3.one * _scale;
+            line.transform.localScale = Vector3.one * (_scale * _fit);
+            line.widthMultiplier *= _fit;
             return line;
         }
 
         private float Width(MorseSymbol symbol)
         {
-            return _symbolPrefab.SymbolWidth(symbol, _scale);
+            return _symbolPrefab.SymbolWidth(symbol, _scale) * _fit;
         }
     }
 }

@@ -66,7 +66,7 @@ namespace Morshoot.Tests
 
         [TestCase("", 0.1, 0, 0)]
         [TestCase("  ", 0.1, 0, 0)]
-        [TestCase("TIX", 0.1, 0, 0)]
+        [TestCase("TI5", 0.1, 0, 0)]
         [TestCase("E", 0, 0, 0)]
         [TestCase("E", double.NaN, 0, 0)]
         [TestCase("E", 0.1, 1, 0)]

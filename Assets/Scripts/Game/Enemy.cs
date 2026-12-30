@@ -9,6 +9,9 @@ namespace Morshoot.Game
         /// <summary>文字の中心から上下の端までの長さ</summary>
         public const float HalfHeight = 0.5f;
 
+        /// <summary>隣の文字の符号とつながって見えないよう、隊列の間隔より狭くする。区切りは、符号の中の隙間より広く取る。</summary>
+        private const float FormationCodeWidth = StageScript.FormationSpacing - 0.28f;
+
         private const float HalfWidth = 0.4f;
 
         [SerializeField] private GameTuning _tuning;
@@ -49,21 +52,21 @@ namespace Morshoot.Game
         }
 
         /// <summary>生成の直後に、1回だけ呼ぶ。</summary>
-        public void Spawn(char letter, EnemyMotion motion, EnemyShots shots, ScoreKeeper score)
+        public void Spawn(char letter, EnemyMotion motion, EnemyShots shots, ScoreKeeper score, bool isInFormation)
         {
             _motion = motion;
             _shots = shots;
-            Show(letter, score);
+            Show(letter, score, isInFormation);
         }
 
         /// <summary>生成の直後に、Spawn の代わりに1回だけ呼ぶ。自分では動かず、ボスに付いて動く。</summary>
         public void SpawnAsPart(char letter, Boss boss, ScoreKeeper score)
         {
             _boss = boss;
-            Show(letter, score);
+            Show(letter, score, true);
         }
 
-        private void Show(char letter, ScoreKeeper score)
+        private void Show(char letter, ScoreKeeper score, bool isInFormation)
         {
             if (!MorseCode.TryGet(letter, out var code))
             {
@@ -77,7 +80,7 @@ namespace Morshoot.Game
                 Instantiate(_strokePrefab, transform).SetShape(stroke);
             }
 
-            _label.Show(Target, () => score.HidesCode(Target), _tuning);
+            _label.Show(Target, () => score.HidesCode(Target), _tuning, isInFormation ? FormationCodeWidth : float.PositiveInfinity);
         }
 
         /// <summary>最後の弾が着弾したとき、弾から呼ばれる。</summary>

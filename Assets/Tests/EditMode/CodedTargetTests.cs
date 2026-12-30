@@ -96,6 +96,20 @@ namespace Morshoot.Tests
         }
 
         [Test]
+        public void 二十六文字のどれも符号どおりに打つと最後の1打で撃破できる()
+        {
+            foreach (var letter in MorseCode.Letters)
+            {
+                MorseCode.TryGet(letter, out var code);
+                var target = new CodedTarget(code);
+                var results = code.Select(target.Strike).ToArray();
+
+                Assert.That(results.Take(code.Count - 1), Is.All.EqualTo(StrikeResult.Hit), $"{letter}");
+                Assert.That(results.Last(), Is.EqualTo(StrikeResult.Defeated), $"{letter}");
+            }
+        }
+
+        [Test]
         public void 誤ると打った符号とそれまでに正しかった数を知らせる()
         {
             var target = new CodedTarget(new[] { Dot, Dash });

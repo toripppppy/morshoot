@@ -39,6 +39,9 @@ namespace Morshoot.Game
         /// <summary>出現表の最後にボスがいれば true</summary>
         public bool HasBoss => _script.Boss != null;
 
+        /// <summary>出現表に出る文字</summary>
+        public IEnumerable<char> Letters => _script.Letters;
+
         private bool HasAllAppeared => _next == _script.Spawns.Count && (_script.Boss == null || _bossAppeared);
 
         private void Awake()
@@ -61,7 +64,7 @@ namespace Morshoot.Game
             for (; _next < _script.Spawns.Count && _script.Spawns[_next].Time <= _elapsed; _next++)
             {
                 var spawn = _script.Spawns[_next];
-                Spawn(spawn.Letter, new Vector2(HorizontalPosition(spawn), _tuning.Field.yMax + Enemy.HalfHeight), spawn.Motion);
+                Spawn(spawn.Letter, new Vector2(HorizontalPosition(spawn), _tuning.Field.yMax + Enemy.HalfHeight), spawn.Motion, spawn.IsInFormation);
             }
 
             if (!_bossAppeared && _script.Boss is { } boss && _elapsed >= boss.Time && _next == _script.Spawns.Count && Enemies.Count == 0)
@@ -90,11 +93,11 @@ namespace Morshoot.Game
             return boss;
         }
 
-        /// <summary>敵を1体出す。</summary>
-        public Enemy Spawn(char letter, Vector2 position, EnemyMotion motion = EnemyMotion.Straight)
+        /// <summary>敵を1体出す。隣に別の文字が並ぶなら、isInFormation を true にする。</summary>
+        public Enemy Spawn(char letter, Vector2 position, EnemyMotion motion = EnemyMotion.Straight, bool isInFormation = false)
         {
             var enemy = Instantiate(_enemyPrefab, position, Quaternion.identity, transform);
-            enemy.Spawn(letter, motion, _shots, _score);
+            enemy.Spawn(letter, motion, _shots, _score, isInFormation);
             _enemies.Add(enemy);
             return enemy;
         }

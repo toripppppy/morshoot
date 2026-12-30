@@ -20,13 +20,14 @@ namespace Morshoot.Core
     /// <summary>敵1体の出現</summary>
     public readonly struct EnemySpawn
     {
-        public EnemySpawn(double time, char letter, EnemyMotion motion, float position, float offset)
+        public EnemySpawn(double time, char letter, EnemyMotion motion, float position, float offset, bool isInFormation = false)
         {
             Time = time;
             Letter = letter;
             Motion = motion;
             Position = position;
             Offset = offset;
+            IsInFormation = isInFormation;
         }
 
         /// <summary>ステージの開始からの秒数</summary>
@@ -41,6 +42,9 @@ namespace Morshoot.Core
 
         /// <summary>単語の隊列の中で、中心から左右にずれる距離</summary>
         public float Offset { get; }
+
+        /// <summary>隣に別の文字が並ぶ、単語の隊列の1文字なら true</summary>
+        public bool IsInFormation { get; }
     }
 
     /// <summary>ステージの最後に出るボス</summary>
@@ -80,6 +84,9 @@ namespace Morshoot.Core
 
         /// <summary>いなければ null</summary>
         public BossSpawn? Boss { get; }
+
+        /// <summary>ボスを含めて、このステージに出る文字</summary>
+        public IEnumerable<char> Letters => Spawns.Select(spawn => spawn.Letter).Concat(Boss?.Letters ?? "").Distinct();
 
         /// <summary>隊列の文字が、中心から左右にずれる距離</summary>
         public static float FormationOffset(int index, int count)
@@ -127,7 +134,7 @@ namespace Morshoot.Core
             var letters = ParseLetters(words[1], line);
             for (var i = 0; i < letters.Length; i++)
             {
-                spawns.Add(new EnemySpawn(time, letters[i], motion, (float)position, FormationOffset(i, letters.Length)));
+                spawns.Add(new EnemySpawn(time, letters[i], motion, (float)position, FormationOffset(i, letters.Length), letters.Length > 1));
             }
         }
 

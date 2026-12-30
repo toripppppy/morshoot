@@ -1065,6 +1065,28 @@ namespace Morshoot.Tests
         }
 
         [UnityTest]
+        public IEnumerator 隊列とボスの長い符号は隣の文字と区切って見える幅に縮む()
+        {
+            yield return LoadGame();
+            _spawner.Begin(StageScript.Parse("0 OYJQ straight 0.5"));
+            _spawner.enabled = true;
+            yield return null;
+            yield return null;
+            _spawner.enabled = false;
+            var row = _spawner.Enemies.ToArray();
+            Assert.That(row.Length, Is.EqualTo(4));
+            AssertCodesApart(row);
+
+            var boss = _spawner.SpawnBoss("QJYO");
+            AssertCodesApart(boss.GetComponentsInChildren<Enemy>());
+
+            // 1体で出る敵は、読みやすいよう縮めない
+            var alone = CodeBounds(_spawner.Spawn('J', Vector2.zero));
+            Assert.That(alone.size.x, Is.GreaterThan(StageScript.FormationSpacing));
+            Assert.That(CodeBounds(row[2]).size.y, Is.LessThan(alone.size.y), "太さが縮んでいない");
+        }
+
+        [UnityTest]
         public IEnumerator 符号表のどの文字でも敵を出せる()
         {
             yield return LoadGame();
@@ -1196,6 +1218,30 @@ namespace Morshoot.Tests
         private static LineRenderer[] KeyedLines()
         {
             return Object.FindAnyObjectByType<KeyedCodeView>().GetComponentsInChildren<LineRenderer>();
+        }
+
+        private static void AssertCodesApart(Enemy[] row)
+        {
+            for (var i = 1; i < row.Length; i++)
+            {
+                var lines = row[i].GetComponentInChildren<CodeLabel>().GetComponentsInChildren<LineRenderer>();
+                var inside = lines[1].bounds.min.x - lines[0].bounds.max.x;
+                var between = CodeBounds(row[i]).min.x - CodeBounds(row[i - 1]).max.x;
+                Assert.That(between, Is.GreaterThan(Mathf.Max(0.15f, inside * 2)), $"{row[i - 1].Letter} と {row[i].Letter} の符号がつながっている");
+            }
+        }
+
+        /// <summary>敵の下の符号が、実際に描かれる範囲</summary>
+        private static Bounds CodeBounds(Enemy enemy)
+        {
+            var lines = enemy.GetComponentInChildren<CodeLabel>().GetComponentsInChildren<LineRenderer>();
+            var bounds = lines[0].bounds;
+            foreach (var line in lines)
+            {
+                bounds.Encapsulate(line.bounds);
+            }
+
+            return bounds;
         }
 
         private static float Length(LineRenderer line)

@@ -14,6 +14,24 @@ namespace Morshoot.Tests
         [TestCase('M', "--")]
         [TestCase('S', "...")]
         [TestCase('O', "---")]
+        [TestCase('D', "-..")]
+        [TestCase('K', "-.-")]
+        [TestCase('R', ".-.")]
+        [TestCase('U', "..-")]
+        [TestCase('F', "..-.")]
+        [TestCase('G', "--.")]
+        [TestCase('H', "....")]
+        [TestCase('L', ".-..")]
+        [TestCase('W', ".--")]
+        [TestCase('B', "-...")]
+        [TestCase('C', "-.-.")]
+        [TestCase('P', ".--.")]
+        [TestCase('V', "...-")]
+        [TestCase('Y', "-.--")]
+        [TestCase('J', ".---")]
+        [TestCase('Q', "--.-")]
+        [TestCase('X', "-..-")]
+        [TestCase('Z', "--..")]
         public void 符号が国際モールス符号と一致する(char letter, string expected)
         {
             Assert.That(MorseCode.TryGet(letter, out var symbols), Is.True);
@@ -23,20 +41,20 @@ namespace Morshoot.Tests
         }
 
         [Test]
-        public void 試作の文字は8文字だけ()
+        public void 文字はAからZの26文字だけ()
         {
             var found = Enumerable.Range(0, char.MaxValue)
                 .Select(i => (char)i)
                 .Where(c => MorseCode.TryGet(c, out _));
 
-            Assert.That(found, Is.EquivalentTo("ETIANMSO"));
-            Assert.That(MorseCode.Letters, Is.EquivalentTo("ETIANMSO"));
+            Assert.That(found, Is.EquivalentTo("ABCDEFGHIJKLMNOPQRSTUVWXYZ"));
+            Assert.That(MorseCode.Letters, Is.EquivalentTo("ABCDEFGHIJKLMNOPQRSTUVWXYZ"));
         }
 
         [Test]
         public void 表にない文字は見つからない()
         {
-            Assert.That(MorseCode.TryGet('Z', out _), Is.False);
+            Assert.That(MorseCode.TryGet('1', out _), Is.False);
         }
     }
 }
