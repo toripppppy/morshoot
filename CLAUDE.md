@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Morshoot は、文字の姿をした敵を、その文字のモールス符号を打って倒す縦スクロールシューティング。Unity 6000.7.1f1(URP 2D、Input System)で、対象は PC と WebGL。
 
-いまは試作の途中で、判定のロジックと、文字の敵を符号で倒せる画面(`Assets/Scenes/Prototype.unity`)がある。コードを追加したら、このファイルの構成も更新する。
+タイトル、ステージ選択、全10ステージ、チュートリアルまで実装した。いまはユーザーが遊んで確かめる段階。起動すると `Assets/Scenes/Menu.unity`(タイトルとステージ選択)が開き、選んだステージを `Assets/Scenes/Game.unity` で遊ぶ。コードを追加したら、このファイルの構成も更新する。
 
 ## 引き継ぎメモ
 
@@ -76,7 +76,8 @@ unity command build run --target WebGL --output-path Builds/WebGL --confirm true
 | `Assets/Scripts/Game/`(`Morshoot.Game`) | 入力、表示、動き。判定は Core に任せる |
 | `Assets/Scripts/Editor/`(`Morshoot.Editor`) | 開発用コマンド。Unity CLI から `unity command tune`、`unity command morse play` として使う |
 | `Assets/Settings/GameTuning.asset` | 遊びながら調整する数値 |
-| `Assets/Settings/Stage1.txt` | ステージの出現表とボス |
+| `Assets/Settings/Stage1.txt`〜`Stage10.txt` | ステージの出現表、倍率、ボス |
+| `Assets/Settings/StageList.asset` | 遊べるステージの一覧。出現表を STAGE 1 から順に並べる |
 | `Assets/Tests/EditMode/`、`Assets/Tests/PlayMode/` | テスト |
 | `tools/check.py` | 品質チェック。Claude、reviewer、フックが共通で使う |
 | `tools/test-baseline.json` | 実行されたテストの一覧。`check.py` が合格時に更新する。手で編集せず、コミットに含める |
@@ -89,7 +90,7 @@ unity command build run --target WebGL --output-path Builds/WebGL --confirm true
 複数の仕様にまたがる前提で、コードの構成を決めるときに守る。
 
 - **符号を持つ標的**: 雑魚、ボスの文字、障壁、撃てる弾は、同じ「符号を持つ標的」として扱う。標的選びと正誤判定の処理は1つにする。
-- **ボス**: 部位、攻撃、段階の組み合わせで表す。部位は親の動きに追従する。将来の「文字のゴーレム」のために変化の余地を残すが、試作では作り込まない。
+- **ボス**: 部位、攻撃、段階の組み合わせで表す。部位は親の動きに追従する。将来の「文字のゴーレム」のために変化の余地を残すが、いまは作り込まない。
 - **正誤の確定は発射時**: 弾の着弾は見た目の処理。最後の1打を撃った時点で、敵を標的から外す。
 - **打鍵の長さ**: フレーム数ではなく、入力の発生時刻で測る。
 - **調整する数値**: 1つの設定アセットに集める。
@@ -97,4 +98,4 @@ unity command build run --target WebGL --output-path Builds/WebGL --confirm true
 
 ## ブランチ
 
-`main <- feature/prototype`。試作は `feature/prototype` で進め、[合否基準](docs/core/01-overview.md)を満たしたら PR で `main` に取り込む。
+`main <- feature/stages`。タイトルと10ステージの作業は `feature/stages` で進め、[作る範囲](docs/core/01-overview.md)がすべてできてユーザーが確かめたら、PR で `main` に取り込む。

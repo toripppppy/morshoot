@@ -11,7 +11,7 @@ namespace Morshoot.Tests
         [UnityTest]
         public IEnumerator 最初のシーンがカメラ付きで起動する()
         {
-            yield return SceneManager.LoadSceneAsync(0);
+            yield return SceneManager.LoadSceneAsync("Game");
             yield return null;
 
             Assert.That(Camera.main, Is.Not.Null);

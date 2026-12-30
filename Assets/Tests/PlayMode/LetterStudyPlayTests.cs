@@ -15,6 +15,8 @@ namespace Morshoot.Tests
     /// <summary>慣れた文字の符号が消え、誤ると戻り、再挑戦に引き継がれることを、実際のシーンで確かめる。</summary>
     public class LetterStudyPlayTests : SteadyInputTestFixture
     {
+        private readonly float[] _aspects = { 21f / 9, 16f / 9, 4f / 3, 1, 9f / 16 };
+
         private Keyboard _keyboard;
         private PlayerGun _gun;
         private PlayerBody _player;
@@ -177,24 +179,12 @@ namespace Morshoot.Tests
         {
             yield return LoadGame();
             yield return Master('E');
-            var table = Object.FindObjectsByType<Text>().Single(text => text.name == "Code Table");
-            foreach (var letter in MorseCode.Letters)
-            {
-                Assert.That(table.text, Does.Contain($"{letter} {MorseCode.Notation(letter)}"));
-            }
-
-            Assert.That(table.preferredHeight, Is.LessThanOrEqualTo(table.rectTransform.rect.height));
-            Assert.That(table.preferredWidth, Is.LessThanOrEqualTo(table.rectTransform.rect.width));
-
-            var corners = new Vector3[4];
-            table.rectTransform.GetWorldCorners(corners);
-            var min = (Vector2)Camera.main.WorldToScreenPoint(_tuning.Field.min);
-            var max = (Vector2)Camera.main.WorldToScreenPoint(_tuning.Field.max);
-            Assert.That(Rect.MinMaxRect(min.x, min.y, max.x, max.y).Overlaps(Rect.MinMaxRect(corners[0].x, corners[0].y, corners[2].x, corners[2].y)), Is.False);
+            var table = Object.FindAnyObjectByType<CodeTable>();
+            AssertTable(table, "AEIMNOST", "そのままの画面");
 
             _spawner.Begin(StageScript.Parse(""));
             yield return Frames(3);
-            Assert.That(table.isActiveAndEnabled && table.text.Length > 0, Is.True);
+            Assert.That(table.isActiveAndEnabled && table.GetComponentsInChildren<Text>().Length == 16, Is.True);
         }
 
         [UnityTest]
@@ -209,16 +199,119 @@ namespace Morshoot.Tests
 
             _spawner.Begin(StageScript.Parse(""));
             yield return Frames(3);
-            var texts = Object.FindObjectsByType<Text>();
-            var message = texts.Single(text => text.text.Contains("STAGE CLEAR"));
-            var result = new Vector3[4];
-            var table = new Vector3[4];
-            message.rectTransform.GetWorldCorners(result);
-            texts.Single(text => text.name == "Code Table").rectTransform.GetWorldCorners(table);
-
-            // 画面の縦横比によらず重ならないよう、高さだけで分ける
-            Assert.That(result[0].y, Is.GreaterThanOrEqualTo(table[1].y));
+            var message = Object.FindObjectsByType<Text>().Single(text => text.text.Contains("STAGE CLEAR"));
+            var table = Object.FindAnyObjectByType<CodeTable>();
             Assert.That(message.preferredHeight, Is.LessThanOrEqualTo(message.rectTransform.rect.height));
+            Assert.That(message.alignment, Is.EqualTo(TextAnchor.MiddleCenter));
+            foreach (var aspect in _aspects)
+            {
+                yield return SetAspect(aspect);
+
+                // 枠ではなく、文字が実際に占める範囲で比べる
+                var result = InCanvas(message.rectTransform);
+                var size = new Vector2(message.preferredWidth, message.preferredHeight);
+                var area = InCanvas((RectTransform)table.transform);
+                Assert.That(area.width, Is.GreaterThan(0), "符号表が並んでいない");
+                Assert.That(new Rect(result.center - (size / 2), size).Overlaps(area), Is.False, $"画面比 {aspect}");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator 符号表はどの画面比でも戦場の外に収まり縦長では下に置く([Values("AEIMNOST", "ABCDEFGHIJKLMNOPQRSTUVWXYZ")] string letters)
+        {
+            // 符号表は最初のフレームで文字を決めるため、その前に出現表を差し替える
+            void UseLetters(Scene scene, LoadSceneMode mode)
+            {
+                Object.FindAnyObjectByType<EnemySpawner>().Begin(StageScript.Parse($"1000 {letters} straight 0.5"));
+            }
+
+            SceneManager.sceneLoaded += UseLetters;
+            try
+            {
+                yield return LoadGame();
+            }
+            finally
+            {
+                SceneManager.sceneLoaded -= UseLetters;
+            }
+
+            var table = Object.FindAnyObjectByType<CodeTable>();
+            foreach (var aspect in _aspects)
+            {
+                yield return SetAspect(aspect);
+                AssertTable(table, letters, $"画面比 {aspect}");
+
+                var area = InCanvas((RectTransform)table.transform);
+                var field = FieldInCanvas();
+                Assert.That(aspect < 0.75f ? area.yMax <= field.yMin : area.xMax <= field.xMin, Is.True, $"画面比 {aspect} の置き場所");
+            }
+        }
+
+        /// <summary>決めた文字が決めた順に並び、列が揃い、画面の中で戦場の外に収まっていることを確かめる。</summary>
+        private static void AssertTable(CodeTable table, string letters, string when)
+        {
+            var area = InCanvas((RectTransform)table.transform);
+            var canvas = (RectTransform)table.GetComponentInParent<Canvas>().transform;
+            Assert.That(area.xMin >= canvas.rect.xMin && area.xMax <= canvas.rect.xMax && area.yMin >= canvas.rect.yMin && area.yMax <= canvas.rect.yMax, Is.True, $"{when}: 画面からはみ出している");
+            Assert.That(area.Overlaps(FieldInCanvas()), Is.False, $"{when}: 戦場に重なっている");
+
+            var cells = table.GetComponentsInChildren<Text>().Select(text => (text.text, Text: text, Area: InCanvas(text.rectTransform))).ToArray();
+            foreach (var cell in cells)
+            {
+                Assert.That(cell.Area.yMin, Is.GreaterThanOrEqualTo(area.yMin - 0.5f), $"{when}: {cell.text} が下にはみ出している");
+                Assert.That(cell.Area.yMax, Is.LessThanOrEqualTo(area.yMax + 0.5f), $"{when}: {cell.text} が上にはみ出している");
+                var right = cell.Area.xMin + (cell.Text.preferredWidth * cell.Text.transform.localScale.x);
+                Assert.That(right, Is.LessThanOrEqualTo(area.xMax + 0.5f), $"{when}: {cell.text} が右にはみ出している");
+            }
+
+            // 上から下へ読み、次の列へ移る
+            var names = cells.Where(cell => char.IsLetter(cell.text[0])).OrderBy(cell => Mathf.Round(cell.Area.xMin)).ThenByDescending(cell => cell.Area.yMax).ToArray();
+            Assert.That(string.Concat(names.Select(cell => cell.text)), Is.EqualTo(letters), when);
+            Assert.That(cells.Length, Is.EqualTo(letters.Length * 2), when);
+            var gaps = names.Select(name =>
+            {
+                var code = cells.Single(cell => cell.text == MorseCode.Notation(name.text[0]));
+                Assert.That(code.Area.yMax, Is.EqualTo(name.Area.yMax).Within(0.1f), $"{when}: {name.text} と符号の行が違う");
+                return code.Area.xMin - name.Area.xMin;
+            }).ToArray();
+            Assert.That(gaps.Min(), Is.GreaterThan(0), when);
+            Assert.That(gaps.Max() - gaps.Min(), Is.LessThan(0.1f), $"{when}: 符号の列が揃っていない");
+
+            // 文字の列の数だけ、左端の位置がある
+            var rows = names.Count(name => Mathf.Abs(name.Area.xMin - names[0].Area.xMin) < 0.1f);
+            Assert.That(names.Select(name => Mathf.Round(name.Area.xMin)).Distinct().Count(), Is.EqualTo(Mathf.CeilToInt((float)letters.Length / rows)), $"{when}: 文字の列が揃っていない");
+        }
+
+        /// <summary>画面を、高さが同じで縦横比だけが違うものとして並べ直す。</summary>
+        private static IEnumerator SetAspect(float aspect)
+        {
+            var canvas = Object.FindAnyObjectByType<CodeTable>().GetComponentInParent<Canvas>();
+            canvas.GetComponent<CanvasScaler>().enabled = false;
+            canvas.renderMode = RenderMode.WorldSpace;
+            var rect = (RectTransform)canvas.transform;
+            rect.localScale = Vector3.one;
+            rect.sizeDelta = new Vector2(1080 * aspect, 1080);
+            Camera.main.aspect = aspect;
+            yield return Frames(3);
+        }
+
+        private static Rect InCanvas(RectTransform rect)
+        {
+            var canvas = rect.GetComponentInParent<Canvas>().transform;
+            var corners = new Vector3[4];
+            rect.GetWorldCorners(corners);
+            Vector2 min = canvas.InverseTransformPoint(corners[0]);
+            Vector2 max = canvas.InverseTransformPoint(corners[2]);
+            return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+        }
+
+        private static Rect FieldInCanvas()
+        {
+            var canvas = ((RectTransform)Object.FindAnyObjectByType<CodeTable>().GetComponentInParent<Canvas>().transform).rect;
+            var field = Resources.FindObjectsOfTypeAll<GameTuning>().Single().Field;
+            var min = canvas.min + (canvas.size * (Vector2)Camera.main.WorldToViewportPoint(field.min));
+            var max = canvas.min + (canvas.size * (Vector2)Camera.main.WorldToViewportPoint(field.max));
+            return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
         }
 
         /// <summary>敵の下に見えている符号を、左から順に返す。</summary>
@@ -277,7 +370,7 @@ namespace Morshoot.Tests
         private IEnumerator LoadGame()
         {
             _keyboard ??= InputSystem.AddDevice<Keyboard>();
-            yield return SceneManager.LoadSceneAsync(0);
+            yield return SceneManager.LoadSceneAsync("Game");
             yield return Find();
         }
 

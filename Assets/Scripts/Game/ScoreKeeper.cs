@@ -34,14 +34,24 @@ namespace Morshoot.Game
             return _study.HidesCode(target, _tuning.DefeatsToMaster);
         }
 
-        /// <summary>再挑戦の直前に呼び、文字の慣れを次の挑戦へ引き継ぐ。ほかは引き継がない。</summary>
+        /// <summary>ゲームのシーンを離れる直前に呼び、文字の慣れを次の挑戦へ引き継ぐ。ほかは引き継がない。</summary>
         public void CarryOverStudy()
         {
-            _carried = _study;
+            // 練習で倒した数は数えず、それまでの慣れを残す
+            if (!StageChoice.IsTutorial)
+            {
+                _carried = _study;
+            }
         }
 
         private void Awake()
         {
+            if (StageChoice.IsTutorial)
+            {
+                _study = new LetterStudy();
+                return;
+            }
+
             _study = _carried ?? new LetterStudy();
             _carried = null;
         }

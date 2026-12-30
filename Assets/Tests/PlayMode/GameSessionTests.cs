@@ -295,10 +295,13 @@ namespace Morshoot.Tests
             Assert.That(_session.IsCleared, Is.True);
             Assert.That(ShownText(), Does.Contain("STAGE CLEAR").And.Not.Contain("GAME OVER"));
 
+            // クリアでは次のステージが先に選ばれているため、再挑戦へ移してから決める
+            yield return Tap(_keyboard.rightArrowKey);
             yield return Tap(_keyboard.enterKey);
             yield return null;
             FindObjects();
             Assert.That(_session.IsOver, Is.False);
+            Assert.That(StageChoice.Index, Is.Zero);
         }
 
         private Enemy SpawnOnPlayer()
@@ -347,7 +350,7 @@ namespace Morshoot.Tests
             yield return null;
             yield return null;
 
-            Assert.That(ShownText(), Does.Contain("SCORE  100\nMAX COMBO  1\nACCURACY  25%\n\nMISTAKES\nA  .-  x2\nT  -  x1\n\nPRESS ENTER"));
+            Assert.That(ResultText(), Does.EndWith("SCORE  100\nMAX COMBO  1\nACCURACY  25%\n\nMISTAKES\nA  .-  x2\nT  -  x1"));
             Assert.That(ShownText(), Does.Not.Contain("LIFE"), "プレイ中の表示が結果に重なっている");
         }
 
@@ -382,7 +385,38 @@ namespace Morshoot.Tests
             Assert.That(backdrop.rectTransform.rect.size, Is.EqualTo(canvas.rect.size), "画面の全体を覆っていない");
             foreach (var text in Object.FindObjectsByType<Text>())
             {
-                Assert.That(text.transform.GetSiblingIndex(), Is.GreaterThan(backdrop.transform.GetSiblingIndex()), $"{text.name} が幕に隠れている");
+                var top = text.transform;
+                while (top.parent != backdrop.transform.parent)
+                {
+                    top = top.parent;
+                }
+
+                Assert.That(top.GetSiblingIndex(), Is.GreaterThan(backdrop.transform.GetSiblingIndex()), $"{text.name} が幕に隠れている");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator 選んだステージの出現表で始まり名前とそこまでの文字を見せる()
+        {
+            yield return LoadGame();
+            var stages = Resources.FindObjectsOfTypeAll<StageList>().Single();
+            var field = typeof(StageList).GetField("_stages", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            var original = (TextAsset[])field.GetValue(stages);
+            try
+            {
+                field.SetValue(stages, new[] { original[0], new TextAsset("shotspeed 2\n1000 K straight 0.5") });
+                StageChoice.Index = 1;
+                yield return LoadGame();
+                yield return null;
+
+                Assert.That(_spawner.Letters, Is.EquivalentTo("ETIANMSOK"));
+                Assert.That(Object.FindAnyObjectByType<EnemyShots>().SpeedRate, Is.EqualTo(2));
+                Assert.That(ShownText(), Does.Contain("STAGE 2\n\nSCORE"));
+            }
+            finally
+            {
+                field.SetValue(stages, original);
+                StageChoice.Index = 0;
             }
         }
 
@@ -394,7 +428,7 @@ namespace Morshoot.Tests
             _spawner.Begin(StageScript.Parse(""));
             yield return null;
             yield return null;
-            Assert.That(ShownText(), Does.Contain("ACCURACY  -\n\nMISTAKES\nNONE\n"));
+            Assert.That(ResultText(), Does.EndWith("ACCURACY  -\n\nMISTAKES\nNONE"));
 
             foreach (var letter in MorseCode.Letters)
             {
@@ -405,7 +439,14 @@ namespace Morshoot.Tests
             yield return null;
             var message = Object.FindObjectsByType<Text>().Single(text => text.text.Contains("STAGE CLEAR"));
             Assert.That(message.text, Does.Contain("O  ---  x100"));
+            Assert.That(message.text, Does.Not.Contain("D  -..  x100"), "9文字目まで出ている");
             Assert.That(message.preferredHeight, Is.LessThanOrEqualTo(message.rectTransform.rect.height));
+
+            // 符号表では最後の文字でも、一番多く誤れば先頭に出る
+            Miss(keeper, 'Z', 1);
+            yield return null;
+            yield return null;
+            Assert.That(message.text, Does.Contain("MISTAKES\nZ  --..  x101\nE  .  x100"));
         }
 
         private static void Miss(ScoreKeeper keeper, char letter, int count)
@@ -417,6 +458,11 @@ namespace Morshoot.Tests
             }
         }
 
+        private static string ResultText()
+        {
+            return Object.FindObjectsByType<Text>().Single(text => text.text.Contains("ACCURACY")).text;
+        }
+
         private static string ShownText()
         {
             return string.Join("\n", Object.FindObjectsByType<Text>().Select(text => text.text));
@@ -425,7 +471,7 @@ namespace Morshoot.Tests
         private IEnumerator LoadGame()
         {
             _keyboard = InputSystem.AddDevice<Keyboard>();
-            yield return SceneManager.LoadSceneAsync(0);
+            yield return SceneManager.LoadSceneAsync("Game");
             yield return null;
             FindObjects();
             _spawner.enabled = false;

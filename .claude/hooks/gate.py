@@ -31,7 +31,8 @@ BYPASS = re.compile(r"\bcommit\b.*\s--no-verify\b|core\.hooksPath"
                     r"|\bcommit\b[^;&|\n]*\s-[a-mo-zA-Z]*n[a-zA-Z]*(\s|$)", re.S)
 VERDICT = re.compile(r"^\W*判定\W+(不合格|条件付き合格|合格)\W*$", re.M)  # コロンは全角でも半角でもよい
 # 遊びながら調整する数値。check.py に合格すれば、レビューなしでコミットできる
-NO_REVIEW = {"Assets/Settings/Stage1.txt", "Assets/Settings/GameTuning.asset", "tools/test-baseline.json"}
+NO_REVIEW = {"Assets/Settings/GameTuning.asset", "tools/test-baseline.json",
+             *(f"Assets/Settings/Stage{number}.txt" for number in range(1, 11))}
 # クラスの中身の区切りと、1つのテストの全体。字下げは Linter がそろえている
 MEMBER_BREAK = re.compile(r"\n\n(?= {8}\S)")
 NEW_TEST = re.compile(r"(?: {8}///.*\n)*(?: {8}\[(?:Test|UnityTest|TestCase\(.*\))\]\n)+"

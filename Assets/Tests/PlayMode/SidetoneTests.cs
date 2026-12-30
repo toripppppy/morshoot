@@ -157,7 +157,7 @@ namespace Morshoot.Tests
         private IEnumerator LoadGame()
         {
             _keyboard = InputSystem.AddDevice<Keyboard>();
-            yield return SceneManager.LoadSceneAsync(0);
+            yield return SceneManager.LoadSceneAsync("Game");
             yield return null;
             _sidetone = Object.FindAnyObjectByType<Sidetone>();
             _source = _sidetone.GetComponent<AudioSource>();

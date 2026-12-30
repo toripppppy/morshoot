@@ -11,6 +11,11 @@ namespace Morshoot.Tests
 {
     public class StageScriptTests
     {
+        private const string FirstLetters = "ETIANMSO";
+        private const int StageCount = 10;
+
+        private static readonly string[] _newLetters = { FirstLetters, "DKRU", "FGHLW", "BCPVY", "JQXZ", "", "", "", "", "" };
+
         [Test]
         public void 行ごとに出現を読みコメントと空行は飛ばす()
         {
@@ -30,6 +35,80 @@ namespace Morshoot.Tests
             Assert.That(spawns.Select(s => s.Time), Is.All.EqualTo(2));
             const float gap = StageScript.FormationSpacing;
             Assert.That(spawns.Select(s => s.Offset), Is.EqualTo(new[] { -gap, 0, gap, -gap / 2, gap / 2 }).Within(0.0001f));
+        }
+
+        [Test]
+        public void 隣に文字が並ぶのは単語の隊列だけ()
+        {
+            var spawns = StageScript.Parse("1 E straight 0.5\n2 SOS straight 0.5\n3 TITAN boss").Spawns;
+
+            Assert.That(spawns.Select(s => s.IsInFormation), Is.EqualTo(new[] { false, true, true, true }));
+        }
+
+        [Test]
+        public void 出る文字にはボスの文字も入り重複しない()
+        {
+            Assert.That(StageScript.Parse("1 E straight 0.5\n2 SOS straight 0.5\n3 TITAN boss").Letters, Is.EquivalentTo("ESOTIAN"));
+            Assert.That(StageScript.Parse("1 E straight 0.5").Letters, Is.EqualTo("E"));
+        }
+
+        [Test]
+        public void 激しさの倍率を出現より前に書け省くと1倍になる()
+        {
+            var pace = StageScript.Parse("speed 1.5 # 速い\nshotspeed 2\nshotinterval 0.5\n1 E straight 0.5").Pace;
+            Assert.That((pace.EnemySpeed, pace.ShotSpeed, pace.ShotInterval), Is.EqualTo((1.5f, 2f, 0.5f)));
+
+            Assert.That(StageScript.Parse("speed 1.5\n1 E straight 0.5").Pace.ShotSpeed, Is.EqualTo(1));
+            Assert.That(StageScript.Parse("").Pace, Is.EqualTo(StagePace.Normal));
+        }
+
+        [TestCase("1 E straight 0.5\nspeed 2", 2)]
+        [TestCase("speed 2\nspeed 2", 2)]
+        [TestCase("speed", 1)]
+        [TestCase("speed 0", 1)]
+        [TestCase("shotspeed -1", 1)]
+        [TestCase("shotinterval x", 1)]
+        [TestCase("shotinterval 1 2", 1)]
+        public void 倍率の書き方の誤りは行番号で知らせる(string text, int line)
+        {
+            Assert.That(() => StageScript.Parse(text), Throws.TypeOf<FormatException>().With.Message.Contains($"{line}行目"));
+        }
+
+        [TestCase(5, 1.2f)]
+        [TestCase(6, 1f)]
+        [TestCase(7, 0.4f)]
+        public void 長い単語のボスは領域からはみ出さない幅だけ揺れる(int letters, float width)
+        {
+            var tuning = AssetDatabase.LoadAssetAtPath<GameTuning>("Assets/Settings/GameTuning.asset");
+            Assert.That(Boss.SwayWidth(letters, tuning), Is.EqualTo(width).Within(0.001f));
+        }
+
+        [Test]
+        public void 一覧から前のステージまでに出た文字が分かる()
+        {
+            var stages = ScriptableObject.CreateInstance<StageList>();
+            try
+            {
+                var data = new SerializedObject(stages);
+                var list = data.FindProperty("_stages");
+                var texts = new[] { "1 E straight 0.5\n2 T boss", "1 A straight 0.5\n2 TEN boss", "1 K straight 0.5" };
+                list.arraySize = texts.Length;
+                for (var i = 0; i < texts.Length; i++)
+                {
+                    list.GetArrayElementAtIndex(i).objectReferenceValue = new TextAsset(texts[i]);
+                }
+
+                data.ApplyModifiedPropertiesWithoutUndo();
+
+                Assert.That(stages.Count, Is.EqualTo(3));
+                Assert.That(stages.Load(2).Letters, Is.EqualTo("K"));
+                Assert.That(stages.LettersBefore(0), Is.Empty);
+                Assert.That(stages.LettersBefore(2), Is.EquivalentTo("ETAN"));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(stages);
+            }
         }
 
         [Test]
@@ -55,13 +134,13 @@ namespace Morshoot.Tests
         }
 
         [TestCase("1 E boss 0.5")]
-        [TestCase("1 TIX boss")]
+        [TestCase("1 TI5 boss")]
         [TestCase("0.5 E boss")]
         [TestCase("1 E straight")]
         [TestCase("1 E straight 0.5 0.5")]
         [TestCase("-1 E straight 0.5")]
         [TestCase("NaN E straight 0.5")]
-        [TestCase("1 X straight 0.5")]
+        [TestCase("1 5 straight 0.5")]
         [TestCase("1 e straight 0.5")]
         [TestCase("1 E zigzag 0.5")]
         [TestCase("1 E 1 0.5")]
@@ -110,12 +189,93 @@ namespace Morshoot.Tests
         [Test]
         public void 新しい文字は直進で単独で出る()
         {
-            var spawns = Stage().Spawns;
-            foreach (var letter in MorseCode.Letters)
+            for (var number = 1; number <= StageCount; number++)
             {
-                var first = spawns.First(s => s.Letter == letter);
-                Assert.That(first.Motion, Is.EqualTo(EnemyMotion.Straight), $"{letter}");
-                Assert.That(spawns.Count(s => Math.Abs(s.Time - first.Time) < 3), Is.EqualTo(1), $"{letter} の前後3秒に、ほかの敵が出る");
+                var spawns = Stage(number).Spawns;
+                foreach (var letter in _newLetters[number - 1])
+                {
+                    var first = spawns.First(s => s.Letter == letter);
+                    Assert.That(first.Motion, Is.EqualTo(EnemyMotion.Straight), $"STAGE {number} の {letter}");
+                    Assert.That(first.IsInFormation, Is.False, $"STAGE {number} の {letter}");
+                    Assert.That(spawns.Count(s => Math.Abs(s.Time - first.Time) < 3), Is.EqualTo(1), $"STAGE {number} の {letter} の前後3秒に、ほかの敵が出る");
+                }
+            }
+        }
+
+        [Test]
+        public void ステージごとに決めた新しい文字が出て5までに26文字が揃う()
+        {
+            var known = "";
+            for (var number = 1; number <= StageCount; number++)
+            {
+                var letters = Stage(number).Letters.ToArray();
+                Assert.That(letters.Except(known), Is.EquivalentTo(_newLetters[number - 1]), $"STAGE {number}");
+                known += _newLetters[number - 1];
+
+                // ボスは、それまでの敵で練習した文字だけでできている
+                var practiced = Stage(number).Spawns.Select(s => s.Letter).Union(known.Except(_newLetters[number - 1]));
+                Assert.That(Stage(number).Boss.Value.Letters.Distinct(), Is.SubsetOf(practiced), $"STAGE {number} のボス");
+                if (number >= 5)
+                {
+                    Assert.That(known, Is.EquivalentTo(MorseCode.Letters));
+                }
+
+                if (number >= 6)
+                {
+                    Assert.That(Stage(number).Spawns.Select(s => s.Letter).Distinct(), Is.EquivalentTo(MorseCode.Letters), $"STAGE {number} は全26文字の混成");
+                }
+            }
+        }
+
+        [Test]
+        public void ステージが進むほど難しくなる()
+        {
+            var bosses = new[] { "TITAN", "STORM", "GOLEM", "VIPER", "BLITZ", "HYDRA", "CYCLE", "PROXY", "GLYPH", "PHOENIX" };
+            var paces = new[]
+            {
+                new StagePace(1, 1, 1), new StagePace(1, 1, 1), new StagePace(1.05f, 1, 0.95f), new StagePace(1.1f, 1.05f, 0.95f), new StagePace(1.15f, 1.1f, 0.9f),
+                new StagePace(1.25f, 1.15f, 0.85f), new StagePace(1.35f, 1.2f, 0.8f), new StagePace(1.45f, 1.25f, 0.75f), new StagePace(1.55f, 1.35f, 0.65f), new StagePace(1.7f, 1.5f, 0.6f),
+            };
+            var lastDemand = 0.0;
+            var lastBoss = 0;
+            for (var number = 1; number <= StageCount; number++)
+            {
+                var stage = Stage(number);
+                var boss = stage.Boss.Value;
+                Assert.That(boss.Letters, Is.EqualTo(bosses[number - 1]));
+                Assert.That(stage.Pace, Is.EqualTo(paces[number - 1]), $"STAGE {number} の倍率");
+
+                // 1秒あたりに求める打数
+                var demand = stage.Spawns.Sum(s => MorseCode.Notation(s.Letter).Length) / boss.Time;
+                Assert.That(demand, Is.GreaterThan(lastDemand * 1.05), $"STAGE {number} の忙しさ");
+                var strokes = boss.Letters.Sum(letter => MorseCode.Notation(letter).Length);
+                Assert.That(strokes, Is.GreaterThan(lastBoss), $"STAGE {number} のボスの打数");
+                (lastDemand, lastBoss) = (demand, strokes);
+                if (number > 1)
+                {
+                    Assert.That(boss.Time, Is.InRange(100, 130), $"STAGE {number} の長さ");
+                }
+            }
+        }
+
+        [Test]
+        public void 射手が2体同時に出るのは8から()
+        {
+            for (var number = 1; number <= StageCount; number++)
+            {
+                var pairs = Stage(number).Spawns.Where(s => s.Motion == EnemyMotion.Shooter).GroupBy(s => s.Time).Count(group => group.Count() > 1);
+                Assert.That(pairs > 0, Is.EqualTo(number >= 8), $"STAGE {number}");
+            }
+        }
+
+        [Test]
+        public void 一覧にはSTAGE1から10までの出現表が順に並ぶ()
+        {
+            var stages = AssetDatabase.LoadAssetAtPath<StageList>("Assets/Settings/StageList.asset");
+            Assert.That(stages.Count, Is.EqualTo(StageCount));
+            for (var number = 1; number <= StageCount; number++)
+            {
+                Assert.That(stages.Load(number - 1).Boss.Value.Letters, Is.EqualTo(Stage(number).Boss.Value.Letters));
             }
         }
 
@@ -129,7 +289,7 @@ namespace Morshoot.Tests
             }
 
             Assert.That(spawns[7].Time, Is.EqualTo(20));
-            var newLetters = MorseCode.Letters.Select(letter => spawns.First(s => s.Letter == letter).Time).ToArray();
+            var newLetters = FirstLetters.Select(letter => spawns.First(s => s.Letter == letter).Time).ToArray();
             var checkedCount = 0;
             for (var i = 8; i < spawns.Count; i++)
             {
@@ -152,11 +312,14 @@ namespace Morshoot.Tests
         public void ステージの敵はどれもプレイ領域に収まる()
         {
             var tuning = AssetDatabase.LoadAssetAtPath<GameTuning>("Assets/Settings/GameTuning.asset");
-            foreach (var spawn in Stage().Spawns)
+            for (var number = 1; number <= StageCount; number++)
             {
-                var x = Mathf.Lerp(tuning.Field.xMin + 1, tuning.Field.xMax - 1, spawn.Position) + spawn.Offset;
-                var reach = Mathf.Abs(x) + 0.5f + (spawn.Motion == EnemyMotion.Weave ? tuning.WeaveWidth : 0);
-                Assert.That(reach, Is.LessThanOrEqualTo(tuning.Field.xMax), $"{spawn.Time}秒の {spawn.Letter}");
+                foreach (var spawn in Stage(number).Spawns)
+                {
+                    var x = Mathf.Lerp(tuning.Field.xMin + 1, tuning.Field.xMax - 1, spawn.Position) + spawn.Offset;
+                    var reach = Mathf.Abs(x) + 0.5f + (spawn.Motion == EnemyMotion.Weave ? tuning.WeaveWidth : 0);
+                    Assert.That(reach, Is.LessThanOrEqualTo(tuning.Field.xMax), $"STAGE {number} の{spawn.Time}秒の {spawn.Letter}");
+                }
             }
         }
 
@@ -164,25 +327,30 @@ namespace Morshoot.Tests
         [Test]
         public void 敵どうしが重ならず文字と符号を読める()
         {
-            // 文字は幅0.8、高さ1。符号は文字の中心から0.85下に並び、一番長い O では幅が約1.4になる
-            const float width = (0.8f + 1.4f) / 2;
-            const float height = 0.5f + 1;
             var tuning = AssetDatabase.LoadAssetAtPath<GameTuning>("Assets/Settings/GameTuning.asset");
-            var spawns = Stage().Spawns;
             var overlaps = new SortedSet<string>();
-            for (var time = 0.0; time < spawns[^1].Time + 20; time += 0.1)
+            for (var number = 1; number <= StageCount; number++)
             {
-                var shown = spawns.Where(s => s.Time <= time)
-                    .Select(s => (Spawn: s, At: PositionAt(s, (float)(time - s.Time), tuning)))
-                    .Where(e => e.At.y > tuning.Field.yMin - Enemy.HalfHeight).ToArray();
-                for (var i = 0; i < shown.Length; i++)
+                var stage = Stage(number);
+                var spawns = stage.Spawns;
+                for (var time = 0.0; time < spawns[^1].Time + 20; time += 0.1)
                 {
-                    foreach (var other in shown.Skip(i + 1))
+                    var shown = spawns.Where(s => s.Time <= time)
+                        .Select(s => (Spawn: s, At: PositionAt(s, (float)(time - s.Time), tuning, stage.Pace)))
+                        .Where(e => e.At.y > tuning.Field.yMin - Enemy.HalfHeight).ToArray();
+                    for (var i = 0; i < shown.Length; i++)
                     {
-                        var gap = shown[i].At - other.At;
-                        if (Mathf.Abs(gap.x) < width && Mathf.Abs(gap.y) < height)
+                        for (var j = i + 1; j < shown.Length; j++)
                         {
-                            overlaps.Add($"{shown[i].Spawn.Time}秒の {shown[i].Spawn.Letter} と {other.Spawn.Time}秒の {other.Spawn.Letter}");
+                            var (one, other) = (shown[i], shown[j]);
+                            var gap = one.At - other.At;
+
+                            // 文字は幅0.8、高さ1。符号は文字の中心から0.85下に並ぶ
+                            var width = (0.8f + Mathf.Max(CodeWidth(one.Spawn), CodeWidth(other.Spawn))) / 2;
+                            if (Mathf.Abs(gap.x) < width && Mathf.Abs(gap.y) < 0.5f + 1)
+                            {
+                                overlaps.Add($"STAGE {number}: {one.Spawn.Time}秒の {one.Spawn.Letter} と {other.Spawn.Time}秒の {other.Spawn.Letter}");
+                            }
                         }
                     }
                 }
@@ -191,26 +359,34 @@ namespace Morshoot.Tests
             Assert.That(overlaps, Is.Empty);
         }
 
+        /// <summary>符号の幅。短い符号も、O の約1.4はあるとみなす。隊列では、隣と重ならない幅まで縮む。</summary>
+        private static float CodeWidth(EnemySpawn spawn)
+        {
+            var code = MorseCode.Notation(spawn.Letter);
+            return spawn.IsInFormation ? 1.4f : Mathf.Max(1.4f, code.Sum(symbol => symbol == '.' ? 0.16f : 0.36f) + ((code.Length - 1) * 0.16f));
+        }
+
         /// <summary>仕様どおりに動いたときの、出現から age 秒後の位置</summary>
-        private static Vector2 PositionAt(EnemySpawn spawn, float age, GameTuning tuning)
+        private static Vector2 PositionAt(EnemySpawn spawn, float age, GameTuning tuning, StagePace pace)
         {
             var field = tuning.Field;
             var top = field.yMax + Enemy.HalfHeight;
             var moving = age;
+            var speed = tuning.EnemySpeed * pace.EnemySpeed;
             if (spawn.Motion == EnemyMotion.Shooter)
             {
-                var untilStop = (top - tuning.ShooterStop) / tuning.EnemySpeed;
+                var untilStop = (top - tuning.ShooterStop) / speed;
                 moving = age - Mathf.Clamp(age - untilStop, 0, tuning.ShooterStay);
             }
 
             var sway = spawn.Motion == EnemyMotion.Weave ? tuning.WeaveWidth * Mathf.Sin(2 * Mathf.PI * age / tuning.WeavePeriod) : 0;
             var x = Mathf.Lerp(field.xMin + 1, field.xMax - 1, spawn.Position) + spawn.Offset + sway;
-            return new Vector2(x, top - (tuning.EnemySpeed * moving));
+            return new Vector2(x, top - (speed * moving));
         }
 
-        private static StageScript Stage()
+        private static StageScript Stage(int number = 1)
         {
-            return StageScript.Parse(AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Settings/Stage1.txt").text);
+            return StageScript.Parse(AssetDatabase.LoadAssetAtPath<TextAsset>($"Assets/Settings/Stage{number}.txt").text);
         }
     }
 }

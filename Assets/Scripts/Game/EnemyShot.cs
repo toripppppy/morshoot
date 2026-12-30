@@ -9,10 +9,12 @@ namespace Morshoot.Game
         [SerializeField] private GameTuning _tuning;
 
         private Vector2 _direction;
+        private float _speedRate;
 
         /// <summary>生成の直後に、1回だけ呼ぶ。向きが定まらないときは下へ飛ぶ。</summary>
-        public void Launch(Vector2 direction)
+        public void Launch(Vector2 direction, float speedRate)
         {
+            _speedRate = speedRate;
             _direction = direction == Vector2.zero ? Vector2.down : direction.normalized;
             GetComponent<LineRenderer>().SetShape(LineShapes.Diamond());
             transform.localScale = Vector3.one * (2 * _tuning.ShotRadius);
@@ -27,7 +29,7 @@ namespace Morshoot.Game
 
         private void Update()
         {
-            transform.position += (Vector3)(_direction * (_tuning.ShotSpeed * Time.deltaTime));
+            transform.position += (Vector3)(_direction * (_tuning.ShotSpeed * _speedRate * Time.deltaTime));
             if (!_tuning.Field.Contains(transform.position))
             {
                 Destroy(gameObject);

@@ -9,10 +9,11 @@ namespace Morshoot.Core
         Dash,
     }
 
-    /// <summary>試作で使う8文字の符号表。仕様: docs/core/02-morse-combat.md</summary>
+    /// <summary>A〜Zの国際モールス符号。仕様: docs/core/02-morse-combat.md</summary>
     public static class MorseCode
     {
-        public const string Letters = "ETIANMSO";
+        /// <summary>符号表のすべての文字。ステージで覚える順に並ぶ。</summary>
+        public const string Letters = "ETIANMSO" + "DKRU" + "FGHLW" + "BCPVY" + "JQXZ";
 
         public static bool TryGet(char letter, out IReadOnlyList<MorseSymbol> symbols)
         {
@@ -40,6 +41,24 @@ namespace Morshoot.Core
                 'M' => "--",
                 'S' => "...",
                 'O' => "---",
+                'D' => "-..",
+                'K' => "-.-",
+                'R' => ".-.",
+                'U' => "..-",
+                'F' => "..-.",
+                'G' => "--.",
+                'H' => "....",
+                'L' => ".-..",
+                'W' => ".--",
+                'B' => "-...",
+                'C' => "-.-.",
+                'P' => ".--.",
+                'V' => "...-",
+                'Y' => "-.--",
+                'J' => ".---",
+                'Q' => "--.-",
+                'X' => "-..-",
+                'Z' => "--..",
                 _ => null,
             };
         }

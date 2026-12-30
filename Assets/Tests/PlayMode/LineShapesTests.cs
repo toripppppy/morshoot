@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using Morshoot.Core;
 using Morshoot.Game;
 using NUnit.Framework;
@@ -21,6 +23,20 @@ namespace Morshoot.Tests
                         Assert.That(turn, Is.LessThan(170), $"{letter} の {i - 1} 番目の角");
                     }
                 }
+            }
+        }
+
+        [Test]
+        public void どの文字も決めた大きさに収まり形が重複しない()
+        {
+            var shapes = new HashSet<string>();
+            foreach (var letter in MorseCode.Letters)
+            {
+                var points = LineShapes.Letter(letter).SelectMany(stroke => stroke).ToArray();
+                Assert.That(points.Select(point => Mathf.Abs(point.x)), Is.All.LessThanOrEqualTo(0.45f), $"{letter}");
+                Assert.That(points.Min(point => point.y), Is.EqualTo(-0.5f).Within(0.001f), $"{letter} の下端");
+                Assert.That(points.Max(point => point.y), Is.EqualTo(0.5f).Within(0.001f), $"{letter} の上端");
+                Assert.That(shapes.Add(string.Join(" ", points)), Is.True, $"{letter} と同じ形の文字がある");
             }
         }
 

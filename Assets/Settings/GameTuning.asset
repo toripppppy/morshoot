@@ -47,6 +47,7 @@ MonoBehaviour:
   _bossAngryParts: 2
   _defeatsToMaster: 3
   _memoryBonus: 1.5
+  _tutorialSpeed: 0.5
   _pointsPerSymbol: 100
   _comboPerMultiplier: 10
   _maxMultiplier: 5

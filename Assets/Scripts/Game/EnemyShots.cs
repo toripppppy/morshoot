@@ -11,6 +11,9 @@ namespace Morshoot.Game
 
         private readonly List<EnemyShot> _shots = new();
 
+        /// <summary>これから撃つ弾の速さの倍率</summary>
+        public float SpeedRate { get; set; } = 1;
+
         /// <summary>飛んでいる弾</summary>
         public IReadOnlyList<EnemyShot> Shots
         {
@@ -30,7 +33,7 @@ namespace Morshoot.Game
             }
 
             var shot = Instantiate(_shotPrefab, from, Quaternion.identity, transform);
-            shot.Launch((Vector2)_player.position - from);
+            shot.Launch((Vector2)_player.position - from, SpeedRate);
             _shots.Add(shot);
         }
 
