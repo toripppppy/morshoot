@@ -5,12 +5,13 @@ namespace Morshoot.Core
     /// <summary>得点の決まり。</summary>
     public readonly struct ScoreRules
     {
-        public ScoreRules(int pointsPerSymbol, int comboPerMultiplier, int maxMultiplier, double memoryBonus = 1)
+        public ScoreRules(int pointsPerSymbol, int comboPerMultiplier, int maxMultiplier, double memoryBonus = 1, double wordBonus = 0)
         {
             PointsPerSymbol = pointsPerSymbol;
             ComboPerMultiplier = comboPerMultiplier;
             MaxMultiplier = maxMultiplier;
             MemoryBonus = memoryBonus;
+            WordBonus = wordBonus;
         }
 
         /// <summary>符号1打あたりの基本点</summary>
@@ -23,6 +24,9 @@ namespace Morshoot.Core
 
         /// <summary>符号の表示なしで倒したときに、得点に掛ける数</summary>
         public double MemoryBonus { get; }
+
+        /// <summary>単語をすべて倒したときに、全部の文字の基本点に掛けて加える数</summary>
+        public double WordBonus { get; }
     }
 
     /// <summary>得点とコンボ。仕様: docs/core/04-stage-and-progression.md</summary>
@@ -56,6 +60,14 @@ namespace Morshoot.Core
                 Combo++;
                 MaxCombo = Math.Max(MaxCombo, Combo);
             }
+        }
+
+        /// <summary>単語をすべて倒したときに呼び、加えた得点を返す。multiplier には、最後の文字を倒したときの倍率を渡す。</summary>
+        public long AddWordBonus(int strokes, int multiplier, ScoreRules rules)
+        {
+            var points = (long)Math.Round((long)strokes * rules.PointsPerSymbol * multiplier * rules.WordBonus);
+            Points += points;
+            return points;
         }
     }
 }

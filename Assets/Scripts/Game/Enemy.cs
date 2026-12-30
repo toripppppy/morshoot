@@ -53,6 +53,9 @@ namespace Morshoot.Game
         /// <summary>いま狙えるなら true。ボスの文字は、順番が来るまで狙えない。</summary>
         public bool IsTargetable => IsInField && (_word == null || _word.IsOpen(this));
 
+        /// <summary>この文字が部品になっている単語。文字レベルの敵なら null</summary>
+        public WordEnemy Word => _word;
+
         /// <summary>単語の部品として倒され、縮んでいれば true</summary>
         public bool IsFallen { get; private set; }
 

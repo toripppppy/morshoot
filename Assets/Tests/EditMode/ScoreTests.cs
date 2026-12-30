@@ -25,6 +25,21 @@ namespace Morshoot.Tests
             Assert.That(score.Combo, Is.EqualTo(1));
         }
 
+        [TestCase(14, 1, 2, 2800)]
+        [TestCase(14, 5, 2, 14000)]
+        [TestCase(8, 1, 1.5, 1200)]
+        [TestCase(8, 1, 0, 0)]
+        public void 単語のボーナスは打数と倍率に比例しコンボは変えない(int strokes, int multiplier, double wordBonus, int points)
+        {
+            var score = new Score();
+            Defeat(score);
+            var added = score.AddWordBonus(strokes, multiplier, new ScoreRules(100, 10, 5, 1.5, wordBonus));
+
+            Assert.That(added, Is.EqualTo(points));
+            Assert.That(score.Points, Is.EqualTo(100 + points));
+            Assert.That(score.Combo, Is.EqualTo(1));
+        }
+
         [Test]
         public void 倍率は10体ごとに1上がり最大で5倍になる()
         {

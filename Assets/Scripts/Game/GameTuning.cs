@@ -110,6 +110,10 @@ namespace Morshoot.Game
         [Tooltip("倍率が1上がるまでに、誤入力なしで倒す数")]
         [SerializeField, Min(1)] private int _comboPerMultiplier = 10;
         [SerializeField, Min(1)] private int _maxMultiplier = 5;
+        [Tooltip("単語をすべて倒したときに、全部の文字の基本点に掛けて加える数")]
+        [SerializeField, Min(0)] private float _wordBonus = 2;
+        [Tooltip("単語のボーナスの文字が消えるまでの時間(秒)")]
+        [SerializeField, Range(0.1f, 3)] private float _wordBonusTime = 1;
 
         /// <summary>原点を中心とするプレイ領域</summary>
         public Rect Field => new(-_fieldSize / 2, _fieldSize);
@@ -182,7 +186,9 @@ namespace Morshoot.Game
 
         public int BossAngryParts => _bossAngryParts;
 
-        public ScoreRules ScoreRules => new(_pointsPerSymbol, _comboPerMultiplier, _maxMultiplier, _memoryBonus);
+        public ScoreRules ScoreRules => new(_pointsPerSymbol, _comboPerMultiplier, _maxMultiplier, _memoryBonus, _wordBonus);
+
+        public float WordBonusTime => _wordBonusTime;
 
         public float ShrinkTime => _shrinkTime;
 

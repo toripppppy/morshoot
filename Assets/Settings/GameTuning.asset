@@ -55,3 +55,5 @@ MonoBehaviour:
   _pointsPerSymbol: 100
   _comboPerMultiplier: 10
   _maxMultiplier: 5
+  _wordBonus: 2
+  _wordBonusTime: 1

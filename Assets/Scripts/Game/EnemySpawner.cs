@@ -13,6 +13,7 @@ namespace Morshoot.Game
         [SerializeField] private EnemyShots _shots;
         [SerializeField] private ScoreKeeper _score;
         [SerializeField] private StageList _stages;
+        [SerializeField] private WordBonusDisplay _bonus;
 
         private readonly List<Enemy> _enemies = new();
         private StageScript _script;
@@ -57,6 +58,13 @@ namespace Morshoot.Game
 
             _earlierLetters = _stages.LettersBefore(StageChoice.Index).ToArray();
             Begin(_stages.Load(StageChoice.Index));
+        }
+
+        /// <summary>この標的が部品になっている単語。なければ null</summary>
+        public WordEnemy WordOf(CodedTarget target)
+        {
+            var enemy = Enemies.FirstOrDefault(enemy => enemy.Target == target);
+            return enemy == null ? null : enemy.Word;
         }
 
         /// <summary>出現表の最初から始める。すでに出ている敵は残る。</summary>
@@ -120,6 +128,7 @@ namespace Morshoot.Game
             }
 
             word.Begin(_tuning, parts, isInOrder);
+            word.Scattered += () => _bonus.Show(word.transform.position, word.Bonus ?? 0);
             return word;
         }
 

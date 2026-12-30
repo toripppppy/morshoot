@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Morshoot.Core;
@@ -19,6 +20,15 @@ namespace Morshoot.Game
         private float _age;
         private Entrance _entrance;
 
+        /// <summary>すべての部品に弾が着き、散ったときに知らせる。</summary>
+        public event Action Scattered;
+
+        /// <summary>全部の文字の打数</summary>
+        public int Strokes { get; private set; }
+
+        /// <summary>最後の1打で入ったボーナス。まだなら null</summary>
+        public long? Bonus { get; set; }
+
         /// <summary>左から順に並んだ部品</summary>
         public IReadOnlyList<Enemy> Parts => _parts;
 
@@ -34,6 +44,7 @@ namespace Morshoot.Game
             _tuning = tuning;
             _parts = parts;
             _isInOrder = isInOrder;
+            Strokes = parts.Sum(part => part.Target.Code.Count);
         }
 
         /// <summary>枠の上から飛び込み、直進か蛇行で下り始める。呼ばなければ、自分では動かない。</summary>
@@ -59,6 +70,7 @@ namespace Morshoot.Game
                     part.Scatter();
                 }
 
+                Scattered?.Invoke();
                 Destroy(gameObject);
             }
         }
