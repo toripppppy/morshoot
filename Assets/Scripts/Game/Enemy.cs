@@ -9,8 +9,8 @@ namespace Morshoot.Game
         /// <summary>文字の中心から上下の端までの長さ</summary>
         public const float HalfHeight = 0.5f;
 
-        /// <summary>隣の文字の符号とつながって見えないよう、隊列の間隔より狭くする。区切りは、符号の中の隙間より広く取る。</summary>
-        private const float FormationCodeWidth = StageScript.FormationSpacing - 0.28f;
+        /// <summary>隣の文字の符号とつながって見えないよう、符号の間に空ける幅。符号の中の隙間より広く取る。</summary>
+        private const float CodeSeparation = 0.28f;
 
         private const float HalfWidth = 0.4f;
 
@@ -68,13 +68,13 @@ namespace Morshoot.Game
             return !Target.IsDefeated && (offset - nearest).sqrMagnitude <= radius * radius;
         }
 
-        /// <summary>生成の直後に、1回だけ呼ぶ。</summary>
-        public void Spawn(char letter, EnemyMotion motion, EnemyShots shots, ScoreKeeper score, bool isInFormation, StagePace pace)
+        /// <summary>生成の直後に、1回だけ呼ぶ。隣に文字が並ぶなら、その間隔を spacing に渡す。</summary>
+        public void Spawn(char letter, EnemyMotion motion, EnemyShots shots, ScoreKeeper score, float spacing, StagePace pace)
         {
             _pace = pace;
             _motion = motion;
             _shots = shots;
-            Show(letter, score, isInFormation);
+            Show(letter, score, spacing);
         }
 
         /// <summary>枠の上に出した直後に呼ぶ。文字の全体が見える位置まで、一瞬で飛び込む。</summary>
@@ -87,10 +87,10 @@ namespace Morshoot.Game
         public void SpawnAsPart(char letter, WordEnemy word, ScoreKeeper score)
         {
             _word = word;
-            Show(letter, score, true);
+            Show(letter, score, StageScript.FormationSpacing);
         }
 
-        private void Show(char letter, ScoreKeeper score, bool isInFormation)
+        private void Show(char letter, ScoreKeeper score, float spacing)
         {
             if (!MorseCode.TryGet(letter, out var code))
             {
@@ -104,7 +104,7 @@ namespace Morshoot.Game
                 Instantiate(_strokePrefab, transform).SetShape(stroke);
             }
 
-            _label.Show(Target, () => score.HidesCode(Target), _tuning, isInFormation ? FormationCodeWidth : float.PositiveInfinity);
+            _label.Show(Target, () => score.HidesCode(Target), _tuning, spacing > 0 ? spacing - CodeSeparation : float.PositiveInfinity);
         }
 
         /// <summary>最後の弾が着弾したとき、弾から呼ばれる。</summary>

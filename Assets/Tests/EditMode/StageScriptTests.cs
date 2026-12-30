@@ -74,10 +74,32 @@ namespace Morshoot.Tests
         {
             for (var number = 1; number <= StageCount; number++)
             {
-                var rows = Stage(number).Spawns.Where(s => s.IsInFormation).ToArray();
+                var rows = Stage(number).Spawns.Where(s => s.IsInFormation && !s.IsWall).ToArray();
                 Assert.That(rows, Is.Not.Empty, $"STAGE {number}");
                 Assert.That(rows.Select(s => s.Word), Is.All.Not.Null, $"STAGE {number}");
             }
+        }
+
+        [Test]
+        public void 壁は横幅いっぱいを8つに分けて並び空きには出ない()
+        {
+            var spawns = StageScript.Parse("1 NNN__EET wall").Spawns;
+
+            Assert.That(spawns.Select(s => s.Letter), Is.EqualTo("NNNEET"));
+            Assert.That(spawns.All(s => s.Time == 1 && s.Motion == EnemyMotion.Straight && s.IsWall && s.IsInFormation && s.Word == null), Is.True);
+            Assert.That(spawns.Select(s => s.Offset), Is.EqualTo(new[] { -3.5f, -2.5f, -1.5f, 1.5f, 2.5f, 3.5f }.Select(i => i * StageScript.WallSpacing)).Within(0.0001f));
+            Assert.That(StageScript.Parse("1 [TEA] straight 0.5").Spawns.Select(s => s.IsWall), Is.All.False);
+        }
+
+        [TestCase("NNNNNNN wall")]
+        [TestCase("NNNNNNNNN wall")]
+        [TestCase("________ wall")]
+        [TestCase("NNNN1NNN wall")]
+        [TestCase("NNNNNNNN wall 0.5")]
+        [TestCase("NNN_ straight 0.5")]
+        public void 壁の書き方の誤りは行番号で知らせる(string text)
+        {
+            Assert.That(() => StageScript.Parse("1 E straight 0.5\n2 " + text), Throws.TypeOf<FormatException>().With.Message.Contains("2行目"));
         }
 
         [Test]

@@ -93,7 +93,7 @@ namespace Morshoot.Game
                 }
 
                 _next++;
-                Spawn(spawn.Letter, new Vector2(HorizontalPosition(spawn), _tuning.Field.yMax + Enemy.HalfHeight), spawn.Motion, spawn.IsInFormation).Enter();
+                Spawn(spawn.Letter, new Vector2(HorizontalPosition(spawn), _tuning.Field.yMax + Enemy.HalfHeight), spawn.Motion, spawn.Spacing).Enter();
             }
 
             if (!_bossAppeared && _script.Boss is { } boss && _elapsed >= boss.Time && _next == _script.Spawns.Count && Enemies.Count == 0)
@@ -132,11 +132,11 @@ namespace Morshoot.Game
             return word;
         }
 
-        /// <summary>敵を1体出す。隣に別の文字が並ぶなら、isInFormation を true にする。</summary>
-        public Enemy Spawn(char letter, Vector2 position, EnemyMotion motion = EnemyMotion.Straight, bool isInFormation = false)
+        /// <summary>敵を1体出す。隣に別の文字が並ぶなら、その間隔を spacing に渡す。</summary>
+        public Enemy Spawn(char letter, Vector2 position, EnemyMotion motion = EnemyMotion.Straight, float spacing = 0)
         {
             var enemy = Instantiate(_enemyPrefab, position, Quaternion.identity, transform);
-            enemy.Spawn(letter, motion, _shots, _score, isInFormation, _script.Pace);
+            enemy.Spawn(letter, motion, _shots, _score, spacing, _script.Pace);
             _enemies.Add(enemy);
             return enemy;
         }

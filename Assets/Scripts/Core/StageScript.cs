@@ -20,15 +20,16 @@ namespace Morshoot.Core
     /// <summary>敵1体の出現</summary>
     public readonly struct EnemySpawn
     {
-        public EnemySpawn(double time, char letter, EnemyMotion motion, float position, float offset, bool isInFormation = false, string word = null)
+        public EnemySpawn(double time, char letter, EnemyMotion motion, float position, float offset, float spacing = 0, string word = null, bool isWall = false)
         {
             Time = time;
             Letter = letter;
             Motion = motion;
             Position = position;
             Offset = offset;
-            IsInFormation = isInFormation;
+            Spacing = spacing;
             Word = word;
+            IsWall = isWall;
         }
 
         /// <summary>ステージの開始からの秒数</summary>
@@ -41,11 +42,17 @@ namespace Morshoot.Core
         /// <summary>左右の位置。0が左端、1が右端</summary>
         public float Position { get; }
 
-        /// <summary>単語の隊列の中で、中心から左右にずれる距離</summary>
+        /// <summary>単語や壁の中で、中心から左右にずれる距離</summary>
         public float Offset { get; }
 
+        /// <summary>隣に並ぶ文字との間隔。1文字だけで出るなら0</summary>
+        public float Spacing { get; }
+
         /// <summary>隣に別の文字が並ぶなら true</summary>
-        public bool IsInFormation { get; }
+        public bool IsInFormation => Spacing > 0;
+
+        /// <summary>文字の壁の1文字なら true</summary>
+        public bool IsWall { get; }
 
         /// <summary>単語レベルの敵の1文字なら、その単語。文字レベルの敵なら null。同じ単語の文字は、左から続けて並ぶ。</summary>
         public string Word { get; }
@@ -89,6 +96,7 @@ namespace Morshoot.Core
 
     /// <summary>
     /// ステージの出現表。1行に「秒 文字 動き 左右の位置」を書く。[JAZZ] のように囲むと単語レベルの敵、囲まずに続けると文字レベルの敵の横並びになる。
+    /// 「秒 文字 wall」は、横幅いっぱいを8つに分けて並べる文字の壁。_ は空き。
     /// 出現より前の行には「speed 倍率」「shotspeed 倍率」「shotinterval 倍率」で激しさを書ける。
     /// 最後の行には「秒 文字 boss」でボスを書ける。
     /// </summary>
@@ -97,6 +105,14 @@ namespace Morshoot.Core
         /// <summary>隊列の文字の間隔</summary>
         public const float FormationSpacing = 1.2f;
 
+        /// <summary>壁を分ける枠の数</summary>
+        public const int WallSlots = 8;
+
+        /// <summary>壁の文字の間隔。文字の間も両端も、自機の当たり判定より狭くなる幅</summary>
+        public const float WallSpacing = 1.14f;
+
+        private const char WallGap = '_';
+        private const string WallWord = "wall";
         private const string BossWord = "boss";
         private const string SpeedWord = "speed";
         private const string ShotSpeedWord = "shotspeed";
@@ -151,6 +167,10 @@ namespace Morshoot.Core
                 {
                     boss = new BossSpawn(ParseTime(words[0], i + 1, spawns), ParseLetters(words[1], i + 1));
                 }
+                else if (words.Length == 3 && words[2].Equals(WallWord, StringComparison.OrdinalIgnoreCase))
+                {
+                    AddWall(words, i + 1, spawns);
+                }
                 else
                 {
                     AddLine(words, i + 1, spawns);
@@ -188,7 +208,23 @@ namespace Morshoot.Core
             Require(!isWord || motion != EnemyMotion.Shooter, line, "単語の動きは straight か weave にする");
             for (var i = 0; i < letters.Length; i++)
             {
-                spawns.Add(new EnemySpawn(time, letters[i], motion, (float)position, FormationOffset(i, letters.Length), letters.Length > 1, isWord ? letters : null));
+                spawns.Add(new EnemySpawn(time, letters[i], motion, (float)position, FormationOffset(i, letters.Length), letters.Length > 1 ? FormationSpacing : 0, isWord ? letters : null));
+            }
+        }
+
+        private static void AddWall(string[] words, int line, List<EnemySpawn> spawns)
+        {
+            var time = ParseTime(words[0], line, spawns);
+            var slots = words[1];
+            Require(slots.Length == WallSlots, line, $"壁は{WallSlots}文字で書く。空きは {WallGap}: {slots}");
+            Require(ParseLetters(slots.Replace(WallGap.ToString(), ""), line).Length > 0, line, "壁には1文字以上を書く");
+            for (var i = 0; i < WallSlots; i++)
+            {
+                if (slots[i] != WallGap)
+                {
+                    var offset = (i - ((WallSlots - 1) / 2f)) * WallSpacing;
+                    spawns.Add(new EnemySpawn(time, slots[i], EnemyMotion.Straight, 0.5f, offset, WallSpacing, isWall: true));
+                }
             }
         }
 
