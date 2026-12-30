@@ -1,10 +1,11 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 namespace Morshoot.Game
 {
-    /// <summary>1回の挑戦の終わりと、再挑戦。</summary>
+    /// <summary>1回の挑戦の終わりと、次に進む先への移動。</summary>
     public sealed class GameSession : MonoBehaviour
     {
         [SerializeField] private PlayerBody _player;
@@ -13,24 +14,31 @@ namespace Morshoot.Game
         [SerializeField] private ScoreKeeper _score;
         [SerializeField] private Finale _finale;
 
-        // 連打の勢いで再挑戦しないよう、符号のボタンとは分ける
-        [SerializeField] private InputActionReference _retry;
+        [SerializeField] private StageList _stages;
+
+        // いつでもステージ選択へ戻る
+        [SerializeField] private InputActionReference _leave;
+
+        private bool _isLeaving;
 
         /// <summary>体力が尽きたか、クリアしたら true</summary>
         public bool IsOver { get; private set; }
 
         public bool IsCleared { get; private set; }
 
+        /// <summary>クリアして、次のステージへ進めるなら true</summary>
+        public bool CanPlayNext => IsCleared && StageChoice.Index + 1 < _stages.Count;
+
         private void OnEnable()
         {
-            _retry.action.performed += OnRetry;
-            _retry.action.Enable();
+            _leave.action.performed += OnLeave;
+            _leave.action.Enable();
         }
 
         private void OnDisable()
         {
-            _retry.action.Disable();
-            _retry.action.performed -= OnRetry;
+            _leave.action.Disable();
+            _leave.action.performed -= OnLeave;
         }
 
         private void LateUpdate()
@@ -66,13 +74,39 @@ namespace Morshoot.Game
             }
         }
 
-        private void OnRetry(InputAction.CallbackContext context)
+        public void PlayNext()
         {
-            if (IsOver)
+            Leave(() =>
             {
-                _score.CarryOverStudy();
+                StageChoice.Index++;
                 SceneManager.LoadScene(gameObject.scene.buildIndex);
+            });
+        }
+
+        public void Retry()
+        {
+            Leave(() => SceneManager.LoadScene(gameObject.scene.buildIndex));
+        }
+
+        public void LeaveToSelection()
+        {
+            Leave(Menu.OpenSelection);
+        }
+
+        // 決定とクリックなどが同じフレームに重なっても、行き先は最初の1つだけにする
+        private void Leave(Action go)
+        {
+            if (!_isLeaving)
+            {
+                _isLeaving = true;
+                _score.CarryOverStudy();
+                go();
             }
+        }
+
+        private void OnLeave(InputAction.CallbackContext context)
+        {
+            LeaveToSelection();
         }
     }
 }

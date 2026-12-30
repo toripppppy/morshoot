@@ -43,8 +43,7 @@ namespace Morshoot.Game
         private void LateUpdate()
         {
             // 戦場の左と下の、空いている広さ
-            var unit = _canvas.rect.height / (2 * _camera.orthographicSize);
-            var space = (_canvas.rect.size - (_tuning.Field.size * unit)) / 2;
+            var space = (_canvas.rect.size - FieldCamera.SizeOnCanvas(_tuning.Field.size, _camera, _canvas)) / 2;
             if (space != _arrangedFor)
             {
                 _arrangedFor = space;

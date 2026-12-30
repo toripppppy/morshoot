@@ -295,10 +295,13 @@ namespace Morshoot.Tests
             Assert.That(_session.IsCleared, Is.True);
             Assert.That(ShownText(), Does.Contain("STAGE CLEAR").And.Not.Contain("GAME OVER"));
 
+            // クリアでは次のステージが先に選ばれているため、再挑戦へ移してから決める
+            yield return Tap(_keyboard.rightArrowKey);
             yield return Tap(_keyboard.enterKey);
             yield return null;
             FindObjects();
             Assert.That(_session.IsOver, Is.False);
+            Assert.That(StageChoice.Index, Is.Zero);
         }
 
         private Enemy SpawnOnPlayer()
@@ -347,7 +350,7 @@ namespace Morshoot.Tests
             yield return null;
             yield return null;
 
-            Assert.That(ShownText(), Does.Contain("SCORE  100\nMAX COMBO  1\nACCURACY  25%\n\nMISTAKES\nA  .-  x2\nT  -  x1\n\nPRESS ENTER"));
+            Assert.That(ResultText(), Does.EndWith("SCORE  100\nMAX COMBO  1\nACCURACY  25%\n\nMISTAKES\nA  .-  x2\nT  -  x1"));
             Assert.That(ShownText(), Does.Not.Contain("LIFE"), "プレイ中の表示が結果に重なっている");
         }
 
@@ -425,7 +428,7 @@ namespace Morshoot.Tests
             _spawner.Begin(StageScript.Parse(""));
             yield return null;
             yield return null;
-            Assert.That(ShownText(), Does.Contain("ACCURACY  -\n\nMISTAKES\nNONE\n"));
+            Assert.That(ResultText(), Does.EndWith("ACCURACY  -\n\nMISTAKES\nNONE"));
 
             foreach (var letter in MorseCode.Letters)
             {
@@ -453,6 +456,11 @@ namespace Morshoot.Tests
             {
                 keeper.Keying.Record(new Shot(MorseSymbol.Dot, new CodedTarget(code), StrikeResult.Rejected));
             }
+        }
+
+        private static string ResultText()
+        {
+            return Object.FindObjectsByType<Text>().Single(text => text.text.Contains("ACCURACY")).text;
         }
 
         private static string ShownText()

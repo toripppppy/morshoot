@@ -22,6 +22,12 @@ namespace Morshoot.Game
             _camera.orthographicSize = SizeToFit(_tuning.Field.size + (2 * _margin * Vector2.one), _camera.aspect);
         }
 
+        /// <summary>画面いっぱいの Canvas の上での、領域の大きさ</summary>
+        public static Vector2 SizeOnCanvas(Vector2 field, Camera camera, RectTransform canvas)
+        {
+            return field * (canvas.rect.height / (2 * camera.orthographicSize));
+        }
+
         /// <summary>領域が収まる最小の表示範囲(高さの半分)</summary>
         public static float SizeToFit(Vector2 field, float aspect)
         {

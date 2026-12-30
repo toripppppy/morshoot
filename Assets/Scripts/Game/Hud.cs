@@ -33,9 +33,9 @@ namespace Morshoot.Game
         {
             var accuracy = _score.Keying.AccuracyPercent is { } percent ? $"{percent}%" : "-";
             var mistakes = _score.Keying.Mistakes.Take(ShownMistakes).Select(mistake => $"{mistake.Letter}  {MorseCode.Notation(mistake.Letter)}  x{mistake.Count}");
-            return (_session.IsCleared ? "STAGE CLEAR" : "GAME OVER")
-                + $"\n<size=40>\nSCORE  {_score.Score.Points}\nMAX COMBO  {_score.Score.MaxCombo}\nACCURACY  {accuracy}"
-                + $"\n\nMISTAKES\n{string.Join("\n", mistakes.DefaultIfEmpty("NONE"))}\n\nPRESS ENTER</size>";
+            return $"<size=64>{(_session.IsCleared ? "STAGE CLEAR" : "GAME OVER")}</size>"
+                + $"\n\nSCORE  {_score.Score.Points}\nMAX COMBO  {_score.Score.MaxCombo}\nACCURACY  {accuracy}"
+                + $"\n\nMISTAKES\n{string.Join("\n", mistakes.DefaultIfEmpty("NONE"))}";
         }
     }
 }
