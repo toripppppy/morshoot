@@ -3,7 +3,10 @@ using UnityEngine;
 
 namespace Morshoot.Game
 {
-    /// <summary>・や−の形の弾。結果は発射時に決まっており、ここでは見せるだけ。</summary>
+    /// <summary>
+    /// ・や−の形の弾。結果は発射時に決まっており、ここでは見せるだけ。
+    /// 押し続けている長点は、後ろの端を自機に残したまま飛び、離すまで伸びる。
+    /// </summary>
     [RequireComponent(typeof(LineRenderer))]
     public sealed class Bullet : MonoBehaviour
     {
@@ -16,6 +19,10 @@ namespace Morshoot.Game
         private Vector3 _destination;
         private Vector3 _direction = Vector3.up;
         private float _bounceLeft;
+        private LineRenderer _line;
+        private Transform _muzzle;
+        private float _tail;
+        private bool _arrived;
 
         /// <summary>弾かれて跳ね返っている間は true</summary>
         public bool IsBouncing => _bounceLeft > 0;
@@ -34,8 +41,21 @@ namespace Morshoot.Game
                 _destination = enemy.transform.position;
             }
 
-            GetComponent<LineRenderer>().SetSymbol(symbol);
+            _line = GetComponent<LineRenderer>();
+            _line.SetSymbol(symbol);
             PointAlong(_direction);
+        }
+
+        /// <summary>LetGo を呼ぶまで、後ろの端を muzzle につなぎ、弾を伸ばす。</summary>
+        public void Hold(Transform muzzle)
+        {
+            _muzzle = muzzle;
+        }
+
+        /// <summary>自機から切り離す。伸びた長さのまま飛び続ける。</summary>
+        public void LetGo()
+        {
+            _muzzle = null;
         }
 
         private void Update()
@@ -44,6 +64,10 @@ namespace Morshoot.Game
             if (IsBouncing)
             {
                 Bounce(step);
+            }
+            else if (_arrived)
+            {
+                Sink(step);
             }
             else if (_result == null)
             {
@@ -55,34 +79,86 @@ namespace Morshoot.Game
             }
         }
 
+        private void LateUpdate()
+        {
+            // 自機が動き終えてから、後ろの端を合わせる
+            if (_muzzle != null)
+            {
+                var bar = transform.position - _muzzle.position;
+                if (bar.sqrMagnitude > 0)
+                {
+                    PointAlong(bar);
+                }
+
+                SetTail(bar.magnitude - LineShapes.Symbol(Symbol)[1].x);
+            }
+        }
+
         private void FlyAway(float step)
         {
             transform.position += Vector3.up * step;
             if (transform.position.y > _tuning.Field.yMax)
             {
-                Destroy(gameObject);
+                transform.position = new Vector3(transform.position.x, _tuning.Field.yMax);
+                _destination = transform.position;
+                Arrive();
             }
         }
 
         private void Chase(float step)
         {
-            // 飛んでいる間に敵がいなくなったら、最後にいた位置まで飛ぶ
-            if (_enemy != null)
-            {
-                _destination = _enemy.transform.position;
-            }
-
+            FollowEnemy();
             var toTarget = _destination - transform.position;
             if (toTarget.magnitude > step)
             {
                 _direction = toTarget.normalized;
+                var end = transform.TransformPoint(_line.GetPosition(0));
                 transform.position += _direction * step;
-                PointAlong(_direction);
+
+                // 伸びた弾は、後ろの端を引きずって向きを変える。離した瞬間に、長い棒の角度が急に変わらないようにするため
+                PointAlong(_tail > 0 ? transform.position - end : _direction);
                 return;
             }
 
             transform.position = _destination;
             Arrive();
+        }
+
+        /// <summary>先端が着いた後、残りの長さを着いた場所へ吸い込ませる。自機とつながっている間は待つ。</summary>
+        private void Sink(float step)
+        {
+            FollowEnemy();
+            transform.position = _destination;
+            if (_muzzle != null)
+            {
+                return;
+            }
+
+            if (_tail <= step)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
+            SetTail(_tail - step);
+        }
+
+        private void FollowEnemy()
+        {
+            // 敵がいなくなったら、最後にいた位置を行き先にする
+            if (_enemy != null)
+            {
+                _destination = _enemy.transform.position;
+            }
+        }
+
+        /// <summary>もとの棒の後ろに、伸びた分を足す。</summary>
+        private void SetTail(float length)
+        {
+            _tail = Mathf.Max(0, length);
+            var points = LineShapes.Symbol(Symbol);
+            points[0].x -= _tail;
+            _line.SetShape(points);
         }
 
         /// <summary>長点の棒を、進む向きに立てる。</summary>
@@ -95,10 +171,12 @@ namespace Morshoot.Game
         {
             if (_result == StrikeResult.Rejected)
             {
-                // 飛んできた向きから少しそれて跳ね返る
+                // 伸びた分は切れ、もとの長さで、飛んできた向きから少しそれて跳ね返る
+                LetGo();
+                SetTail(0);
                 _direction = Quaternion.Euler(0, 0, 150) * _direction;
                 _bounceLeft = _bounceTime;
-                GetComponent<LineRenderer>().SetColor(_rejectedColor);
+                _line.SetColor(_rejectedColor);
                 return;
             }
 
@@ -107,7 +185,11 @@ namespace Morshoot.Game
                 _enemy.Shatter();
             }
 
-            Destroy(gameObject);
+            _arrived = true;
+            if (_muzzle == null && _tail <= 0)
+            {
+                Destroy(gameObject);
+            }
         }
 
         private void Bounce(float step)

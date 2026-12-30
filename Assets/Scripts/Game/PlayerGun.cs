@@ -20,6 +20,7 @@ namespace Morshoot.Game
         private KeyInput _key;
         private MorseGun _gun;
         private double _inputTime;
+        private Bullet _heldBullet;
 
         /// <summary>1打を撃つたびに、撃った順に知らせる。</summary>
         public event Action<Shot> Fired;
@@ -74,6 +75,7 @@ namespace Morshoot.Game
                 }
                 else
                 {
+                    LetGoBullet();
                     Fire(_gun.Release(time));
                 }
             }
@@ -84,7 +86,14 @@ namespace Morshoot.Game
 
             // いまの時刻ではなく、入力を取り込んだ時刻を渡す。
             // 取り込んだ後に離されたボタンを、先に長点と判定しないため。
-            Fire(_gun.Tick(_inputTime));
+            var held = Fire(_gun.Tick(_inputTime));
+            if (held != null)
+            {
+                // まだ押しているため、離すまで伸ばす
+                _heldBullet = held;
+                held.Hold(transform);
+            }
+
             TargetEnemy = FindEnemy(_gun.CurrentTarget);
         }
 
@@ -107,6 +116,17 @@ namespace Morshoot.Game
         {
             _inputs.Clear();
             _gun.CancelPress();
+            LetGoBullet();
+        }
+
+        private void LetGoBullet()
+        {
+            if (_heldBullet != null)
+            {
+                _heldBullet.LetGo();
+            }
+
+            _heldBullet = null;
         }
 
         private void UpdateCandidates()
@@ -126,16 +146,18 @@ namespace Morshoot.Game
             _gun.UpdateCandidates(_candidates);
         }
 
-        private void Fire(Shot? shot)
+        /// <summary>出した弾を返す。何も撃っていなければ null</summary>
+        private Bullet Fire(Shot? shot)
         {
             if (shot is not { } fired)
             {
-                return;
+                return null;
             }
 
             var bullet = Instantiate(_bulletPrefab, transform.position, Quaternion.identity);
             bullet.Launch(fired.Symbol, FindEnemy(fired.Target), fired.Result);
             Fired?.Invoke(fired);
+            return bullet;
         }
 
         private Enemy FindEnemy(CodedTarget target)

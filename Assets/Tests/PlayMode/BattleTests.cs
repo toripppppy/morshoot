@@ -490,6 +490,130 @@ namespace Morshoot.Tests
         }
 
         [UnityTest]
+        public IEnumerator 長点の弾は押している間だけ自機から伸び続ける()
+        {
+            yield return LoadGame();
+            SpawnAbovePlayer('M', 9).enabled = false;
+            yield return null;
+            Time.timeScale = 0.2f;
+            yield return HoldUntilFired();
+            var bullet = Bullets().Single();
+
+            var length = BarLength(bullet);
+            var normal = length;
+            var since = Time.time;
+            while (Time.time - since < 0.15f)
+            {
+                // 動いている自機からも離れない
+                _gun.transform.position += Vector3.right * (5 * Time.deltaTime);
+                yield return null;
+                yield return null;
+                Assert.That(BarLength(bullet), Is.GreaterThanOrEqualTo(length));
+                length = BarLength(bullet);
+            }
+
+            Assert.That(length, Is.GreaterThan(normal + 1), "伸びていない");
+            Assert.That(Vector2.Distance(BarEnd(bullet, 0), _gun.transform.position), Is.LessThan((_tuning.BulletSpeed * Time.deltaTime) + 0.05f), "自機から離れている");
+
+            var bar = BarEnd(bullet, 1) - BarEnd(bullet, 0);
+            Assert.That(Vector3.Angle(bar, Vector3.up), Is.GreaterThan(5), "自機が動いた分だけ傾いていない");
+            Release(_keyboard.spaceKey);
+            yield return null;
+            yield return null;
+            Assert.That(Vector3.Angle(BarEnd(bullet, 1) - BarEnd(bullet, 0), bar), Is.LessThan(3), "離した瞬間に向きが急に変わった");
+            length = BarLength(bullet);
+            var tail = BarEnd(bullet, 0);
+            yield return new WaitForSeconds(0.7f / _tuning.BulletSpeed);
+            Assert.That(BarLength(bullet), Is.EqualTo(length).Within(0.001f), "離した後に長さが変わった");
+            Assert.That(BarEnd(bullet, 0).y, Is.GreaterThan(tail.y), "離した後も自機につながっている");
+
+            Time.timeScale = 1;
+            yield return WaitForBullets();
+        }
+
+        [UnityTest]
+        public IEnumerator 押したまま着弾すると敵は消え弾は離すまで残る()
+        {
+            yield return LoadGame();
+            var enemy = SpawnAbovePlayer('T', 5);
+            yield return null;
+            yield return HoldUntilFired();
+            var bullet = Bullets().Single();
+
+            yield return new WaitForSeconds((5 / _tuning.BulletSpeed) + 0.2f);
+            Assert.That(enemy == null, Is.True, "離すまで敵が消えない");
+            Assert.That(bullet != null, Is.True, "押している間に弾が消えた");
+            Assert.That(BarLength(bullet), Is.GreaterThan(4));
+
+            Release(_keyboard.spaceKey);
+            yield return WaitForBullets();
+        }
+
+        [UnityTest]
+        public IEnumerator 標的がない長点は領域の上端まで伸び離すと消える()
+        {
+            yield return LoadGame();
+            yield return HoldUntilFired();
+            var bullet = Bullets().Single();
+
+            yield return new WaitForSeconds((_tuning.Field.height / _tuning.BulletSpeed) + 0.2f);
+            Assert.That(bullet != null, Is.True, "押している間に弾が消えた");
+            Assert.That(bullet.transform.position.y, Is.EqualTo(_tuning.Field.yMax).Within(0.001f));
+            Assert.That(Vector2.Distance(BarEnd(bullet, 0), _gun.transform.position), Is.LessThan(0.01f));
+
+            Release(_keyboard.spaceKey);
+            yield return WaitForBullets();
+        }
+
+        [UnityTest]
+        public IEnumerator 誤った長点は押したままでももとの長さで跳ね返る()
+        {
+            yield return LoadGame();
+            SpawnAbovePlayer('E', 5).enabled = false;
+            yield return null;
+            yield return HoldUntilFired();
+            var bullet = Bullets().Single();
+            var longest = 0f;
+            var since = Time.time;
+            while (!bullet.IsBouncing && Time.time - since < 5)
+            {
+                longest = Mathf.Max(longest, BarLength(bullet));
+                yield return null;
+            }
+
+            Assert.That(bullet.IsBouncing, Is.True);
+            Assert.That(longest, Is.GreaterThan(2));
+            Assert.That(BarLength(bullet), Is.EqualTo(1).Within(0.001f));
+            yield return WaitForBullets();
+        }
+
+        [UnityTest]
+        public IEnumerator 伸びている途中でフォーカスを失うと弾は自機から離れる()
+        {
+            yield return LoadGame();
+            yield return HoldUntilFired();
+            Assert.That(Bullets().Length, Is.EqualTo(1));
+            _gun.SendMessage("OnApplicationFocus", false);
+            yield return WaitForBullets();
+        }
+
+        [UnityTest]
+        public IEnumerator 短点の弾は飛んでいる間も長さが変わらない()
+        {
+            yield return LoadGame();
+            SpawnAbovePlayer('E', 9).enabled = false;
+            yield return null;
+            Time.timeScale = 0.2f;
+            yield return TapUntilFired(_tuning.DashThreshold - 0.01);
+            var bullet = Bullets().Single();
+            var length = BarLength(bullet);
+            var from = bullet.transform.position;
+            yield return new WaitForSeconds(2 / _tuning.BulletSpeed);
+            Assert.That(bullet.transform.position.y, Is.GreaterThan(from.y + 1));
+            Assert.That(BarLength(bullet), Is.EqualTo(length).Within(0.001f));
+        }
+
+        [UnityTest]
         public IEnumerator ゲームパッドの南ボタンでも打てる()
         {
             yield return LoadGame();
@@ -689,6 +813,30 @@ namespace Morshoot.Tests
             currentTime = start + seconds;
             Release(button, start + seconds);
             yield return null;
+        }
+
+        /// <summary>ボタンを押したまま境界を超え、長点が出たところで止める。</summary>
+        private IEnumerator HoldUntilFired()
+        {
+            var start = currentTime;
+            Press(_keyboard.spaceKey, start);
+            yield return null;
+            currentTime = start + _tuning.DashThreshold + 0.01;
+            for (var i = 0; i < 10 && Bullets().Length == 0; i++)
+            {
+                yield return null;
+            }
+        }
+
+        /// <summary>弾の棒の端。0が後ろ、1が先</summary>
+        private static Vector3 BarEnd(Bullet bullet, int index)
+        {
+            return bullet.transform.TransformPoint(bullet.GetComponent<LineRenderer>().GetPosition(index));
+        }
+
+        private static float BarLength(Bullet bullet)
+        {
+            return Length(bullet.GetComponent<LineRenderer>());
         }
 
         private static IEnumerator WaitForBullets()

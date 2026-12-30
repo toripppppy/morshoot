@@ -2,11 +2,12 @@
 
 別の PC や新しいセッションで作業を続けるための引き継ぎ。仕様は [docs/core/](docs/core/README.md)、手順は [CLAUDE.md](CLAUDE.md) にあり、ここには書かない。
 
-## 現在地(2026-12-29)
+## 現在地(2026-12-30)
 
 - 試作は、開始からボス TITAN の撃破、結果画面、再挑戦まで通して遊べる。
 - 体力、得点とコンボ、Stage1、上部で止まって撃つ敵、ボス、慣れた文字の符号表示を消す処理まで実装済み。
-- 難しさは、まだ人が遊んで確かめていない。
+- ユーザーが遊んで調整を始めた。敵の速さを2に上げ、長点の弾は押している間伸びるようにした(感触は「いい感じ」)。
+- 通しの難しさは、まだ感想を聞いていない。
 
 ## 次にやること
 
@@ -30,7 +31,7 @@
 2. Unity 6000.7.1f1(ブラウザ版も作るなら WebGL モジュールも)、Unity CLI、.NET SDK(元の PC は 10.0)、Python 3 を入れる。Claude Code には Unity プラグイン(`unity@claude-plugins-official`)を入れる。
 3. リポジトリで `git config core.hooksPath .githooks` を実行する。
 4. エディタでプロジェクトを開き、`Assets/Scenes/Prototype.unity` を開く。
-5. `unity status` が ready になったら、`python3 tools/check.py --force` で環境を確かめる。元の PC では、テスト225件が合格、Linter の指摘は0件。
+5. `unity status` が ready になったら、`python3 tools/check.py --force` で環境を確かめる。元の PC では、テスト231件が合格、Linter の指摘は0件。
 
 `tools/check.py` は macOS で作った。`fcntl` を使うため、Windows の Python では動かず、フックも失敗する。Windows で作業するなら、先に対応が要る。検査の基準の変更なので、ユーザーの確認を得る。
 
