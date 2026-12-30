@@ -5,14 +5,13 @@
 ## 現在地(2026-12-30)
 
 - タイトル、全10ステージ、26文字、チュートリアルは完成し、ユーザーが遊んで「いい感じ」と確かめた。`feature/stages` から `main` への PR #2 を出し、マージを待っている。
-- 遊んだ感想を受けて、単語レベルの敵、文字の壁、素早い登場を `feature/word-enemies` で作っている。素早い登場、単語レベルの敵、単語のボーナス、文字の壁の仕組みは済んだ。設計は [docs/core/](docs/core/README.md) に書き終えた。
+- 遊んだ感想を受けて、単語レベルの敵、文字の壁、素早い登場を `feature/word-enemies` で作っている。素早い登場、単語レベルの敵、単語のボーナス、文字の壁の実装は済んだ。設計は [docs/core/](docs/core/README.md) に書き終えた。
 - 長短の境界、弾速、得点の数値は、ユーザーの判断で [仮] のままにしている。
 
 ## 次にやること
 
-1. STAGE 2〜10 に文字の壁を置く。
-2. ブラウザ版を確かめ、すべて完成してからユーザーに渡す。壁の忙しさは、ユーザーに遊んでもらって調整する。
-3. 了承を得たら push し、PR を作る。
+1. ブラウザ版を確かめ、すべて完成してからユーザーに渡す。壁の忙しさは、ユーザーに遊んでもらって調整する。
+2. 了承を得たら push し、PR を作る。
 
 ## ユーザーの意向
 
@@ -28,7 +27,7 @@
 2. Unity 6000.7.1f1(ブラウザ版も作るなら WebGL モジュールも)、Unity CLI、.NET SDK(元の PC は 10.0)、Python 3 を入れる。Claude Code には Unity プラグイン(`unity@claude-plugins-official`)を入れる。
 3. リポジトリで `git config core.hooksPath .githooks` を実行する。
 4. エディタでプロジェクトを開き、`Assets/Scenes/Game.unity` を開く。
-5. `unity status` が ready になったら、`python3 tools/check.py --force` で環境を確かめる。元の PC では、テスト403件が合格、Linter の指摘は0件。
+5. `unity status` が ready になったら、`python3 tools/check.py --force` で環境を確かめる。元の PC では、テスト406件が合格、Linter の指摘は0件。
 
 `tools/check.py` は macOS で作った。`fcntl` を使うため、Windows の Python では動かず、フックも失敗する。Windows で作業するなら、先に対応が要る。検査の基準の変更なので、ユーザーの確認を得る。
 

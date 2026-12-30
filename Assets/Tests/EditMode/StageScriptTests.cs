@@ -302,8 +302,9 @@ namespace Morshoot.Tests
                 Assert.That(boss.Letters, Is.EqualTo(bosses[number - 1]));
                 Assert.That(stage.Pace, Is.EqualTo(paces[number - 1]), $"STAGE {number} の倍率");
 
-                // 1秒あたりに求める打数
-                var demand = stage.Spawns.Sum(s => MorseCode.Notation(s.Letter).Length) / boss.Time;
+                // 1秒あたりに求める打数。壁は、抜けるのに要る1文字だけを数え、空きがあれば数えない
+                var walls = Rows(stage).Sum(row => row.Length == StageScript.WallSlots ? row.Min(Strokes) : 0);
+                var demand = (stage.Spawns.Where(s => !s.IsWall).Sum(Strokes) + walls) / boss.Time;
                 Assert.That(demand, Is.GreaterThan(lastDemand * 1.05), $"STAGE {number} の忙しさ");
                 var strokes = boss.Letters.Sum(letter => MorseCode.Notation(letter).Length);
                 Assert.That(strokes, Is.GreaterThan(lastBoss), $"STAGE {number} のボスの打数");
@@ -311,6 +312,68 @@ namespace Morshoot.Tests
                 if (number > 1)
                 {
                     Assert.That(boss.Time, Is.InRange(100, 130), $"STAGE {number} の長さ");
+                }
+            }
+        }
+
+        /// <summary>何列まで重なるか。0なら、一部の壁だけ</summary>
+        [Test]
+        public void 壁は決めたステージから加わり重なる列が増える()
+        {
+            var most = new[] { 0, 0, 1, 1, 2, 2, 3, 3, 4 };
+            Assert.That(Rows(Stage(1)), Is.Empty);
+            for (var number = 2; number <= StageCount; number++)
+            {
+                var blocks = Blocks(Stage(number));
+                Assert.That(blocks.Count, Is.InRange(2, 4), $"STAGE {number} の回数");
+                var layers = blocks.Select(rows => rows.All(row => row.Length == StageScript.WallSlots) ? rows.Count : 0);
+                Assert.That(layers.Max(), Is.EqualTo(most[number - 2]), $"STAGE {number}");
+            }
+        }
+
+        [Test]
+        public void 壁の文字はそれまでに練習している()
+        {
+            var known = "";
+            for (var number = 1; number <= StageCount; number++)
+            {
+                var stage = Stage(number);
+                foreach (var wall in stage.Spawns.Where(s => s.IsWall))
+                {
+                    var practiced = known.Contains(wall.Letter) || stage.Spawns.Any(s => !s.IsWall && s.Letter == wall.Letter && s.Time <= wall.Time - 3);
+                    Assert.That(practiced, Is.True, $"STAGE {number} の{wall.Time}秒の {wall.Letter}");
+                }
+
+                known += _newLetters[number - 1];
+            }
+        }
+
+        /// <summary>1打0.35秒と、狙いを合わせる0.5秒で、壁が自機の高さに届くまでに穴を空けられる。</summary>
+        [Test]
+        public void 全面の壁は届くまでに打てる時間があり射手と一緒に出ない()
+        {
+            var tuning = AssetDatabase.LoadAssetAtPath<GameTuning>("Assets/Settings/GameTuning.asset");
+            const float playerY = -4;
+            for (var number = 2; number <= StageCount; number++)
+            {
+                var stage = Stage(number);
+                var speed = tuning.EnemySpeed * stage.Pace.EnemySpeed;
+                var fall = tuning.EntranceTime + ((tuning.Field.yMax - Enemy.HalfHeight - playerY - Enemy.HalfHeight - tuning.HitRadius) / speed);
+                var shooterStay = tuning.EntranceTime + ((tuning.Field.yMax - Enemy.HalfHeight - tuning.ShooterStop) / speed) + tuning.ShooterStay;
+                foreach (var rows in Blocks(stage))
+                {
+                    var broken = 0.0;
+                    foreach (var row in rows.Where(row => row.Length == StageScript.WallSlots))
+                    {
+                        var time = row[0].Time;
+                        Assert.That(time, Is.GreaterThanOrEqualTo(broken - 0.001), $"STAGE {number} の{time}秒の壁は、前の列との間が短い");
+                        broken = time + (row.Min(Strokes) * 0.35) + 0.5;
+                        Assert.That(broken, Is.LessThan(time + fall), $"STAGE {number} の{time}秒の壁は打ち終わらない");
+                    }
+
+                    var (first, last) = (rows[0][0].Time, rows[^1][0].Time);
+                    var together = stage.Spawns.Where(s => s.Motion == EnemyMotion.Shooter && s.Time + shooterStay > first && s.Time < last + fall);
+                    Assert.That(together, Is.Empty, $"STAGE {number} の{first}秒の壁");
                 }
             }
         }
@@ -442,6 +505,34 @@ namespace Morshoot.Tests
             var sway = spawn.Motion == EnemyMotion.Weave ? tuning.WeaveWidth * Mathf.Sin(2 * Mathf.PI * age / tuning.WeavePeriod) : 0;
             var x = Mathf.Lerp(field.xMin + 1, field.xMax - 1, spawn.Position) + spawn.Offset + sway;
             return new Vector2(x, top - (speed * moving));
+        }
+
+        private static int Strokes(EnemySpawn spawn)
+        {
+            return MorseCode.Notation(spawn.Letter).Length;
+        }
+
+        /// <summary>壁を1列ずつに分ける。</summary>
+        private static EnemySpawn[][] Rows(StageScript stage)
+        {
+            return stage.Spawns.Where(s => s.IsWall).GroupBy(s => s.Time).Select(row => row.ToArray()).ToArray();
+        }
+
+        /// <summary>続けて下りてくる列を、1回の壁にまとめる。</summary>
+        private static List<List<EnemySpawn[]>> Blocks(StageScript stage)
+        {
+            var blocks = new List<List<EnemySpawn[]>>();
+            foreach (var row in Rows(stage))
+            {
+                if (blocks.Count == 0 || row[0].Time - blocks[^1][^1][0].Time > 4)
+                {
+                    blocks.Add(new List<EnemySpawn[]>());
+                }
+
+                blocks[^1].Add(row);
+            }
+
+            return blocks;
         }
 
         private static StageScript Stage(int number = 1)
