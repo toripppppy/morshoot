@@ -7,7 +7,7 @@ using UnityEngine.UI;
 namespace Morshoot.Game
 {
     /// <summary>
-    /// 画面の端の符号表。このステージの文字だけを、列を揃えて並べる。
+    /// 画面の端の符号表。このステージの文字だけを、列を揃えて並べる。LEARN とチュートリアルだけで出す。
     /// 戦場の左か下の、文字が大きく見えるほうに置く。
     /// </summary>
     public sealed class CodeTable : MonoBehaviour
@@ -29,6 +29,11 @@ namespace Morshoot.Game
         private RectTransform _rect;
         private RectTransform _canvas;
         private Vector2 _arrangedFor;
+
+        private void Awake()
+        {
+            gameObject.SetActive(StageChoice.Mode == GameMode.Learn);
+        }
 
         private void Start()
         {

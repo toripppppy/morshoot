@@ -30,6 +30,7 @@ namespace Morshoot.Tests
             _performer?.Dispose();
             _performer = null;
             _keyboard = null;
+            StageChoice.ChosenMode = null;
             base.TearDown();
         }
 
@@ -177,6 +178,7 @@ namespace Morshoot.Tests
         [UnityTest]
         public IEnumerator 符号表は慣れても終わっても全文字を見せプレイ領域に重ならない()
         {
+            StageChoice.ChosenMode = GameMode.Learn;
             yield return LoadGame();
             yield return Master('E');
             var table = Object.FindAnyObjectByType<CodeTable>();
@@ -190,6 +192,7 @@ namespace Morshoot.Tests
         [UnityTest]
         public IEnumerator 全文字を誤っても結果は符号表に重ならない()
         {
+            StageChoice.ChosenMode = GameMode.Learn;
             yield return LoadGame();
             foreach (var letter in MorseCode.Letters)
             {
@@ -219,6 +222,7 @@ namespace Morshoot.Tests
         [UnityTest]
         public IEnumerator 符号表はどの画面比でも戦場の外に収まり縦長では下に置く([Values("AEIMNOST", "ABCDEFGHIJKLMNOPQRSTUVWXYZ")] string letters)
         {
+            StageChoice.ChosenMode = GameMode.Learn;
             // 符号表は最初のフレームで文字を決めるため、その前に出現表を差し替える
             void UseLetters(Scene scene, LoadSceneMode mode)
             {

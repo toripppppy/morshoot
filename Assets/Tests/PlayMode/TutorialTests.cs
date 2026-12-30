@@ -167,7 +167,7 @@ namespace Morshoot.Tests
             yield return Tap(_keyboard.enterKey);
             Assert.That(StageChoice.Index, Is.Zero);
             Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo(title ? "Menu" : "Game"));
-            Assert.That(title ? Selected() == "STAGE SELECT" : ShownText().Contains("STAGE 1\n\nSCORE"), Is.True);
+            Assert.That(title ? Selected() == "STAGE SELECT" : ShownText().Contains("STAGE 1\nNORMAL\n\nSCORE"), Is.True);
             Assert.That(ShownText(), Does.Not.Contain("MOVE UNDER"), "ステージに案内が残っている");
         }
 

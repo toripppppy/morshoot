@@ -32,14 +32,19 @@ namespace Morshoot.Game
         /// <summary>標的の符号の表示を消すなら true</summary>
         public bool HidesCode(CodedTarget target)
         {
-            return _study.HidesCode(target, _tuning.DefeatsToMaster);
+            return StageChoice.Mode switch
+            {
+                GameMode.Learn => false,
+                GameMode.Operator => true,
+                _ => _study.HidesCode(target, _tuning.DefeatsToMaster),
+            };
         }
 
         /// <summary>ゲームのシーンを離れる直前に呼び、文字の慣れを次の挑戦へ引き継ぐ。ほかは引き継がない。</summary>
         public void CarryOverStudy()
         {
-            // 練習で倒した数は数えず、それまでの慣れを残す
-            if (!StageChoice.IsTutorial)
+            // ほかのモードや練習で倒した数は数えず、それまでの慣れを残す
+            if (StageChoice.Mode == GameMode.Normal)
             {
                 _carried = _study;
             }
@@ -47,7 +52,7 @@ namespace Morshoot.Game
 
         private void Awake()
         {
-            if (StageChoice.IsTutorial)
+            if (StageChoice.Mode != GameMode.Normal)
             {
                 _study = new LetterStudy();
                 return;

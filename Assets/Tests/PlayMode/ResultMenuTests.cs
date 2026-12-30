@@ -25,6 +25,7 @@ namespace Morshoot.Tests
         {
             Time.timeScale = 1;
             StageChoice.Index = 0;
+            StageChoice.ChosenMode = null;
             _keyboard = null;
             _gamepad = null;
             _mouse = null;
@@ -183,6 +184,7 @@ namespace Morshoot.Tests
         [UnityTest]
         public IEnumerator どの画面比でもボタンは画面に収まり結果と符号表に重ならない([Values(21f / 9, 16f / 9, 4f / 3, 1, 9f / 16)] float aspect)
         {
+            StageChoice.ChosenMode = GameMode.Learn;
             yield return Play(5);
             foreach (var letter in MorseCode.Letters)
             {
