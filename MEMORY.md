@@ -8,6 +8,7 @@
 - 体力、得点とコンボ、Stage1、上部で止まって撃つ敵、ボス、慣れた文字の符号表示を消す処理まで実装済み。
 - ユーザーが遊んで調整を始めた。敵の速さを2に上げ、長点の弾は押している間伸びるようにした(感触は「いい感じ」)。
 - 通しの難しさは、まだ感想を聞いていない。
+- デザインに着手した。背景はグレー、自機と敵と弾は白、照準は黄色の十字。
 
 ## 次にやること
 
@@ -31,7 +32,7 @@
 2. Unity 6000.7.1f1(ブラウザ版も作るなら WebGL モジュールも)、Unity CLI、.NET SDK(元の PC は 10.0)、Python 3 を入れる。Claude Code には Unity プラグイン(`unity@claude-plugins-official`)を入れる。
 3. リポジトリで `git config core.hooksPath .githooks` を実行する。
 4. エディタでプロジェクトを開き、`Assets/Scenes/Prototype.unity` を開く。
-5. `unity status` が ready になったら、`python3 tools/check.py --force` で環境を確かめる。元の PC では、テスト233件が合格、Linter の指摘は0件。
+5. `unity status` が ready になったら、`python3 tools/check.py --force` で環境を確かめる。元の PC では、テスト236件が合格、Linter の指摘は0件。
 
 `tools/check.py` は macOS で作った。`fcntl` を使うため、Windows の Python では動かず、フックも失敗する。Windows で作業するなら、先に対応が要る。検査の基準の変更なので、ユーザーの確認を得る。
 
@@ -46,6 +47,7 @@
 ## 残っている小さな課題
 
 画面:
+- 隊列で O などの長い符号が隣り合うと、符号どうしがつながって見える。
 - 縦長の画面では、プレイ中の得点、コンボ、体力の表示が敵と重なる。
 - 正方形に近い画面では、符号表が戦場に重なる。符号表の列も揃っていない。
 - 「PRESS ENTER」に、ゲームパッドの Start の案内がない。

@@ -45,6 +45,18 @@ namespace Morshoot.Game
             return Points(-0.5f, -0.6f, 0.5f, 0.6f);
         }
 
+        /// <summary>照準の十字。文字と、その下の符号に重ならないよう、中央を空けた4本の線にする。どれも内側から外側へ向かう。</summary>
+        public static Vector3[][] Crosshair()
+        {
+            return new[]
+            {
+                Points(0, 0.65f, 0, 1.1f),
+                Points(0, -1.05f, 0, -1.5f),
+                Points(-0.48f, 0, -0.76f, 0),
+                Points(0.48f, 0, 0.76f, 0),
+            };
+        }
+
         /// <summary>敵の弾</summary>
         public static Vector3[] Diamond()
         {

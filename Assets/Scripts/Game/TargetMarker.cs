@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Morshoot.Game
 {
-    /// <summary>狙っている敵を枠で囲む。固定中は枠を太くする。</summary>
+    /// <summary>狙っている敵に十字の照準を合わせる。固定中は線を太くする。</summary>
     [RequireComponent(typeof(LineRenderer))]
     public sealed class TargetMarker : MonoBehaviour
     {
@@ -10,21 +10,31 @@ namespace Morshoot.Game
         [SerializeField] private float _width = 0.03f;
         [SerializeField] private float _lockedWidth = 0.09f;
 
-        private LineRenderer _line;
+        // 十字の4本の線。1本は自分、残りは子に持つ
+        private LineRenderer[] _lines;
 
         private void Awake()
         {
-            _line = GetComponent<LineRenderer>();
+            _lines = GetComponentsInChildren<LineRenderer>();
+            var shapes = LineShapes.Crosshair();
+            for (var i = 0; i < shapes.Length; i++)
+            {
+                _lines[i].SetShape(shapes[i]);
+            }
         }
 
         private void LateUpdate()
         {
             var enemy = _gun.TargetEnemy;
-            _line.enabled = enemy != null;
+            foreach (var line in _lines)
+            {
+                line.enabled = enemy != null;
+                line.widthMultiplier = _gun.IsLocked ? _lockedWidth : _width;
+            }
+
             if (enemy != null)
             {
                 transform.position = enemy.transform.position;
-                _line.widthMultiplier = _gun.IsLocked ? _lockedWidth : _width;
             }
         }
     }

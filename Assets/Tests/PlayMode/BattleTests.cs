@@ -662,6 +662,62 @@ namespace Morshoot.Tests
         }
 
         [UnityTest]
+        public IEnumerator 照準は黄色い十字で文字にも符号にも重ならない([Values('O', 'E')] char letter)
+        {
+            yield return LoadGame();
+            var enemy = SpawnAbovePlayer(letter, 5);
+            enemy.enabled = false;
+            yield return null;
+            yield return null;
+            var lines = Object.FindAnyObjectByType<TargetMarker>().GetComponentsInChildren<LineRenderer>();
+            Assert.That(lines.Length, Is.EqualTo(4));
+
+            var center = enemy.transform.position;
+            var middles = lines.Select(line => line.bounds.center - center).ToArray();
+            Assert.That(middles.Count(m => Mathf.Abs(m.x) < 0.01f && m.y > 0), Is.EqualTo(1), "上の線");
+            Assert.That(middles.Count(m => Mathf.Abs(m.x) < 0.01f && m.y < 0), Is.EqualTo(1), "下の線");
+            Assert.That(middles.Count(m => Mathf.Abs(m.y) < 0.01f && m.x < 0), Is.EqualTo(1), "左の線");
+            Assert.That(middles.Count(m => Mathf.Abs(m.y) < 0.01f && m.x > 0), Is.EqualTo(1), "右の線");
+
+            yield return Tap(letter == 'O' ? _tuning.DashThreshold + 0.05 : 0);
+            foreach (var line in lines)
+            {
+                Assert.That(line.enabled, Is.EqualTo(letter == 'O'), "4本がそろって切り替わっていない");
+                Assert.That(line.widthMultiplier, Is.EqualTo(lines[0].widthMultiplier));
+                Assert.That(line.startWidth, Is.LessThan(line.endWidth / 2), "内側がとがっておらず、長点と見間違える");
+                var drawn = DrawnBounds(line);
+                Assert.That(drawn.max.x - center.x, Is.LessThan(StageScript.FormationSpacing - 0.4f), "隊列の隣の文字にかかっている");
+                Color.RGBToHSV(line.startColor, out var hue, out var saturation, out var value);
+                Assert.That(hue * 360, Is.InRange(45, 65), "黄色ではない");
+                Assert.That(Mathf.Min(saturation, value), Is.GreaterThan(0.8f), "黄色ではない");
+                foreach (var shape in enemy.GetComponentsInChildren<LineRenderer>())
+                {
+                    Assert.That(drawn.Intersects(shape.bounds), Is.False, $"{line.name} が {shape.name} に重なっている");
+                }
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator 背景はグレーで自機と敵と弾は白い()
+        {
+            yield return LoadGame();
+            var background = Camera.main.backgroundColor;
+            Assert.That(background.maxColorComponent, Is.InRange(0.2f, 0.45f));
+            Assert.That(background.r, Is.EqualTo(background.g).Within(0.01f).And.EqualTo(background.b).Within(0.01f));
+
+            var enemy = SpawnAbovePlayer('A', 8);
+            Object.FindAnyObjectByType<EnemyShots>().Fire(new Vector2(3, 3));
+            yield return null;
+            yield return Tap(0.05);
+            Assert.That(_gun.GetComponent<LineRenderer>().startColor, Is.EqualTo(Color.white), "自機");
+            Assert.That(Bullets().Single().GetComponent<LineRenderer>().startColor, Is.EqualTo(Color.white), "弾");
+            Assert.That(Object.FindAnyObjectByType<EnemyShot>().GetComponent<LineRenderer>().startColor, Is.EqualTo(Color.white), "敵弾");
+            var label = enemy.GetComponentInChildren<CodeLabel>().transform;
+            var strokes = enemy.GetComponentsInChildren<LineRenderer>().Where(line => !line.transform.IsChildOf(label));
+            Assert.That(strokes.Select(line => line.startColor), Is.All.EqualTo(Color.white), "敵");
+        }
+
+        [UnityTest]
         public IEnumerator 敵の符号は打ち終えた分だけ光る()
         {
             yield return LoadGame();
@@ -826,6 +882,24 @@ namespace Morshoot.Tests
             {
                 yield return null;
             }
+        }
+
+        /// <summary>端が平らな2点の線の、実際に描かれる範囲。LineRenderer.bounds は、線の先にも太さの半分の余白が付く。</summary>
+        private static Bounds DrawnBounds(LineRenderer line)
+        {
+            Assert.That(line.positionCount, Is.EqualTo(2));
+            Assert.That(line.numCapVertices, Is.Zero, "端が平らではない");
+            var ends = new[] { line.transform.TransformPoint(line.GetPosition(0)), line.transform.TransformPoint(line.GetPosition(1)) };
+            var side = Vector3.Cross((ends[1] - ends[0]).normalized, Vector3.forward);
+            var bounds = new Bounds(ends[0], Vector3.zero);
+            for (var i = 0; i < 2; i++)
+            {
+                var half = side * (line.widthCurve.Evaluate(i) * line.widthMultiplier / 2);
+                bounds.Encapsulate(ends[i] + half);
+                bounds.Encapsulate(ends[i] - half);
+            }
+
+            return bounds;
         }
 
         /// <summary>弾の棒の端。0が後ろ、1が先</summary>
