@@ -55,15 +55,6 @@ namespace Morshoot.Core
 
         public CodedTarget CurrentTarget => _targeting.Current;
 
-        /// <summary>打ち始めたら標的を固定するなら true</summary>
-        public bool CanLock
-        {
-            get => _targeting.CanLock;
-            set => _targeting.CanLock = value;
-        }
-
-        public bool IsLocked => _targeting.IsLocked;
-
         public void UpdateCandidates(IEnumerable<TargetCandidate> candidates)
         {
             _targeting.UpdateCandidates(candidates);

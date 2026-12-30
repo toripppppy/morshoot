@@ -1,2 +1,18 @@
 Morshoot.Tests.TuningStoreTests.整数と組と文字列も変えられる  # 文字列の設定(spawnLetters)がなくなるため、「整数と組も変えられ名前の大文字小文字は問わない」に改名。2026-12-28 にユーザーが許可
 Morshoot.Tests.LetterStudyTests.誤るとその文字だけ数え直す  # 誤っても数え直さない仕様に変わったため、「途中で誤っても数え直さない」に書き換え。2026-12-30 にユーザーが許可
+Morshoot.Tests.BattleTests.斜めの敵へ撃った長点は進む向きに傾く  # 自動照準(autoAim)を消したため削除。弾は斜めに飛ばない。2026-12-30 にユーザーが許可
+Morshoot.Tests.BattleTests.枠は狙っている敵に付き固定すると太くなる  # 自動照準と照準を消したため削除。2026-12-30 にユーザーが許可
+Morshoot.Tests.BattleTests.照準は黄色い十字で文字にも符号にも重ならない  # 自動照準と照準を消したため削除。2026-12-30 にユーザーが許可
+Morshoot.Tests.BattleTests.標準の設定では自動で狙わず真上の敵にだけ当たる  # 設定の切り替えを消したため削除。真上の敵にだけ当たることは「真上の敵にだけ当たり弾は曲がらない」が確かめる。2026-12-30 にユーザーが許可
+Morshoot.Tests.BattleTests.自力で狙う設定では真上の敵にだけ当たり照準は出ない  # 設定の切り替えと照準を消したため、「真上の敵にだけ当たり弾は曲がらない」に改名。2026-12-30 にユーザーが許可
+Morshoot.Tests.BattleTests.自力で狙う設定では隊列の隣と範囲が重なっても近いほうに当たる  # 設定の切り替えを消したため、「自力で狙う設定では」を外して改名。2026-12-30 にユーザーが許可
+Morshoot.Tests.BattleTests.自力で狙う設定では外した弾はまっすぐ上へ抜けて罰はない  # 同上
+Morshoot.Tests.BattleTests.自力で狙う設定では弾を外すと打ちかけの符号が最初に戻る  # 同上
+Morshoot.Tests.BattleTests.自力で狙う設定では押したまま左右に動いても弾は傾かない  # 同上
+Morshoot.Tests.BossTests.自力で狙うと順番の来た文字にだけ当たり真下を回って全部壊せる  # 設定の切り替えを消したため、「自力で狙うと」を外して改名。2026-12-30 にユーザーが許可
+Morshoot.Tests.TargetingTests.打ち始めると別の標的が近づいても変わらない  # 標的の固定を消したため削除。2026-12-30 にユーザーが許可
+Morshoot.Tests.TargetingTests.誤ると固定が解けて一番近い標的を選び直す  # 同上
+Morshoot.Tests.TargetingTests.射程から出ると固定が解けて打ちかけの入力も戻る  # 同上
+Morshoot.Tests.TargetingTests.固定した標的が画面からなくなると別の標的を狙う  # 同上
+Morshoot.Tests.TargetingTests.固定しない設定では標的を離れても撃つまでは打ちかけの入力が残る  # 標的の固定を消したため、「固定しない設定では」を外して改名。2026-12-30 にユーザーが許可
+Morshoot.Tests.TargetingTests.固定しない設定では外すか別の標的に当てると打ちかけの入力が戻る  # 同上

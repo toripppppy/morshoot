@@ -41,22 +41,7 @@ namespace Morshoot.Tests
             targeting.UpdateCandidates(new[] { At(first, 5), At(second, 8) });
             targeting.UpdateCandidates(new[] { At(first, 5), At(second, 2) });
 
-            Assert.That(targeting.IsLocked, Is.False);
             Assert.That(targeting.Current, Is.SameAs(second));
-        }
-
-        [Test]
-        public void 打ち始めると別の標的が近づいても変わらない()
-        {
-            var (first, second) = (Letter('S'), Letter('O'));
-            var targeting = new Targeting(Range);
-            targeting.UpdateCandidates(new[] { At(first, 5), At(second, 8) });
-            targeting.Strike(Dot);
-            targeting.UpdateCandidates(new[] { At(first, 5), At(second, 1) });
-
-            Assert.That(targeting.IsLocked, Is.True);
-            Assert.That(targeting.Current, Is.SameAs(first));
-            Assert.That(first.Progress, Is.EqualTo(1));
         }
 
         [Test]
@@ -67,60 +52,17 @@ namespace Morshoot.Tests
             targeting.UpdateCandidates(new[] { At(first, 2), At(second, 5) });
 
             Assert.That(targeting.Strike(Dot), Is.EqualTo((first, StrikeResult.Defeated)));
-            Assert.That(targeting.IsLocked, Is.False);
             Assert.That(targeting.Current, Is.SameAs(second));
             Assert.That(targeting.Strike(Dash), Is.EqualTo((second, StrikeResult.Defeated)));
         }
 
         [Test]
-        public void 誤ると固定が解けて一番近い標的を選び直す()
+        public void 標的を離れても撃つまでは打ちかけの入力が残る()
         {
             var (first, second) = (Letter('S'), Letter('O'));
             var targeting = new Targeting(Range);
-            targeting.UpdateCandidates(new[] { At(first, 5), At(second, 8) });
-            targeting.Strike(Dot);
-            targeting.UpdateCandidates(new[] { At(first, 5), At(second, 1) });
-
-            Assert.That(targeting.Strike(Dash), Is.EqualTo((first, StrikeResult.Rejected)));
-            Assert.That(targeting.IsLocked, Is.False);
-            Assert.That(targeting.Current, Is.SameAs(second));
-        }
-
-        [Test]
-        public void 射程から出ると固定が解けて打ちかけの入力も戻る()
-        {
-            var target = Letter('S');
-            var targeting = new Targeting(Range);
-            targeting.UpdateCandidates(new[] { At(target, 9) });
-            targeting.Strike(Dot);
-            targeting.UpdateCandidates(new[] { At(target, 11) });
-
-            Assert.That(targeting.IsLocked, Is.False);
-            Assert.That(targeting.Current, Is.Null);
-            Assert.That(target.Progress, Is.Zero);
-        }
-
-        [Test]
-        public void 固定した標的が画面からなくなると別の標的を狙う()
-        {
-            var (first, second) = (Letter('S'), Letter('O'));
-            var targeting = new Targeting(Range);
-            targeting.UpdateCandidates(new[] { At(first, 2), At(second, 5) });
-            targeting.Strike(Dot);
-            targeting.UpdateCandidates(new[] { At(second, 5) });
-
-            Assert.That(targeting.IsLocked, Is.False);
-            Assert.That(targeting.Current, Is.SameAs(second));
-        }
-
-        [Test]
-        public void 固定しない設定では標的を離れても撃つまでは打ちかけの入力が残る()
-        {
-            var (first, second) = (Letter('S'), Letter('O'));
-            var targeting = new Targeting(Range) { CanLock = false };
             targeting.UpdateCandidates(new[] { At(first, 2) });
             targeting.Strike(Dot);
-            Assert.That(targeting.IsLocked, Is.False);
 
             targeting.UpdateCandidates(new[] { At(second, 5) });
             Assert.That(targeting.Current, Is.SameAs(second));
@@ -131,10 +73,10 @@ namespace Morshoot.Tests
         }
 
         [Test]
-        public void 固定しない設定では外すか別の標的に当てると打ちかけの入力が戻る([Values] bool hitsOther)
+        public void 外すか別の標的に当てると打ちかけの入力が戻る([Values] bool hitsOther)
         {
             var (first, second) = (Letter('S'), Letter('O'));
-            var targeting = new Targeting(Range) { CanLock = false };
+            var targeting = new Targeting(Range);
             targeting.UpdateCandidates(new[] { At(first, 2) });
             targeting.Strike(Dot);
             targeting.Strike(Dot);

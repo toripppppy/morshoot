@@ -30,8 +30,6 @@ namespace Morshoot.Game
         [SerializeField, Range(0, 2)] private float _keyedCodeLinger = 0.4f;
 
         [Header("狙い方")]
-        [Tooltip("標準は0で、弾をまっすぐ上に撃って自力で狙う。1なら一番近い敵を自動で狙う(比較用)")]
-        [SerializeField, Range(0, 1)] private int _autoAim = 0;
         [Tooltip("弾が当たる、敵の中心からの左右の距離")]
         [SerializeField, Range(0.1f, 1)] private float _aimReach = 0.7f;
 
@@ -123,8 +121,6 @@ namespace Morshoot.Game
         public float BulletSpeed => _fieldSize.y / _bulletFlightTime;
 
         public float KeyedCodeLinger => _keyedCodeLinger;
-
-        public bool AutoAim => _autoAim != 0;
 
         public float AimReach => _aimReach;
 

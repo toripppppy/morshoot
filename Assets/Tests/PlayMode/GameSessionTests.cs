@@ -239,13 +239,10 @@ namespace Morshoot.Tests
         public IEnumerator 体力が尽きると終わり専用のボタンで最初からになる()
         {
             yield return LoadGame();
-            _trialTuning = AimMode.Use(Object.FindAnyObjectByType<PlayerGun>(), _tuning, true);
             _spawner.enabled = true;
             _spawner.Spawn('O', _player.transform.position + (Vector3.up * 5)).enabled = false;
             yield return null;
             yield return null;
-            var marker = Object.FindAnyObjectByType<TargetMarker>().GetComponent<LineRenderer>();
-            Assert.That(marker.enabled, Is.True);
 
             // 終わる前は、再挑戦のボタンが効かない
             yield return Tap(_keyboard.enterKey);
@@ -262,7 +259,6 @@ namespace Morshoot.Tests
             Assert.That(_session.IsCleared, Is.False);
             Assert.That(_player.gameObject.activeSelf, Is.False);
             Assert.That(_spawner.enabled, Is.False);
-            Assert.That(marker.enabled, Is.False, "自機が消えた後も標的の枠が残っている");
             Assert.That(ShownText(), Does.Contain("GAME OVER"));
 
             // 符号を連打していても、再挑戦にはならず、弾も出ない
@@ -272,7 +268,6 @@ namespace Morshoot.Tests
 
             yield return Tap(_keyboard.enterKey);
             yield return null;
-            Object.DestroyImmediate(_trialTuning); // 再挑戦の後は、保存された設定で始まる
             FindObjects();
             Assert.That(_session.IsOver, Is.False);
             Assert.That(_player.Life.Remaining, Is.EqualTo(_tuning.MaxLife));

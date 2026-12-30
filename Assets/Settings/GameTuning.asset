@@ -22,7 +22,6 @@ MonoBehaviour:
   _errorLockout: 0
   _bulletFlightTime: 0.5
   _keyedCodeLinger: 0.4
-  _autoAim: 0
   _aimReach: 0.7
   _toneFrequency: 600
   _toneVolume: 0.25

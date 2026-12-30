@@ -20,7 +20,6 @@ namespace Morshoot.Tests
 
             gun.Press(Start);
             AssertShot(gun.Release(Start + 0.1), MorseSymbol.Dot, target, StrikeResult.Hit);
-            Assert.That(gun.IsLocked, Is.True);
 
             gun.Press(Start + 0.2);
             Assert.That(gun.Tick(Start + 0.3), Is.Null);

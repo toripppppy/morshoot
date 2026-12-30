@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Linq;
+using System.Reflection;
 using Morshoot.Core;
 using Morshoot.EditorTools;
 using Morshoot.Game;
@@ -36,7 +37,6 @@ namespace Morshoot.Tests
         public IEnumerator 左の文字から順に狙い全部壊すとクリアになる()
         {
             yield return LoadGame();
-            _trialTuning = AimMode.Use(_gun, _tuning, true);
             _player.enabled = false;
             _spawner.Begin(StageScript.Parse("0 TITAN boss"));
             _spawner.enabled = true;
@@ -46,13 +46,11 @@ namespace Morshoot.Tests
             Assert.That(new string(parts.Select(part => part.Letter).ToArray()), Is.EqualTo("TITAN"));
             Assert.That(parts.Select(part => part.transform.position.x), Is.Ordered);
 
-            // 自機が右端にいても、一番左から狙う
-            _gun.transform.position = new Vector3(_tuning.Field.xMax - 1, -4);
+            var boss = Object.FindAnyObjectByType<Boss>();
             for (var i = 0; i < parts.Length; i++)
             {
-                yield return null;
-                yield return null;
-                Assert.That(_gun.TargetEnemy, Is.SameAs(parts[i]));
+                Assert.That(boss.OpenPart, Is.SameAs(parts[i]));
+                AimAt(parts[i]);
                 Assert.That(_session.IsOver, Is.False);
                 yield return Perform(parts[i].Letter.ToString());
                 Assert.That(parts.Count(part => part == null || part.Target.IsDefeated), Is.EqualTo(i + 1));
@@ -70,7 +68,11 @@ namespace Morshoot.Tests
         public IEnumerator 一度に何打も届いても続けて次の文字を打てる()
         {
             yield return LoadGame();
-            _trialTuning = AimMode.Use(_gun, _tuning, true);
+
+            // 1フレームの間は自機を動かせないため、当たる範囲を広げて、どの文字にも届くようにする
+            _trialTuning = Object.Instantiate(_tuning);
+            JsonUtility.FromJsonOverwrite("{\"_aimReach\":100}", _trialTuning);
+            typeof(PlayerGun).GetField("_tuning", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(_gun, _trialTuning);
             var boss = _spawner.SpawnBoss("TITAN");
             yield return null;
 
@@ -103,10 +105,9 @@ namespace Morshoot.Tests
         }
 
         [UnityTest]
-        public IEnumerator 自力で狙うと順番の来た文字にだけ当たり真下を回って全部壊せる()
+        public IEnumerator 順番の来た文字にだけ当たり真下を回って全部壊せる()
         {
             yield return LoadGame();
-            _trialTuning = AimMode.Use(_gun, _tuning, false);
             _player.enabled = false;
             var boss = _spawner.SpawnBoss("TITAN");
             yield return null;

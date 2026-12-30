@@ -25,15 +25,10 @@ namespace Morshoot.Game
         /// <summary>1打を撃つたびに、撃った順に知らせる。</summary>
         public event Action<Shot> Fired;
 
-        /// <summary>自動で狙っている敵。いないか、自力で狙う設定なら null</summary>
-        public Enemy TargetEnemy { get; private set; }
-
-        public bool IsLocked => _gun.IsLocked;
-
         /// <summary>この標的の符号を打っている途中なら true</summary>
         public bool IsKeying(CodedTarget target)
         {
-            return _tuning.AutoAim ? _gun.IsLocked : target is { Progress: > 0 } && FindEnemy(target) is { } enemy && enemy.IsTargetable;
+            return target is { Progress: > 0 } && FindEnemy(target) is { } enemy && enemy.IsTargetable;
         }
 
         /// <summary>いま効いている、短点と長点の境界(秒)</summary>
@@ -43,7 +38,7 @@ namespace Morshoot.Game
         {
             _key = GetComponent<KeyInput>();
 
-            // 見えている敵はすべて狙えるため、距離では絞らない
+            // 真上に見えている敵はすべて狙えるため、距離では絞らない
             _gun = new MorseGun(_tuning.DashThreshold, _tuning.ErrorLockout, double.PositiveInfinity);
         }
 
@@ -61,7 +56,6 @@ namespace Morshoot.Game
             _key.Released -= OnReleased;
             _key.Cancelled -= CancelPress;
             InputSystem.onBeforeUpdate -= RecordInputTime;
-            TargetEnemy = null;
             CancelPress();
         }
 
@@ -70,7 +64,6 @@ namespace Morshoot.Game
             // 再生中に数値を調整できるよう、毎フレーム読み直す
             _gun.DashThreshold = _tuning.DashThreshold;
             _gun.ErrorLockout = _tuning.ErrorLockout;
-            _gun.CanLock = _tuning.AutoAim;
 
             foreach (var (pressed, time) in _inputs)
             {
@@ -100,8 +93,6 @@ namespace Morshoot.Game
                 _heldBullet = held;
                 held.Hold(transform);
             }
-
-            TargetEnemy = _tuning.AutoAim ? FindEnemy(_gun.CurrentTarget) : null;
         }
 
         private void RecordInputTime()
@@ -141,7 +132,7 @@ namespace Morshoot.Game
             _candidates.Clear();
             foreach (var enemy in _spawner.Enemies)
             {
-                if (!enemy.IsTargetable || !(_tuning.AutoAim || IsAbove(enemy)))
+                if (!enemy.IsTargetable || !IsAbove(enemy))
                 {
                     continue;
                 }
@@ -169,7 +160,7 @@ namespace Morshoot.Game
             }
 
             var bullet = Instantiate(_bulletPrefab, transform.position, Quaternion.identity);
-            bullet.Launch(fired.Symbol, FindEnemy(fired.Target), fired.Result, !_tuning.AutoAim);
+            bullet.Launch(fired.Symbol, FindEnemy(fired.Target), fired.Result);
             Fired?.Invoke(fired);
             return bullet;
         }
