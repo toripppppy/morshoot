@@ -26,6 +26,9 @@ namespace Morshoot.Core
         private readonly List<TargetCandidate> _inRange = new();
         private CodedTarget _locked;
 
+        // 最後の1打が正しく当たり、符号の途中にある標的
+        private CodedTarget _keying;
+
         public Targeting(double range)
         {
             if (!(range > 0))
@@ -35,6 +38,9 @@ namespace Morshoot.Core
 
             _range = range;
         }
+
+        /// <summary>false なら、打ち始めても標的を固定しない。続けて当てない限り、打ちかけの入力は最初に戻る。</summary>
+        public bool CanLock { get; set; } = true;
 
         public bool IsLocked => _locked != null;
 
@@ -47,6 +53,11 @@ namespace Morshoot.Core
         /// </summary>
         public void UpdateCandidates(IEnumerable<TargetCandidate> candidates)
         {
+            if (!CanLock)
+            {
+                _locked = null;
+            }
+
             _inRange.Clear();
             var lockedInRange = false;
             foreach (var candidate in candidates)
@@ -65,17 +76,24 @@ namespace Morshoot.Core
             }
         }
 
-        /// <summary>狙っている標的を打つ。標的がなければ null を返す。</summary>
+        /// <summary>狙っている標的を打つ。標的がなければ null を返す。外すか別の標的に当てると、打ちかけの標的は最初に戻る。</summary>
         public (CodedTarget Target, StrikeResult Result)? Strike(MorseSymbol symbol)
         {
             var target = Current;
+            if (target != _keying)
+            {
+                _keying?.ResetProgress();
+                _keying = null;
+            }
+
             if (target == null)
             {
                 return null;
             }
 
             var result = target.Strike(symbol);
-            _locked = result == StrikeResult.Hit ? target : null;
+            _keying = result == StrikeResult.Hit ? target : null;
+            _locked = CanLock && result == StrikeResult.Hit ? target : null;
             return (target, result);
         }
 

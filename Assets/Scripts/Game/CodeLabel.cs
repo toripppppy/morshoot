@@ -5,7 +5,10 @@ using UnityEngine;
 
 namespace Morshoot.Game
 {
-    /// <summary>標的の符号を並べ、打ち終えた分を光らせる。慣れた文字では、打ち終えた分だけを見せる。</summary>
+    /// <summary>
+    /// 標的の符号をお手本として並べ、打ち終えた分を光らせる。慣れた文字ではお手本を消し、受け取った弾だけを並べる。
+    /// 誤った1打は赤く見せ、少し後に最初の状態へ戻す。
+    /// </summary>
     public sealed class CodeLabel : MonoBehaviour
     {
         [SerializeField] private LineRenderer _symbolPrefab;
@@ -13,13 +16,22 @@ namespace Morshoot.Game
         [SerializeField] private float _gap = 0.12f;
         [SerializeField] private Color _waiting = Color.gray;
         [SerializeField] private Color _done = Color.white;
+        [SerializeField] private Color _wrong = new(1, 0.25f, 0.3f);
 
         private readonly List<LineRenderer> _symbols = new();
         private CodedTarget _target;
         private Func<bool> _isMastered;
+        private GameTuning _tuning;
 
-        public void Show(CodedTarget target, Func<bool> isMastered)
+        // 赤く見せている、誤った1打
+        private int _mistakeAt = -1;
+        private float _mistakeUntil;
+        private LineRenderer _received;
+
+        public void Show(CodedTarget target, Func<bool> isMastered, GameTuning tuning)
         {
+            _tuning = tuning;
+            target.Rejected += OnRejected;
             _isMastered = isMastered;
             _target = target;
             var width = -_gap;
@@ -31,24 +43,61 @@ namespace Morshoot.Game
             var x = -width / 2;
             foreach (var symbol in target.Code)
             {
-                var line = Instantiate(_symbolPrefab, transform);
-                line.SetSymbol(symbol);
-                line.transform.localPosition = new Vector3(x + (Width(symbol) / 2), 0);
-                line.transform.localScale = Vector3.one * _scale;
-                _symbols.Add(line);
+                _symbols.Add(AddSymbol(symbol, x));
                 x += Width(symbol) + _gap;
             }
         }
 
         private void LateUpdate()
         {
-            // 誤ると再び表示するため、毎フレーム確かめる
-            var isMastered = _isMastered();
+            // 次の1打が正しければ、赤い表示を待たずに新しい並びにする
+            if (_mistakeAt >= 0 && (Time.time >= _mistakeUntil || _target.Progress > 0))
+            {
+                ClearMistake();
+            }
+
+            // 誤ると再び表示するため、毎フレーム確かめる。赤く見せている間は、受け取った弾だけのままにする
+            var hidesModel = _received != null || _isMastered();
+            var done = _mistakeAt >= 0 ? _mistakeAt : _target.Progress;
             for (var i = 0; i < _symbols.Count; i++)
             {
-                _symbols[i].enabled = !isMastered || i < _target.Progress;
-                _symbols[i].SetColor(i < _target.Progress ? _done : _waiting);
+                _symbols[i].enabled = !hidesModel || i < done;
+                _symbols[i].SetColor(i < done ? _done : i == _mistakeAt ? _wrong : _waiting);
             }
+        }
+
+        private void OnRejected(MorseSymbol symbol, int correct)
+        {
+            ClearMistake();
+            _mistakeAt = correct;
+            _mistakeUntil = Time.time + _tuning.KeyedCodeLinger;
+            if (_isMastered())
+            {
+                // お手本がないため、受け取った弾そのものを、続きの場所に並べる
+                var left = _symbols[correct].transform.localPosition.x - (Width(_target.Code[correct]) / 2);
+                _received = AddSymbol(symbol, left);
+                _received.SetColor(_wrong);
+            }
+        }
+
+        private void ClearMistake()
+        {
+            _mistakeAt = -1;
+            if (_received != null)
+            {
+                Destroy(_received.gameObject);
+            }
+
+            _received = null;
+        }
+
+        private LineRenderer AddSymbol(MorseSymbol symbol, float left)
+        {
+            var line = Instantiate(_symbolPrefab, transform);
+            line.SetSymbol(symbol);
+            line.transform.localPosition = new Vector3(left + (Width(symbol) / 2), 0);
+            line.transform.localScale = Vector3.one * _scale;
+            return line;
         }
 
         private float Width(MorseSymbol symbol)

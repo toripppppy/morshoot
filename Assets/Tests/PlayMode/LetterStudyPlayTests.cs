@@ -59,7 +59,68 @@ namespace Morshoot.Tests
             yield return Frames(3);
             Assert.That(Shown(next), Is.EqualTo(new[] { false, false }));
             yield return Perform("T");
+            yield return new WaitForSeconds(_tuning.KeyedCodeLinger);
+            yield return Frames(2);
             Assert.That(Shown(next), Is.EqualTo(new[] { true, true }));
+        }
+
+        [UnityTest]
+        public IEnumerator お手本のない敵は受け取った弾を並べ誤ると赤く見せてから戻す()
+        {
+            yield return LoadGame();
+            yield return Master('A');
+            var enemy = Spawn('A', 3);
+            enemy.enabled = false;
+            yield return Frames(3);
+            Assert.That(Visible(enemy), Is.Empty);
+
+            enemy.Target.Strike(MorseSymbol.Dot);
+            yield return Frames(2);
+            var dot = Visible(enemy).Single();
+            Assert.That(dot.startColor.b, Is.LessThan(0.1f), "受け取った弾が黄色ではない");
+            var yellow = dot.startColor;
+
+            // A(・−)に「・・」。お手本の「−」ではなく、受け取った「・」が赤く出る
+            enemy.Target.Strike(MorseSymbol.Dot);
+            yield return Frames(2);
+            var shown = Visible(enemy);
+            Assert.That(shown.Length, Is.EqualTo(2));
+            Assert.That(shown[0].startColor, Is.EqualTo(yellow));
+            Assert.That(shown[1].startColor.r - shown[1].startColor.g, Is.GreaterThan(0.5f), "誤った弾が赤くない");
+            Assert.That(shown[1].bounds.size.x, Is.EqualTo(shown[0].bounds.size.x).Within(0.01f), "受け取った短点の形ではない");
+            Assert.That(shown[1].transform.position.x, Is.GreaterThan(shown[0].transform.position.x));
+
+            yield return new WaitForSeconds(_tuning.KeyedCodeLinger);
+            yield return Frames(2);
+            Assert.That(Visible(enemy), Is.Empty, "受け取った弾が戻っていない");
+        }
+
+        [UnityTest]
+        public IEnumerator お手本のある敵は誤った場所を赤く見せ次を正しく打つとすぐ戻る()
+        {
+            yield return LoadGame();
+            var enemy = Spawn('A', 3);
+            enemy.enabled = false;
+            yield return Frames(3);
+            var waiting = Visible(enemy)[0].startColor;
+
+            enemy.Target.Strike(MorseSymbol.Dot);
+            enemy.Target.Strike(MorseSymbol.Dot);
+            yield return Frames(2);
+            var shown = Visible(enemy);
+            Assert.That(shown.Length, Is.EqualTo(2), "お手本が崩れた");
+            Assert.That(shown[0].startColor, Is.Not.EqualTo(waiting));
+            Assert.That(shown[1].startColor.r - shown[1].startColor.g, Is.GreaterThan(0.5f), "誤った場所が赤くない");
+
+            enemy.Target.Strike(MorseSymbol.Dot);
+            yield return Frames(2);
+            Assert.That(shown[0].startColor, Is.Not.EqualTo(waiting));
+            Assert.That(shown[1].startColor, Is.EqualTo(waiting), "次を正しく打っても赤いまま");
+
+            enemy.Target.Strike(MorseSymbol.Dot);
+            yield return new WaitForSeconds(_tuning.KeyedCodeLinger);
+            yield return Frames(2);
+            Assert.That(shown.Select(line => line.startColor), Is.All.EqualTo(waiting));
         }
 
         [UnityTest]
@@ -149,6 +210,13 @@ namespace Morshoot.Tests
             Assert.That(message.preferredHeight, Is.LessThanOrEqualTo(message.rectTransform.rect.height));
         }
 
+        /// <summary>敵の下に見えている符号を、左から順に返す。</summary>
+        private static LineRenderer[] Visible(Enemy enemy)
+        {
+            return enemy.GetComponentInChildren<CodeLabel>().GetComponentsInChildren<LineRenderer>()
+                .Where(line => line.enabled).OrderBy(line => line.transform.position.x).ToArray();
+        }
+
         private static bool[] Shown(Enemy enemy)
         {
             return enemy.GetComponentInChildren<CodeLabel>().GetComponentsInChildren<LineRenderer>(true).Select(line => line.enabled).ToArray();
@@ -216,6 +284,8 @@ namespace Morshoot.Tests
                 Object.Destroy(enemy.gameObject);
             }
 
+            // どの敵も左右の位置 -2 に出すため、真下で待つ
+            _gun.transform.position = new Vector3(-2, _gun.transform.position.y);
             yield return null;
         }
     }

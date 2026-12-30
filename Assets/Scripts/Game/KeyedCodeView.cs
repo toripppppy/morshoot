@@ -38,8 +38,8 @@ namespace Morshoot.Game
 
         private void LateUpdate()
         {
-            // 敵が画面の外へ出て固定が解けたときは、打ちかけの分も消す
-            if (_finished ? Time.time >= _clearAt : !_gun.IsLocked)
+            // 敵が画面の外へ出るか、弾を外して打ちかけが最初に戻ったら、表示も消す
+            if (_finished ? Time.time >= _clearAt : !_gun.IsKeying(_target))
             {
                 Clear();
             }

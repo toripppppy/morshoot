@@ -38,6 +38,9 @@ namespace Morshoot.Core
         /// <summary>正しく打ち終えた数</summary>
         public int Progress { get; private set; }
 
+        /// <summary>誤った1打を、それまでに正しく打てていた数と一緒に知らせる。</summary>
+        public event Action<MorseSymbol, int> Rejected;
+
         public bool IsDefeated => Progress == _code.Length;
 
         public StrikeResult Strike(MorseSymbol symbol)
@@ -49,7 +52,9 @@ namespace Morshoot.Core
 
             if (_code[Progress] != symbol)
             {
+                var correct = Progress;
                 Progress = 0;
+                Rejected?.Invoke(symbol, correct);
                 return StrikeResult.Rejected;
             }
 

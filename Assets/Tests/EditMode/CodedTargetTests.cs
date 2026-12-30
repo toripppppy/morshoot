@@ -96,6 +96,21 @@ namespace Morshoot.Tests
         }
 
         [Test]
+        public void 誤ると打った符号とそれまでに正しかった数を知らせる()
+        {
+            var target = new CodedTarget(new[] { Dot, Dash });
+            var told = new System.Collections.Generic.List<(MorseSymbol, int)>();
+            target.Rejected += (symbol, correct) => told.Add((symbol, correct));
+            target.Strike(Dash);
+            target.Strike(Dot);
+            target.Strike(Dot);
+            target.Strike(Dot);
+            target.Strike(Dash);
+
+            Assert.That(told, Is.EqualTo(new[] { (Dash, 0), (Dot, 1) }));
+        }
+
+        [Test]
         public void 空の符号では作れない()
         {
             Assert.That(() => new CodedTarget(Array.Empty<MorseSymbol>()), Throws.ArgumentException);

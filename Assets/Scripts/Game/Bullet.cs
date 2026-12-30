@@ -23,22 +23,25 @@ namespace Morshoot.Game
         private Transform _muzzle;
         private float _tail;
         private bool _arrived;
+        private bool _straight;
 
         /// <summary>弾かれて跳ね返っている間は true</summary>
         public bool IsBouncing => _bounceLeft > 0;
 
         public MorseSymbol Symbol { get; private set; }
 
-        /// <summary>生成の直後に、1回だけ呼ぶ。標的がなければ enemy は null にする。</summary>
-        public void Launch(MorseSymbol symbol, Enemy enemy, StrikeResult? result)
+        /// <summary>生成の直後に、1回だけ呼ぶ。標的がなければ enemy は null にする。
+        /// straight なら敵を追わず、まっすぐ上へ飛ぶ。</summary>
+        public void Launch(MorseSymbol symbol, Enemy enemy, StrikeResult? result, bool straight)
         {
             Symbol = symbol;
             _enemy = enemy;
             _result = result;
+            _straight = straight;
             if (enemy != null)
             {
                 // 最初に動く前に敵がいなくなっても、行き先が分かるようにする
-                _destination = enemy.transform.position;
+                FollowEnemy();
             }
 
             _line = GetComponent<LineRenderer>();
@@ -85,6 +88,12 @@ namespace Morshoot.Game
             if (_muzzle != null)
             {
                 var bar = transform.position - _muzzle.position;
+                if (_straight)
+                {
+                    // 自機が左右に動いても、弾は傾けない
+                    bar.x = 0;
+                }
+
                 if (bar.sqrMagnitude > 0)
                 {
                     PointAlong(bar);
@@ -149,6 +158,11 @@ namespace Morshoot.Game
             if (_enemy != null)
             {
                 _destination = _enemy.transform.position;
+                if (_straight)
+                {
+                    // 敵が左右に動いても、弾は曲げない
+                    _destination.x = transform.position.x;
+                }
             }
         }
 

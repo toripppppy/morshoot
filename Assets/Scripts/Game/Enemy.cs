@@ -77,7 +77,7 @@ namespace Morshoot.Game
                 Instantiate(_strokePrefab, transform).SetShape(stroke);
             }
 
-            _label.Show(Target, () => score.IsMastered(letter));
+            _label.Show(Target, () => score.IsMastered(letter), _tuning);
         }
 
         /// <summary>最後の弾が着弾したとき、弾から呼ばれる。</summary>

@@ -136,6 +136,7 @@ namespace Morshoot.Tests
         public IEnumerator 体力が尽きると終わり専用のボタンで最初からになる()
         {
             yield return LoadGame();
+            _trialTuning = AimMode.Use(Object.FindAnyObjectByType<PlayerGun>(), _tuning, true);
             _spawner.enabled = true;
             _spawner.Spawn('O', _player.transform.position + (Vector3.up * 5)).enabled = false;
             yield return null;
@@ -168,6 +169,7 @@ namespace Morshoot.Tests
 
             yield return Tap(_keyboard.enterKey);
             yield return null;
+            Object.DestroyImmediate(_trialTuning); // 再挑戦の後は、保存された設定で始まる
             FindObjects();
             Assert.That(_session.IsOver, Is.False);
             Assert.That(_player.Life.Remaining, Is.EqualTo(_tuning.MaxLife));

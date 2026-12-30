@@ -26,8 +26,14 @@ namespace Morshoot.Game
         [SerializeField, Range(0, 1)] private float _errorLockout = 0;
         [Tooltip("弾がプレイ領域の下から上まで飛ぶ時間(秒)")]
         [SerializeField, Range(0.05f, 2)] private float _bulletFlightTime = 0.5f;
-        [Tooltip("自機のそばの符号を、打ち終えるか誤った後に残す時間(秒)")]
+        [Tooltip("自機と敵のそばの符号を、打ち終えるか誤った後に残す時間(秒)")]
         [SerializeField, Range(0, 2)] private float _keyedCodeLinger = 0.4f;
+
+        [Header("狙い方")]
+        [Tooltip("標準は0で、弾をまっすぐ上に撃って自力で狙う。1なら一番近い敵を自動で狙う(比較用)")]
+        [SerializeField, Range(0, 1)] private int _autoAim = 0;
+        [Tooltip("弾が当たる、敵の中心からの左右の距離")]
+        [SerializeField, Range(0.1f, 1)] private float _aimReach = 0.7f;
 
         [Header("信号音")]
         [Tooltip("音の高さ(Hz)")]
@@ -103,6 +109,10 @@ namespace Morshoot.Game
         public float BulletSpeed => _fieldSize.y / _bulletFlightTime;
 
         public float KeyedCodeLinger => _keyedCodeLinger;
+
+        public bool AutoAim => _autoAim != 0;
+
+        public float AimReach => _aimReach;
 
         public int ToneFrequency => _toneFrequency;
 

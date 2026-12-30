@@ -114,6 +114,44 @@ namespace Morshoot.Tests
         }
 
         [Test]
+        public void 固定しない設定では標的を離れても撃つまでは打ちかけの入力が残る()
+        {
+            var (first, second) = (Letter('S'), Letter('O'));
+            var targeting = new Targeting(Range) { CanLock = false };
+            targeting.UpdateCandidates(new[] { At(first, 2) });
+            targeting.Strike(Dot);
+            Assert.That(targeting.IsLocked, Is.False);
+
+            targeting.UpdateCandidates(new[] { At(second, 5) });
+            Assert.That(targeting.Current, Is.SameAs(second));
+            Assert.That(first.Progress, Is.EqualTo(1));
+            targeting.UpdateCandidates(new[] { At(first, 2) });
+            targeting.Strike(Dot);
+            Assert.That(first.Progress, Is.EqualTo(2), "戻って続きを打てない");
+        }
+
+        [Test]
+        public void 固定しない設定では外すか別の標的に当てると打ちかけの入力が戻る([Values] bool hitsOther)
+        {
+            var (first, second) = (Letter('S'), Letter('O'));
+            var targeting = new Targeting(Range) { CanLock = false };
+            targeting.UpdateCandidates(new[] { At(first, 2) });
+            targeting.Strike(Dot);
+            targeting.Strike(Dot);
+
+            targeting.UpdateCandidates(hitsOther ? new[] { At(second, 5) } : Array.Empty<TargetCandidate>());
+            targeting.Strike(Dash);
+            Assert.That(first.Progress, Is.Zero);
+            Assert.That(second.Progress, Is.EqualTo(hitsOther ? 1 : 0));
+
+            // 戻って打つと最初からになり、離れた側も戻る
+            targeting.UpdateCandidates(new[] { At(first, 2) });
+            targeting.Strike(Dot);
+            Assert.That(first.Progress, Is.EqualTo(1));
+            Assert.That(second.Progress, Is.Zero);
+        }
+
+        [Test]
         public void 標的がなければ何も打たない()
         {
             Assert.That(new Targeting(Range).Strike(Dot), Is.Null);

@@ -130,6 +130,7 @@ namespace Morshoot.Tests
         public IEnumerator 撃った直後に敵がいなくなると弾は最後にいた位置まで飛ぶ()
         {
             yield return LoadGame();
+            UseAutoAim();
             var enemy = _spawner.Spawn('I', new Vector2(3, 0));
             enemy.enabled = false;
             yield return null;
@@ -373,6 +374,7 @@ namespace Morshoot.Tests
         public IEnumerator 出現した瞬間から一番遠い敵でも狙える()
         {
             yield return LoadGame();
+            UseAutoAim();
             var field = _tuning.Field;
             _gun.transform.position = new Vector3(field.xMin + 1, field.yMin + 1);
             _spawner.enabled = true;
@@ -403,6 +405,7 @@ namespace Morshoot.Tests
         public IEnumerator 画面の下へ出た敵は狙わない()
         {
             yield return LoadGame();
+            UseAutoAim();
             var enemy = _spawner.Spawn('E', new Vector2(0, _tuning.Field.yMin - Enemy.HalfHeight + 0.01f));
             enemy.enabled = false;
             yield return null;
@@ -473,6 +476,7 @@ namespace Morshoot.Tests
         public IEnumerator 斜めの敵へ撃った長点は進む向きに傾く()
         {
             yield return LoadGame();
+            UseAutoAim();
             var enemy = _spawner.Spawn('T', _gun.transform.position + new Vector3(4, 4));
             enemy.enabled = false;
             yield return null;
@@ -493,6 +497,7 @@ namespace Morshoot.Tests
         public IEnumerator 長点の弾は押している間だけ自機から伸び続ける()
         {
             yield return LoadGame();
+            UseAutoAim();
             SpawnAbovePlayer('M', 9).enabled = false;
             yield return null;
             Time.timeScale = 0.2f;
@@ -645,6 +650,7 @@ namespace Morshoot.Tests
         public IEnumerator 枠は狙っている敵に付き固定すると太くなる()
         {
             yield return LoadGame();
+            UseAutoAim();
             var marker = Object.FindAnyObjectByType<TargetMarker>().GetComponent<LineRenderer>();
             yield return null;
             Assert.That(marker.enabled, Is.False);
@@ -665,6 +671,7 @@ namespace Morshoot.Tests
         public IEnumerator 照準は黄色い十字で文字にも符号にも重ならない([Values('O', 'E')] char letter)
         {
             yield return LoadGame();
+            UseAutoAim();
             var enemy = SpawnAbovePlayer(letter, 5);
             enemy.enabled = false;
             yield return null;
@@ -695,6 +702,142 @@ namespace Morshoot.Tests
                     Assert.That(drawn.Intersects(shape.bounds), Is.False, $"{line.name} が {shape.name} に重なっている");
                 }
             }
+        }
+
+        [UnityTest]
+        public IEnumerator 標準の設定では自動で狙わず真上の敵にだけ当たる()
+        {
+            var fresh = ScriptableObject.CreateInstance<GameTuning>();
+            var isAuto = fresh.AutoAim;
+            Object.DestroyImmediate(fresh);
+            Assert.That(isAuto, Is.False, "新しく作った設定");
+
+            // 保存された設定のまま動かす
+            yield return LoadGame();
+            var aside = _spawner.Spawn('E', _gun.transform.position + new Vector3(3, 3));
+            aside.enabled = false;
+            yield return null;
+            yield return Tap(0.05);
+            Assert.That(aside.Target.IsDefeated, Is.False);
+
+            aside.transform.position = _gun.transform.position + (Vector3.up * 3);
+            yield return null;
+            yield return Tap(0.05);
+            Assert.That(aside == null || aside.Target.IsDefeated, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator 自力で狙う設定では真上の敵にだけ当たり照準は出ない()
+        {
+            yield return LoadGame();
+            UseManualAim();
+            var player = _gun.transform.position;
+            var near = _spawner.Spawn('E', player + new Vector3(_tuning.AimReach + 0.05f, 3));
+            var above = _spawner.Spawn('E', player + new Vector3(_tuning.AimReach - 0.05f, 6));
+            near.enabled = above.enabled = false;
+            yield return null;
+            yield return null;
+            Assert.That(Object.FindAnyObjectByType<TargetMarker>().GetComponent<LineRenderer>().enabled, Is.False);
+
+            yield return TapUntilFired(0.05);
+            Assert.That(near.Target.IsDefeated, Is.False, "真上にいない近い敵に当たった");
+            Assert.That(above.Target.IsDefeated, Is.True);
+            var bullet = Bullets().Single();
+            for (var i = 0; i < 6000 && bullet != null; i++)
+            {
+                Assert.That(bullet.transform.position.x, Is.EqualTo(player.x).Within(0.001f), "弾が曲がった");
+                yield return null;
+            }
+
+            Assert.That(above == null, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator 自力で狙う設定では隊列の隣と範囲が重なっても近いほうに当たる()
+        {
+            yield return LoadGame();
+            UseManualAim();
+            var player = _gun.transform.position;
+            var half = StageScript.FormationSpacing / 2;
+            Assert.That(_tuning.AimReach, Is.GreaterThan(half + 0.02f), "範囲が重ならない設定では、確かめられない");
+            var far = _spawner.Spawn('E', player + new Vector3(-half - 0.01f, 6));
+            var near = _spawner.Spawn('E', player + new Vector3(half - 0.01f, 6));
+            far.enabled = near.enabled = false;
+            yield return null;
+
+            yield return TapUntilFired(0.05);
+            Assert.That(near.Target.IsDefeated, Is.True);
+            Assert.That(far.Target.IsDefeated, Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator 自力で狙う設定では外した弾はまっすぐ上へ抜けて罰はない()
+        {
+            yield return LoadGame();
+            UseManualAim();
+            var keeper = Object.FindAnyObjectByType<ScoreKeeper>();
+            var player = _gun.transform.position;
+            var aside = _spawner.Spawn('T', player + new Vector3(2, 3));
+            var below = _spawner.Spawn('T', player + new Vector3(0, -1));
+            aside.enabled = below.enabled = false;
+            keeper.Score.Record(new Shot(MorseSymbol.Dot, new CodedTarget(new[] { MorseSymbol.Dot }), StrikeResult.Defeated), _tuning.ScoreRules);
+            yield return null;
+
+            yield return Tap(0.05);
+            Assert.That(aside.Target.Progress + below.Target.Progress, Is.Zero);
+            Assert.That(keeper.Keying.AccuracyPercent, Is.Null, "外した弾が誤りに数えられた");
+            Assert.That(keeper.Score.Combo, Is.EqualTo(1), "外した弾でコンボが切れた");
+            Assert.That(Bullets().Single().transform.position.x, Is.EqualTo(player.x));
+            yield return WaitForBullets();
+        }
+
+        [UnityTest]
+        public IEnumerator 自力で狙う設定では弾を外すと打ちかけの符号が最初に戻る()
+        {
+            yield return LoadGame();
+            UseManualAim();
+            var keeper = Object.FindAnyObjectByType<ScoreKeeper>();
+            var player = _gun.transform.position;
+            var enemy = SpawnAbovePlayer('I', 6);
+            enemy.enabled = false;
+            yield return null;
+
+            // 離れるだけなら残り、戻って続きを打てる
+            yield return Tap(0.05);
+            _gun.transform.position = player + (Vector3.right * 2);
+            yield return null;
+            yield return null;
+            Assert.That(enemy.Target.Progress, Is.EqualTo(1));
+            Assert.That(KeyedLines().Length, Is.EqualTo(1));
+
+            yield return Tap(0.05);
+            Assert.That(enemy.Target.Progress, Is.Zero);
+            Assert.That(KeyedLines(), Is.Empty, "戻ったのに、打ちかけの表示が残っている");
+            Assert.That(keeper.Keying.AccuracyPercent, Is.EqualTo(100), "外した弾が誤りに数えられた");
+
+            _gun.transform.position = player;
+            yield return null;
+            yield return Tap(0.05);
+            Assert.That(enemy.Target.IsDefeated, Is.False);
+            yield return Tap(0.05);
+            Assert.That(enemy.Target.IsDefeated, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator 自力で狙う設定では押したまま左右に動いても弾は傾かない()
+        {
+            yield return LoadGame();
+            UseManualAim();
+            yield return HoldUntilFired();
+            var bullet = Bullets().Single();
+            var x = bullet.transform.position.x;
+            _gun.transform.position += Vector3.right;
+            yield return new WaitForSeconds(3 / _tuning.BulletSpeed);
+            Assert.That(BarLength(bullet), Is.GreaterThan(1.5f));
+            Assert.That(BarEnd(bullet, 0).x, Is.EqualTo(x).Within(0.001f));
+            Assert.That(BarEnd(bullet, 1).x, Is.EqualTo(x).Within(0.001f));
+            Release(_keyboard.spaceKey);
+            yield return WaitForBullets();
         }
 
         [UnityTest]
@@ -844,6 +987,16 @@ namespace Morshoot.Tests
             }
 
             yield return null;
+        }
+
+        private void UseManualAim()
+        {
+            _trialTuning = AimMode.Use(_gun, _tuning, false);
+        }
+
+        private void UseAutoAim()
+        {
+            _trialTuning = AimMode.Use(_gun, _tuning, true);
         }
 
         private Enemy SpawnAbovePlayer(char letter, float distance)

@@ -25,10 +25,16 @@ namespace Morshoot.Game
         /// <summary>1打を撃つたびに、撃った順に知らせる。</summary>
         public event Action<Shot> Fired;
 
-        /// <summary>いま狙っている敵。いなければ null</summary>
+        /// <summary>自動で狙っている敵。いないか、自力で狙う設定なら null</summary>
         public Enemy TargetEnemy { get; private set; }
 
         public bool IsLocked => _gun.IsLocked;
+
+        /// <summary>この標的の符号を打っている途中なら true</summary>
+        public bool IsKeying(CodedTarget target)
+        {
+            return _tuning.AutoAim ? _gun.IsLocked : target is { Progress: > 0 } && FindEnemy(target) is { } enemy && enemy.IsTargetable;
+        }
 
         /// <summary>いま効いている、短点と長点の境界(秒)</summary>
         public double DashThreshold => _gun.DashThreshold;
@@ -64,6 +70,7 @@ namespace Morshoot.Game
             // 再生中に数値を調整できるよう、毎フレーム読み直す
             _gun.DashThreshold = _tuning.DashThreshold;
             _gun.ErrorLockout = _tuning.ErrorLockout;
+            _gun.CanLock = _tuning.AutoAim;
 
             foreach (var (pressed, time) in _inputs)
             {
@@ -94,7 +101,7 @@ namespace Morshoot.Game
                 held.Hold(transform);
             }
 
-            TargetEnemy = FindEnemy(_gun.CurrentTarget);
+            TargetEnemy = _tuning.AutoAim ? FindEnemy(_gun.CurrentTarget) : null;
         }
 
         private void RecordInputTime()
@@ -134,7 +141,7 @@ namespace Morshoot.Game
             _candidates.Clear();
             foreach (var enemy in _spawner.Enemies)
             {
-                if (!enemy.IsTargetable)
+                if (!enemy.IsTargetable || !(_tuning.AutoAim || IsAbove(enemy)))
                 {
                     continue;
                 }
@@ -146,6 +153,13 @@ namespace Morshoot.Game
             _gun.UpdateCandidates(_candidates);
         }
 
+        /// <summary>まっすぐ上に撃った弾が当たる位置にいれば true</summary>
+        private bool IsAbove(Enemy enemy)
+        {
+            var offset = enemy.transform.position - transform.position;
+            return offset.y > 0 && Mathf.Abs(offset.x) <= _tuning.AimReach;
+        }
+
         /// <summary>出した弾を返す。何も撃っていなければ null</summary>
         private Bullet Fire(Shot? shot)
         {
@@ -155,7 +169,7 @@ namespace Morshoot.Game
             }
 
             var bullet = Instantiate(_bulletPrefab, transform.position, Quaternion.identity);
-            bullet.Launch(fired.Symbol, FindEnemy(fired.Target), fired.Result);
+            bullet.Launch(fired.Symbol, FindEnemy(fired.Target), fired.Result, !_tuning.AutoAim);
             Fired?.Invoke(fired);
             return bullet;
         }

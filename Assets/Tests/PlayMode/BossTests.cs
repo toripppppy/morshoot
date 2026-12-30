@@ -22,12 +22,14 @@ namespace Morshoot.Tests
         private GameTuning _tuning;
         private MorsePerformer _performer;
         private float _interval;
+        private GameTuning _trialTuning;
 
         public override void TearDown()
         {
             Time.timeScale = 1;
             _performer?.Dispose();
             _performer = null;
+            Object.DestroyImmediate(_trialTuning);
             base.TearDown();
         }
 
@@ -35,6 +37,7 @@ namespace Morshoot.Tests
         public IEnumerator 左の文字から順に狙い全部壊すとクリアになる()
         {
             yield return LoadGame();
+            _trialTuning = AimMode.Use(_gun, _tuning, true);
             _player.enabled = false;
             _spawner.Begin(StageScript.Parse("0 TITAN boss"));
             _spawner.enabled = true;
@@ -68,6 +71,7 @@ namespace Morshoot.Tests
         public IEnumerator 一度に何打も届いても続けて次の文字を打てる()
         {
             yield return LoadGame();
+            _trialTuning = AimMode.Use(_gun, _tuning, true);
             var boss = _spawner.SpawnBoss("TITAN");
             yield return null;
 
@@ -87,14 +91,40 @@ namespace Morshoot.Tests
             yield return LoadGame();
             var boss = _spawner.SpawnBoss("TITAN");
             yield return null;
+            AimAt(boss.OpenPart);
             yield return Perform("T");
 
             // I は「・・」。1打目を当ててから誤る
+            AimAt(boss.OpenPart);
             yield return Perform("A");
             var parts = _spawner.Enemies.Where(part => !part.Target.IsDefeated).ToArray();
             Assert.That(new string(parts.Select(part => part.Letter).ToArray()), Is.EqualTo("ITAN"));
             Assert.That(parts.Select(part => part.Target.Progress), Is.All.Zero);
             Assert.That(boss.OpenPart, Is.SameAs(parts[0]));
+        }
+
+        [UnityTest]
+        public IEnumerator 自力で狙うと順番の来た文字にだけ当たり真下を回って全部壊せる()
+        {
+            yield return LoadGame();
+            _trialTuning = AimMode.Use(_gun, _tuning, false);
+            _player.enabled = false;
+            var boss = _spawner.SpawnBoss("TITAN");
+            yield return null;
+            var parts = _spawner.Enemies.ToArray();
+
+            // 順番が来ていない右端の文字に撃っても、通り抜ける
+            AimAt(parts[4]);
+            yield return Perform("N");
+            Assert.That(parts.Select(part => part.Target.Progress), Is.All.Zero);
+
+            foreach (var part in parts)
+            {
+                Assert.That(boss.OpenPart, Is.SameAs(part));
+                AimAt(part);
+                yield return Perform(part.Letter.ToString());
+                Assert.That(part == null || part.Target.IsDefeated, Is.True, $"{part.Letter} を壊せない");
+            }
         }
 
         [UnityTest]
@@ -249,6 +279,12 @@ namespace Morshoot.Tests
             yield return null;
             yield return Until(() => _shots.Shots.Count > 0, 5);
             _interval = Time.time - first;
+        }
+
+        /// <summary>自機を真下に合わせる。</summary>
+        private void AimAt(Enemy enemy)
+        {
+            _gun.transform.position = new Vector3(enemy.transform.position.x, _gun.transform.position.y);
         }
 
         private static void Defeat(Boss boss, int count)
