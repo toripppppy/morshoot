@@ -192,6 +192,36 @@ namespace Morshoot.Tests
         }
 
         [UnityTest]
+        public IEnumerator 自機の絵は幅の余白に収まり被弾するとすべての線が点滅する()
+        {
+            yield return LoadGame();
+            yield return null;
+            var ship = _player.GetComponentsInChildren<LineRenderer>().Where(line => line.name != "Hit Circle" && line.GetComponentInParent<KeyedCodeView>() == null).ToArray();
+            Assert.That(ship.Length, Is.EqualTo(LineShapes.Ship().Length + LineShapes.ShipLever().Length));
+            foreach (var line in ship)
+            {
+                var points = new Vector3[line.positionCount];
+                line.GetPositions(points);
+                foreach (var point in points)
+                {
+                    var reach = Mathf.Max(Mathf.Abs(point.x), Mathf.Abs(point.y)) + (line.startWidth / 2);
+                    Assert.That(reach, Is.LessThanOrEqualTo(_tuning.PlayerRadius));
+                }
+            }
+
+            _player.Life.TakeHit(Time.time);
+            var (shown, hidden) = (0, 0);
+            for (var start = Time.time; Time.time - start < 0.5f;)
+            {
+                yield return null;
+                Assert.That(ship.Select(line => line.enabled).Distinct().Count(), Is.EqualTo(1), "一部の線だけが消えた");
+                (shown, hidden) = ship[0].enabled ? (shown + 1, hidden) : (shown, hidden + 1);
+            }
+
+            Assert.That(Mathf.Min(shown, hidden), Is.GreaterThan(5));
+        }
+
+        [UnityTest]
         public IEnumerator 自機の中心の丸は当たり判定と同じ大きさで無敵の間も消えない()
         {
             yield return LoadGame();

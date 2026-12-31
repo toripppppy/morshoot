@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Morshoot.Game::Morshoot.Game.GameTuning
   _fieldSize: {x: 9, y: 12}
   _playerSpeed: 6
+  _playerSlowSpeed: 2
   _playerRadius: 0.35
   _hitRadius: 0.1
   _maxLife: 3

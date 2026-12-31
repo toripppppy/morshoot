@@ -12,6 +12,8 @@ namespace Morshoot.Game
 
         [Header("自機")]
         [SerializeField, Min(0.1f)] private float _playerSpeed = 6;
+        [Tooltip("Shift を押している間の速さ")]
+        [SerializeField, Min(0.1f)] private float _playerSlowSpeed = 2;
         [SerializeField, Min(0.05f)] private float _playerRadius = 0.35f;
         [Tooltip("当たり判定の半径。自機の中心の丸も、この大きさになる")]
         [SerializeField, Min(0.01f)] private float _hitRadius = 0.1f;
@@ -194,6 +196,8 @@ namespace Morshoot.Game
 
         /// <summary>1秒に進む距離</summary>
         public float PlayerSpeed => _playerSpeed;
+
+        public float PlayerSlowSpeed => _playerSlowSpeed;
 
         public float PlayerRadius => _playerRadius;
 

@@ -1,28 +1,43 @@
+using System.Collections.Generic;
 using Morshoot.Core;
 using UnityEngine;
 
 namespace Morshoot.Game
 {
-    /// <summary>自機の当たり判定と体力。当たり判定の大きさを、中心の丸で見せる。無敵の間は、丸を残して点滅する。</summary>
+    /// <summary>自機の当たり判定と体力。電鍵を載せた戦闘機の姿で、つまみの丸が当たり判定の大きさを表す。無敵の間は、丸を残して点滅する。</summary>
     [RequireComponent(typeof(LineRenderer))]
     public sealed class PlayerBody : MonoBehaviour
     {
         private const float BlinkInterval = 0.1f;
         private const float CircleWidth = 0.045f;
+        private const float ShipWidth = 0.025f;
+        private const float LeverWidth = 0.045f;
 
         [SerializeField] private GameTuning _tuning;
         [SerializeField] private EnemySpawner _spawner;
         [SerializeField] private EnemyShots _shots;
 
-        private LineRenderer _shape;
+        private readonly List<LineRenderer> _ship = new();
         private LineRenderer _circle;
 
         public Life Life { get; private set; }
 
         private void Awake()
         {
-            _shape = GetComponent<LineRenderer>();
-            _circle = AddCircle();
+            foreach (var points in LineShapes.Ship())
+            {
+                AddShipLine(points, ShipWidth);
+            }
+
+            foreach (var points in LineShapes.ShipLever())
+            {
+                AddShipLine(points, LeverWidth);
+            }
+
+            _circle = AddLine("Hit Circle");
+            _circle.loop = true;
+            _circle.startWidth = _circle.endWidth = CircleWidth;
+            _circle.SetShape(LineShapes.Circle());
             Life = new Life(_tuning.MaxLife, _tuning.InvincibleTime);
         }
 
@@ -54,19 +69,29 @@ namespace Morshoot.Game
                 TakeHits();
             }
 
-            _shape.enabled = !Life.IsInvincible(Time.time) || Mathf.Repeat(Time.time, 2 * BlinkInterval) < BlinkInterval;
+            var isShown = !Life.IsInvincible(Time.time) || Mathf.Repeat(Time.time, 2 * BlinkInterval) < BlinkInterval;
+            foreach (var line in _ship)
+            {
+                line.enabled = isShown;
+            }
         }
 
-        private LineRenderer AddCircle()
+        private void AddShipLine(Vector3[] points, float width)
         {
-            var circle = new GameObject("Hit Circle").AddComponent<LineRenderer>();
-            circle.transform.SetParent(transform, false);
-            circle.sharedMaterial = _shape.sharedMaterial;
-            circle.useWorldSpace = false;
-            circle.loop = true;
-            circle.startWidth = circle.endWidth = CircleWidth;
-            circle.SetShape(LineShapes.Circle());
-            return circle;
+            // 最初の1本は、プレハブに置いてある線を使う
+            var line = _ship.Count == 0 ? GetComponent<LineRenderer>() : AddLine("Ship Line");
+            line.startWidth = line.endWidth = width;
+            line.SetShape(points);
+            _ship.Add(line);
+        }
+
+        private LineRenderer AddLine(string label)
+        {
+            var line = new GameObject(label).AddComponent<LineRenderer>();
+            line.transform.SetParent(transform, false);
+            line.sharedMaterial = GetComponent<LineRenderer>().sharedMaterial;
+            line.useWorldSpace = false;
+            return line;
         }
 
         /// <summary>線の外側の端を、当たり判定の端に合わせる。</summary>
