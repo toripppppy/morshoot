@@ -29,6 +29,9 @@ namespace Morshoot.Game
         /// <summary>最後の1打で入ったボーナス。まだなら null</summary>
         public long? Bonus { get; set; }
 
+        /// <summary>まとめて散るときに鳴らす音</summary>
+        public Sound BreakSound { get; set; } = Sound.WordBreak;
+
         /// <summary>左から順に並んだ部品</summary>
         public IReadOnlyList<Enemy> Parts => _parts;
 
@@ -70,6 +73,7 @@ namespace Morshoot.Game
                     part.Scatter();
                 }
 
+                SoundPlayer.Play(BreakSound);
                 Scattered?.Invoke();
                 Destroy(gameObject);
             }

@@ -107,12 +107,13 @@ unity command font build
 - 表は `Resources` の直下に置き、`UI_en` のような名前でその場で読む(`ResourceFolderProvider`)。標準の JSON は後から読み込むため、ブラウザ版で最初の画面が空白になるおそれがある。設定から直接参照する方式(`ReferencedAssetProvider`)は、全テストを通すと参照が空になることがあったため、使わない。
 - 言語を足すときは、Project Settings の Localization で言語を足し、表 `UI` のその言語の列をすべて埋めて、`font build` を実行する。
 - 選んだ言語は、`ChosenLanguage` が `PlayerPrefs` の `Language` に残す。標準の `PlayerPrefLocaleSelector` は、エディタで再生を止めると選んだ言語を消してしまうため、使わない。テストの間は、`SeparateLanguage` が保存先を分け、英語に固定する。
+- 選んだ音量は、`VolumeStore` が `PlayerPrefs` の `Volume Effects` と `Volume Music` に残す。テストの間は、`SeparateVolume` が保存先を分ける。
 - 訳の抜け、差し込みの数の違い、フォントにない文字は、`WordsTests` が見つける。枠からのはみ出しと折り返しは、`LanguageTests` が見つける。
 
 ## ブランチ運用 [決定]
-`main <- feature/buddy`
+`main <- feature/se-bgm`
 
-- まとまった機能ごとに `main` からブランチを切る。いまは、相棒のバディを `feature/buddy` で進める。ブラウザ版の対応は、後で別のブランチを切る。
+- まとまった機能ごとに `main` からブランチを切る。いまは、効果音と音楽の枠を `feature/se-bgm` で進める。ブラウザ版の対応は、後で別のブランチを切る。
 - [作る範囲](01-overview.md#作る範囲-決定)がすべてできたら、ユーザーが遊んで確かめ、PR で `main` に取り込む。
 - Git LFS は使わない。大きな画像や音源を追加する段階で検討する。**[仮]**
 

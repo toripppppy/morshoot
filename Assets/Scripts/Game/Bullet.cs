@@ -257,6 +257,12 @@ namespace Morshoot.Game
                 return;
             }
 
+            // 標的のない弾は、上へ抜けるだけなので鳴らさない
+            if (_result != null)
+            {
+                SoundPlayer.Play(Sound.AttackCorrect);
+            }
+
             if (_result == StrikeResult.Defeated && _enemy != null)
             {
                 _enemy.Shatter();
@@ -272,6 +278,7 @@ namespace Morshoot.Game
         /// <summary>伸びた分は切れ、もとの長さで、飛んできた向きから少しそれて跳ね返る。</summary>
         private void BounceBack()
         {
+            SoundPlayer.Play(Sound.AttackMiss);
             LetGo();
             DropTrail();
             _direction = Quaternion.Euler(0, 0, 150) * _direction;

@@ -125,6 +125,8 @@ namespace Morshoot.Game
                 _rest += Time.deltaTime;
                 if (_rest >= _tuning.NextStageDelay)
                 {
+                    // ボタンを押さずに進むため、始まりの音をここで鳴らす
+                    SoundPlayer.Play(Sound.MenuStart);
                     PlayNext();
                 }
             }

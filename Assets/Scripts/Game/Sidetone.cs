@@ -58,7 +58,7 @@ namespace Morshoot.Game
                 StartTone();
             }
 
-            _source.volume = _held || Time.unscaledTime < _soundUntil ? _tuning.ToneVolume : 0;
+            _source.volume = _held || Time.unscaledTime < _soundUntil ? _tuning.ToneVolume * VolumeStore.Rate(VolumeKind.Effects) : 0;
         }
 
         /// <summary>つなぎ目なく繰り返せる、1秒分の正弦波を作る。</summary>

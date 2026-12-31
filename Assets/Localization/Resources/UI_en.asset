@@ -55,6 +55,10 @@ MonoBehaviour:
   - rid: 2453867655434862714
   - rid: 2453867655434862715
   - rid: 2453867655434862718
+  - rid: 2453867667029229649
+  - rid: 2453867667029229651
+  - rid: 2453867667029229653
+  - rid: 2453867667029229655
   references:
     version: 2
     RefIds:
@@ -340,3 +344,31 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: 'LANGUAGE: ENGLISH'
+    - rid: 2453867667029229649
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 89284359032832
+        m_Metadata:
+          m_Items: []
+        m_Value: SETTINGS
+    - rid: 2453867667029229651
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 89286447796224
+        m_Metadata:
+          m_Items: []
+        m_Value: SE
+    - rid: 2453867667029229653
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 89287529926656
+        m_Metadata:
+          m_Items: []
+        m_Value: BGM
+    - rid: 2453867667029229655
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 89288469450752
+        m_Metadata:
+          m_Items: []
+        m_Value: CLOSE

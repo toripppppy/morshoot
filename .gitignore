@@ -119,3 +119,6 @@ __pycache__/
 
 # 個人用の設定
 /.claude/settings.local.json
+
+# macOS の Finder が作るファイル
+.DS_Store

@@ -113,6 +113,7 @@ namespace Morshoot.Game
         public Boss SpawnBoss(string letters)
         {
             var word = SpawnWord("Boss", letters, 0, true);
+            word.BreakSound = Sound.BossBreak;
             var boss = word.gameObject.AddComponent<Boss>();
             boss.Begin(_tuning, _shots, word, _script.Pace);
             return boss;

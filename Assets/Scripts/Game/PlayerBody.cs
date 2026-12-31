@@ -38,20 +38,32 @@ namespace Morshoot.Game
             _shape.enabled = !Life.IsInvincible(Time.time) || Mathf.Repeat(Time.time, 2 * BlinkInterval) < BlinkInterval;
         }
 
+        /// <summary>体力が減ったら true。無敵の間は減らない。</summary>
+        private bool TakeHit()
+        {
+            if (!Life.TakeHit(Time.time))
+            {
+                return false;
+            }
+
+            SoundPlayer.Play(Sound.PlayerDamaged);
+            return true;
+        }
+
         private void TakeHits()
         {
             foreach (var enemy in _spawner.Enemies)
             {
                 if (enemy.Touches(transform.position, _tuning.HitRadius))
                 {
-                    Life.TakeHit(Time.time);
+                    TakeHit();
                     break;
                 }
             }
 
             foreach (var shot in _shots.Shots)
             {
-                if (shot.Touches(transform.position, _tuning.HitRadius) && Life.TakeHit(Time.time))
+                if (shot.Touches(transform.position, _tuning.HitRadius) && TakeHit())
                 {
                     Destroy(shot.gameObject);
                     break;
