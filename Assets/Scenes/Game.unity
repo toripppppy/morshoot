@@ -402,6 +402,7 @@ MonoBehaviour:
   _session: {fileID: 1788503682}
   _key: {fileID: 1842892855329611723}
   _gun: {fileID: 1842892855329611720}
+  _status: {fileID: 673490814}
   _open: {fileID: 21300000, guid: cb45019b47df34ede92cad90a21c39bd, type: 3}
   _breathe: {fileID: 21300000, guid: eecb63abaa7bd43fd93c16f0952e0a62, type: 3}
   _closed: {fileID: 21300000, guid: 3c3ffb5ef0af841b9b9a5444989d2609, type: 3}
@@ -1055,7 +1056,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 40, y: -60}
+  m_AnchoredPosition: {x: 200, y: -60}
   m_SizeDelta: {x: 260, y: 400}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &687944176
@@ -3033,6 +3034,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Morshoot.Game::Morshoot.Game.Finale
   _tuning: {fileID: 11400000, guid: 4824415b8ac834a8e9e526eeeff3b457, type: 2}
   _camera: {fileID: 519420031}
+  _buddy: {fileID: 216659870}
 --- !u!1 &1795329332
 GameObject:
   m_ObjectHideFlags: 0

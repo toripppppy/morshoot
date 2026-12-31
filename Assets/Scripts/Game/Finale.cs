@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Morshoot.Game
 {
@@ -14,6 +15,9 @@ namespace Morshoot.Game
 
         [SerializeField] private GameTuning _tuning;
         [SerializeField] private Camera _camera;
+
+        // 白い絵なので、線や文字と一緒に色を入れ替えないと、白い背景に溶ける
+        [SerializeField] private Image _buddy;
 
         // 始まったときの色。途中で現れたものは、現れたときの色
         private readonly Dictionary<LineRenderer, Color> _lines = new();
@@ -78,6 +82,11 @@ namespace Morshoot.Game
             if (_camera != null)
             {
                 _camera.backgroundColor = Mix(_background, flip);
+            }
+
+            if (_buddy != null)
+            {
+                _buddy.color = Mix(Color.white, flip);
             }
 
             foreach (var line in FindObjectsByType<LineRenderer>())

@@ -6,7 +6,7 @@ namespace Morshoot.Game
 {
     /// <summary>
     /// 頭が電鍵になっている相棒。符号のボタンと一緒に頭のつまみが沈み、倒すと喜び、誤ると驚く。
-    /// 本編では画面の右下にいる。チュートリアルでの置き場所は Tutorial が決める。仕様: docs/core/05-presentation.md
+    /// 本編では画面の右上、得点の表示の上にいる。チュートリアルでの置き場所は Tutorial が決める。仕様: docs/core/05-presentation.md
     /// </summary>
     [RequireComponent(typeof(Image))]
     public sealed class Buddy : MonoBehaviour
@@ -23,10 +23,11 @@ namespace Morshoot.Game
         private const float BlinkInterval = 3.3f;
         private const float BlinkTime = 0.12f;
 
-        // 本編での置き場所(Canvas の長さ)。左端は、上の得点の表示とそろえる
+        // 本編での置き場所(Canvas の長さ)。左端は、下の得点の表示とそろえる
         private const float CornerSize = 200;
         private const float CornerLeft = 460;
-        private const float CornerBottom = 50;
+        private const float CornerTop = 60;
+        private const float StatusGap = 50;
         private const float Margin = 20;
 
         // これより狭いところには出さない
@@ -37,6 +38,9 @@ namespace Morshoot.Game
         [SerializeField] private GameSession _session;
         [SerializeField] private KeyInput _key;
         [SerializeField] private PlayerGun _gun;
+
+        // 本編で、バディの下にずらす得点の表示
+        [SerializeField] private RectTransform _status;
 
         [Header("ふだん")]
         [SerializeField] private Sprite _open;
@@ -59,6 +63,7 @@ namespace Morshoot.Game
         private Image _image;
         private RectTransform _canvas;
         private bool _hasRoom = true;
+        private Vector2 _statusHome;
         private bool _isPressed;
         private float _pressedAt = float.NegativeInfinity;
         private bool _isJoy;
@@ -72,6 +77,7 @@ namespace Morshoot.Game
         {
             _image = GetComponent<Image>();
             _canvas = (RectTransform)GetComponentInParent<Canvas>().transform;
+            _statusHome = _status.anchoredPosition;
             _bornAt = Time.time;
         }
 
@@ -145,12 +151,14 @@ namespace Morshoot.Game
             var field = FieldCamera.SizeOnCanvas(_tuning.Field.size, _camera, _canvas).x;
             var size = Mathf.Min(CornerSize, ((screen.x - field) / 2) - (2 * Margin));
             _hasRoom = size >= SmallestSize;
+            _status.anchoredPosition = _statusHome;
             if (_hasRoom)
             {
-                // 切り下げた後の大きさで、左端を合わせる
+                // 切り下げた後の大きさで、左端と下の表示を合わせる
                 var shown = WholeDots(size);
                 var left = Mathf.Max((screen.x / 2) - CornerLeft, (field / 2) + Margin);
-                Place(new Vector2(left + (shown / 2), (-screen.y / 2) + CornerBottom + shown), size);
+                Place(new Vector2(left + (shown / 2), (screen.y / 2) - CornerTop), size);
+                _status.anchoredPosition = new Vector2(_statusHome.x, -(CornerTop + shown + StatusGap));
             }
         }
 

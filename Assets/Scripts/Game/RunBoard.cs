@@ -20,10 +20,12 @@ namespace Morshoot.Game
         [SerializeField] private TMP_Text _points;
 
         private RectTransform _canvas;
+        private Vector2 _home;
 
         private void Awake()
         {
             _canvas = (RectTransform)GetComponentInParent<Canvas>().transform;
+            _home = ((RectTransform)transform).anchoredPosition;
             _numbers.text = string.Join("\n", Enumerable.Range(1, _stages.Count));
             gameObject.SetActive(!StageChoice.IsTutorial);
         }
@@ -34,7 +36,7 @@ namespace Morshoot.Game
 
             var rect = (RectTransform)transform;
             var space = (_canvas.rect.width - FieldCamera.SizeOnCanvas(_tuning.Field.size, _camera, _canvas).x) / 2;
-            var scale = Mathf.Min(1, (space - rect.anchoredPosition.x - Margin) / rect.rect.width);
+            var scale = Mathf.Min(1, (space - (2 * Margin)) / rect.rect.width);
             if (_codes.gameObject.activeInHierarchy)
             {
                 // 下の符号表には重ねない
@@ -44,6 +46,9 @@ namespace Morshoot.Game
             }
 
             rect.localScale = scale < SmallestScale ? Vector3.zero : Vector3.one * scale;
+
+            // 横に狭い画面では、枠に重ならないところまで左へ寄せる
+            rect.anchoredPosition = new Vector2(Mathf.Min(_home.x, space - Margin - (rect.rect.width * scale)), _home.y);
         }
 
         private static string Points(int stage)

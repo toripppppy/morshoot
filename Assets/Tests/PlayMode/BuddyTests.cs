@@ -14,7 +14,7 @@ using UnityEngine.UI;
 
 namespace Morshoot.Tests
 {
-    /// <summary>バディが打鍵と結果に合わせて動き、案内の横や画面の右下に収まることを確かめる。</summary>
+    /// <summary>バディが打鍵と結果に合わせて動き、案内の横や画面の右上に収まることを確かめる。</summary>
     public class BuddyTests : SteadyInputTestFixture
     {
         private Keyboard _keyboard;
@@ -252,7 +252,25 @@ namespace Morshoot.Tests
         }
 
         [UnityTest]
-        public IEnumerator 本編では右下で枠と得点の表示に重ならず縦長では隠れる(
+        public IEnumerator ボスを倒した演出の間も背景に溶けず終わると白に戻る()
+        {
+            yield return Open(0);
+            _spawner.Begin(StageScript.Parse("speed 0.1\n60 E straight 0.5"));
+            var finale = Object.FindAnyObjectByType<Finale>();
+            finale.Begin();
+            yield return null;
+            Assert.That(finale.IsPlaying, Is.True);
+            Assert.That(Camera.main.backgroundColor.grayscale, Is.GreaterThan(0.9f), "背景が白くなっていない");
+            Assert.That(_buddy.color.grayscale, Is.LessThan(0.5f), "白い背景に溶けている");
+            Assert.That(_buddy.color.a, Is.EqualTo(1));
+
+            yield return Wait(_tuning.ShatterTime + 0.1f);
+            Assert.That(finale.IsDone, Is.True);
+            Assert.That(_buddy.color, Is.EqualTo(Color.white));
+        }
+
+        [UnityTest]
+        public IEnumerator 本編では右上にいて得点の表示がその下に並び縦長では隠れる(
             [Values(21f / 9, 16f / 9, 4f / 3, 9f / 16)] float aspect, [Values(0.42f, 1)] float scale)
         {
             yield return Open(0);
@@ -270,12 +288,14 @@ namespace Morshoot.Tests
             _buddy.rectTransform.GetWorldCorners(corners);
             var (min, max) = (screen.InverseTransformPoint(corners[0]), screen.InverseTransformPoint(corners[2]));
             Assert.That(min.x, Is.GreaterThan(field), "枠に重なっている");
-            Assert.That(max.y, Is.LessThan(0), "画面の下半分にいない");
-            Assert.That(max.x <= screen.rect.xMax && min.y >= screen.rect.yMin, Is.True, "画面からはみ出している");
+            Assert.That(min.y, Is.GreaterThan(0), "画面の上半分にいない");
+            Assert.That(max.x <= screen.rect.xMax && max.y <= screen.rect.yMax, Is.True, "画面からはみ出している");
 
             var status = Object.FindObjectsByType<TMP_Text>().Single(text => text.name == "Status");
             status.rectTransform.GetWorldCorners(corners);
-            Assert.That(screen.InverseTransformPoint(corners[1]).y - status.preferredHeight, Is.GreaterThan(max.y), "得点の表示に重なっている");
+            var top = screen.InverseTransformPoint(corners[1]).y;
+            Assert.That(top, Is.LessThan(min.y), "得点の表示に重なっている");
+            Assert.That(top - status.preferredHeight, Is.GreaterThan(screen.rect.yMin), "得点の表示が画面の下にはみ出している");
             if (aspect > 1.5f)
             {
                 var pixels = (min.x - screen.InverseTransformPoint(corners[0]).x) * scale;

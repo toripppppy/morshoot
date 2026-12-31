@@ -135,7 +135,9 @@ namespace Morshoot.Tests
             board.GetWorldCorners(shown);
             status.GetWorldCorners(right);
             ((RectTransform)Object.FindAnyObjectByType<CodeTable>().transform).GetWorldCorners(below);
-            Assert.That(shown[1].y, Is.EqualTo(right[1].y).Within(0.5f), "右の得点の表示と上端がそろわない");
+            var center = canvas.transform.position;
+            Assert.That(shown[2].x - center.x, Is.EqualTo(center.x - right[0].x).Within(0.5f), "右の得点の表示と左右対称の位置にない");
+            Assert.That(shown[0].y, Is.GreaterThan(center.y), "画面の上半分にない");
             Assert.That(shown[0].y, Is.GreaterThan(below[1].y), "符号表に重なっている");
             Assert.That(board.localScale.x, Is.EqualTo(1));
         }
