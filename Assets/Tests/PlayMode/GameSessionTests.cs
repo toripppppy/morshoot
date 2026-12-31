@@ -197,7 +197,7 @@ namespace Morshoot.Tests
             yield return LoadGame();
             yield return null;
             var ship = _player.GetComponentsInChildren<LineRenderer>().Where(line => line.name != "Hit Circle" && line.GetComponentInParent<KeyedCodeView>() == null).ToArray();
-            Assert.That(ship.Length, Is.EqualTo(LineShapes.Ship().Length + LineShapes.ShipLever().Length));
+            Assert.That(ship.Length, Is.EqualTo(LineShapes.Ship().Length));
             foreach (var line in ship)
             {
                 var points = new Vector3[line.positionCount];

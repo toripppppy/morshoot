@@ -9,9 +9,9 @@ namespace Morshoot.Game
     public sealed class PlayerBody : MonoBehaviour
     {
         private const float BlinkInterval = 0.1f;
-        private const float CircleWidth = 0.045f;
-        private const float ShipWidth = 0.025f;
-        private const float LeverWidth = 0.045f;
+
+        // 機体と丸で同じ太さにする。細いと、ほかの文字や弾より細かく見える
+        private const float LineWidth = 0.05f;
 
         [SerializeField] private GameTuning _tuning;
         [SerializeField] private EnemySpawner _spawner;
@@ -26,17 +26,12 @@ namespace Morshoot.Game
         {
             foreach (var points in LineShapes.Ship())
             {
-                AddShipLine(points, ShipWidth);
-            }
-
-            foreach (var points in LineShapes.ShipLever())
-            {
-                AddShipLine(points, LeverWidth);
+                AddShipLine(points);
             }
 
             _circle = AddLine("Hit Circle");
             _circle.loop = true;
-            _circle.startWidth = _circle.endWidth = CircleWidth;
+            _circle.startWidth = _circle.endWidth = LineWidth;
             _circle.SetShape(LineShapes.Circle());
             Life = new Life(_tuning.MaxLife, _tuning.InvincibleTime);
         }
@@ -76,11 +71,11 @@ namespace Morshoot.Game
             }
         }
 
-        private void AddShipLine(Vector3[] points, float width)
+        private void AddShipLine(Vector3[] points)
         {
             // 最初の1本は、プレハブに置いてある線を使う
             var line = _ship.Count == 0 ? GetComponent<LineRenderer>() : AddLine("Ship Line");
-            line.startWidth = line.endWidth = width;
+            line.startWidth = line.endWidth = LineWidth;
             line.SetShape(points);
             _ship.Add(line);
         }
@@ -97,7 +92,7 @@ namespace Morshoot.Game
         /// <summary>線の外側の端を、当たり判定の端に合わせる。</summary>
         private void FitCircle()
         {
-            _circle.transform.localScale = Vector3.one * Mathf.Max(0, (2 * _tuning.HitRadius) - CircleWidth);
+            _circle.transform.localScale = Vector3.one * Mathf.Max(0, (2 * _tuning.HitRadius) - LineWidth);
         }
 
         /// <summary>体力が減ったら true。無敵の間は減らない。</summary>

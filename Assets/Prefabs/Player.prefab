@@ -89,24 +89,12 @@ LineRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Positions:
-  - {x: -0.101, y: 0, z: 0}
-  - {x: -0.119, y: -0.019, z: 0}
-  - {x: -0.126, y: -0.091, z: 0}
-  - {x: -0.133, y: -0.175, z: 0}
-  - {x: -0.147, y: -0.201, z: 0}
-  - {x: -0.147, y: -0.305, z: 0}
-  - {x: -0.119, y: -0.331, z: 0}
-  - {x: -0.077, y: -0.331, z: 0}
-  - {x: -0.042, y: -0.299, z: 0}
-  - {x: 0.042, y: -0.299, z: 0}
-  - {x: 0.077, y: -0.331, z: 0}
-  - {x: 0.119, y: -0.331, z: 0}
-  - {x: 0.147, y: -0.305, z: 0}
-  - {x: 0.147, y: -0.201, z: 0}
-  - {x: 0.133, y: -0.175, z: 0}
-  - {x: 0.126, y: -0.091, z: 0}
-  - {x: 0.119, y: -0.019, z: 0}
-  - {x: 0.101, y: 0, z: 0}
+  - {x: -0.09, y: -0.01, z: 0}
+  - {x: -0.13, y: -0.04, z: 0}
+  - {x: -0.13, y: -0.32, z: 0}
+  - {x: 0.13, y: -0.32, z: 0}
+  - {x: 0.13, y: -0.04, z: 0}
+  - {x: 0.09, y: -0.01, z: 0}
   m_Parameters:
     serializedVersion: 3
     widthMultiplier: 1
@@ -115,7 +103,7 @@ LineRenderer:
       m_Curve:
       - serializedVersion: 3
         time: 0
-        value: 0.025
+        value: 0.05
         inSlope: 0
         outSlope: 0
         tangentMode: 0
@@ -124,7 +112,7 @@ LineRenderer:
         outWeight: 0.33333334
       - serializedVersion: 3
         time: 1
-        value: 0.025
+        value: 0.05
         inSlope: 0
         outSlope: 0
         tangentMode: 0
