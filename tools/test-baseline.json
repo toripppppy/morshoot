@@ -366,6 +366,8 @@
   "Morshoot.Tests.TuningStoreTests.選んだ値だけを保存し残りは試したままにする": 1,
   "Morshoot.Tests.TuningStoreTests.選んだ値だけを保存済みの値に戻す": 1,
   "Morshoot.Tests.TutorialTests.どの画面比でも案内は戦場の幅に収まり図と敵に重ならない": 4,
+  "Morshoot.Tests.TutorialTests.一キーでも変えたキーの名前で案内する": 1,
+  "Morshoot.Tests.TutorialTests.二キーでは選んだキーの名前で案内しそのキーで最後まで進める": 1,
   "Morshoot.Tests.TutorialTests.五つの段階をできた順に進み最後に終わる": 1,
   "Morshoot.Tests.TutorialTests.倒さずに下へ抜けると同じ敵がまた出る": 1,
   "Morshoot.Tests.TutorialTests.倒した敵がその場で消えても次へ進む": 1,

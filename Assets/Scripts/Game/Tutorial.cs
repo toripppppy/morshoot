@@ -58,6 +58,20 @@ namespace Morshoot.Game
             return StageScript.Parse(FormattableString.Invariant($"speed {tuning.TutorialSpeed}"));
         }
 
+        /// <summary>案内の文。選んだ打ち方に合わせ、符号のキーの名前を入れる。</summary>
+        public static string GuideOf(string name)
+        {
+            var isSingle = KeyBindings.Mode == KeyingMode.OneKey;
+            return name switch
+            {
+                "tutorial.dot" when !isSingle => Words.Get("tutorial.dot_key", KeyBindings.NameOf(KeyRole.Dot)),
+                "tutorial.dash" when !isSingle => Words.Get("tutorial.dash_key", KeyBindings.NameOf(KeyRole.Dash)),
+                "tutorial.both" when !isSingle => Words.Get("tutorial.both_keys"),
+                "tutorial.dot" or "tutorial.dash" => Words.Get(name, KeyBindings.NameOf(KeyRole.Single)),
+                _ => Words.Get(name),
+            };
+        }
+
         private void Awake()
         {
             _canvas = (RectTransform)_guide.GetComponentInParent<Canvas>().transform;
@@ -134,7 +148,7 @@ namespace Morshoot.Game
                 Destroy(symbol.gameObject);
             }
 
-            _guide.text = _lessons.Count == 0 ? "" : Words.Get(_lessons.Peek().Guide);
+            _guide.text = _lessons.Count == 0 ? "" : GuideOf(_lessons.Peek().Guide);
             if (_lessons.Count > 0 && Step is > 1 and < 5)
             {
                 DrawCode(_lessons.Peek().Letter);

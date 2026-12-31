@@ -32,6 +32,7 @@ namespace Morshoot.Tests
             _performer?.Dispose();
             _performer = null;
             _keyboard = null;
+            SeparateKeys.Clear();
             StageChoice.Index = 0;
             StageChoice.ChosenMode = null;
             base.TearDown();
@@ -72,6 +73,36 @@ namespace Morshoot.Tests
             Assert.That(ShownText(), Does.Contain("TUTORIAL CLEAR").And.Not.Contain("SCORE"));
             Assert.That(Labels(), Is.EqualTo(new[] { "START", "TITLE" }));
             Assert.That(Selected(), Is.EqualTo("START"));
+        }
+
+        [UnityTest]
+        public IEnumerator 二キーでは選んだキーの名前で案内しそのキーで最後まで進める()
+        {
+            KeyBindings.Mode = KeyingMode.TwoKeys;
+            KeyBindings.Choose(KeyRole.Dot, "j");
+            yield return Open();
+            yield return MoveUnder();
+            Assert.That(ShownText(), Does.Contain("PRESS FOR A DOT\nJ OR"));
+            yield return Strike('E');
+            Assert.That(_tutorial.Step, Is.EqualTo(3));
+            Assert.That(ShownText(), Does.Contain("PRESS FOR A DASH\nM OR"));
+            yield return Strike('T');
+            Assert.That(_tutorial.Step, Is.EqualTo(4));
+            Assert.That(ShownText(), Does.Contain("A DOT, THEN A DASH").And.Not.Contain("HOLD"));
+            yield return Strike('A');
+            yield return Strike('N');
+            yield return Strike('S');
+            yield return Until(() => _session.IsOver);
+            Assert.That(_session.IsCleared, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator 一キーでも変えたキーの名前で案内する()
+        {
+            KeyBindings.Choose(KeyRole.Single, "leftCtrl");
+            yield return Open();
+            yield return MoveUnder();
+            Assert.That(ShownText(), Does.Contain("TAP FOR A DOT\nLEFT CTRL OR"));
         }
 
         [UnityTest]
@@ -326,6 +357,18 @@ namespace Morshoot.Tests
             yield return MoveUnder();
             Assert.That(Current().Letter, Is.EqualTo(letter));
             yield return Perform(letter.ToString());
+        }
+
+        /// <summary>「・」は J、「−」は M のキーで打つ。</summary>
+        private IEnumerator Strike(char letter)
+        {
+            yield return MoveUnder();
+            Assert.That(Current().Letter, Is.EqualTo(letter));
+            MorseCode.TryGet(letter, out var code);
+            foreach (var symbol in code)
+            {
+                yield return Tap(symbol == MorseSymbol.Dot ? _keyboard.jKey : _keyboard.mKey);
+            }
         }
 
         private IEnumerator Perform(string text)

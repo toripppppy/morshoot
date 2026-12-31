@@ -68,6 +68,9 @@ MonoBehaviour:
   - rid: 2453867675601862749
   - rid: 2453867675601862751
   - rid: 2453867675601862753
+  - rid: 2453867675601862758
+  - rid: 2453867675601862760
+  - rid: 2453867675601862762
   references:
     version: 2
     RefIds:
@@ -318,7 +321,7 @@ MonoBehaviour:
           m_Items: []
         m_Value: 'TAP FOR A DOT
 
-          SPACE KEY OR BOTTOM BUTTON'
+          {0} OR BOTTOM BUTTON'
     - rid: 2453867655434862713
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
@@ -327,7 +330,7 @@ MonoBehaviour:
           m_Items: []
         m_Value: 'HOLD FOR A DASH
 
-          SPACE KEY OR BOTTOM BUTTON'
+          {0} OR BOTTOM BUTTON'
     - rid: 2453867655434862714
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
@@ -444,3 +447,30 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: THAT KEY CANNOT BE USED. PRESS ANOTHER
+    - rid: 2453867675601862758
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 185753904680960
+        m_Metadata:
+          m_Items: []
+        m_Value: 'PRESS FOR A DOT
+
+          {0} OR BOTTOM BUTTON'
+    - rid: 2453867675601862760
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 185755062308864
+        m_Metadata:
+          m_Items: []
+        m_Value: 'PRESS FOR A DASH
+
+          {0} OR RIGHT BUTTON'
+    - rid: 2453867675601862762
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 185755846643712
+        m_Metadata:
+          m_Items: []
+        m_Value: 'A DOT, THEN A DASH
+
+          A MISTAKE STARTS THE LETTER OVER'

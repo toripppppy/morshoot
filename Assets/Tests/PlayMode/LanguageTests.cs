@@ -107,11 +107,23 @@ namespace Morshoot.Tests
             StageChoice.Index = StageChoice.Tutorial;
             yield return Open("Game");
             var guide = Object.FindObjectsByType<TMP_Text>().Single(text => text.text == Words.Get("tutorial.move"));
-            foreach (var key in new[] { "tutorial.move", "tutorial.dot", "tutorial.dash", "tutorial.both", "tutorial.last" })
+            foreach (var mode in new[] { KeyingMode.OneKey, KeyingMode.TwoKeys })
             {
-                guide.text = Words.Get(key);
-                AssertFits(key);
+                KeyBindings.Mode = mode;
+                foreach (var chosen in new[] { ("space", "n", "m"), ("numpadMultiply", "printScreen", "backspace") })
+                {
+                    KeyBindings.Choose(KeyRole.Single, chosen.Item1);
+                    KeyBindings.Choose(KeyRole.Dot, chosen.Item2);
+                    KeyBindings.Choose(KeyRole.Dash, chosen.Item3);
+                    foreach (var key in new[] { "tutorial.move", "tutorial.dot", "tutorial.dash", "tutorial.both", "tutorial.last" })
+                    {
+                        guide.text = Tutorial.GuideOf(key);
+                        AssertFits(key);
+                    }
+                }
             }
+
+            SeparateKeys.Clear();
 
             StageChoice.Index = 0;
             StageChoice.ChosenMode = GameMode.Learn;
