@@ -3,6 +3,7 @@ using System.Linq;
 using Morshoot.Core;
 using Morshoot.Game;
 using NUnit.Framework;
+using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
@@ -34,7 +35,7 @@ namespace Morshoot.Tests
         {
             yield return Play(stage);
             var intro = Object.FindAnyObjectByType<StageIntro>();
-            var text = intro.GetComponent<Text>();
+            var text = intro.GetComponent<TMP_Text>();
             Assert.That(text.text, Is.EqualTo($"--- STAGE {stage + 1} ---"));
 
             var alphas = new System.Collections.Generic.List<float>();
@@ -121,7 +122,7 @@ namespace Morshoot.Tests
             Time.captureDeltaTime = 1 / 60f;
             yield return null;
             Assert.That(Backdrop().color.a, Is.GreaterThan(before * 0.7f), "幕が飛んだ");
-            Assert.That(Object.FindAnyObjectByType<StageIntro>().GetComponent<Text>().canvasRenderer.GetAlpha(), Is.LessThan(0.5f), "ステージ名が急に現れた");
+            Assert.That(Object.FindAnyObjectByType<StageIntro>().GetComponent<TMP_Text>().canvasRenderer.GetAlpha(), Is.LessThan(0.5f), "ステージ名が急に現れた");
         }
 
         [UnityTest]
@@ -147,10 +148,10 @@ namespace Morshoot.Tests
         }
 
         /// <summary>画面に描かれている文字の、左端から右端まで。</summary>
-        private static float Width(Text text)
+        private static float Width(TMP_Text text)
         {
-            var mesh = text.canvasRenderer.GetMesh();
-            return mesh.bounds.size.x * text.transform.localScale.x;
+            var letters = text.textInfo.characterInfo.Take(text.textInfo.characterCount).Where(letter => letter.isVisible).ToArray();
+            return (letters[^1].topRight.x - letters[0].bottomLeft.x) * text.transform.localScale.x;
         }
 
         private static IEnumerator Clear()

@@ -1,0 +1,342 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19402, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: UI_en
+  m_EditorClassIdentifier: UnityEngine.dll::Unity.Localization.ResourceTable
+  m_LocaleCode: en
+  m_SharedData: {fileID: 11400000, guid: 3e246dcb55fcb442a964be3a3211b208, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_Entries:
+  - rid: 2453867655434862679
+  - rid: 2453867655434862680
+  - rid: 2453867655434862681
+  - rid: 2453867655434862682
+  - rid: 2453867655434862683
+  - rid: 2453867655434862684
+  - rid: 2453867655434862685
+  - rid: 2453867655434862686
+  - rid: 2453867655434862687
+  - rid: 2453867655434862688
+  - rid: 2453867655434862689
+  - rid: 2453867655434862690
+  - rid: 2453867655434862691
+  - rid: 2453867655434862692
+  - rid: 2453867655434862693
+  - rid: 2453867655434862694
+  - rid: 2453867655434862695
+  - rid: 2453867655434862696
+  - rid: 2453867655434862697
+  - rid: 2453867655434862698
+  - rid: 2453867655434862699
+  - rid: 2453867655434862700
+  - rid: 2453867655434862701
+  - rid: 2453867655434862702
+  - rid: 2453867655434862703
+  - rid: 2453867655434862704
+  - rid: 2453867655434862705
+  - rid: 2453867655434862706
+  - rid: 2453867655434862707
+  - rid: 2453867655434862708
+  - rid: 2453867655434862709
+  - rid: 2453867655434862710
+  - rid: 2453867655434862711
+  - rid: 2453867655434862712
+  - rid: 2453867655434862713
+  - rid: 2453867655434862714
+  - rid: 2453867655434862715
+  - rid: 2453867655434862718
+  references:
+    version: 2
+    RefIds:
+    - rid: 2453867655434862679
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 5897261056
+        m_Metadata:
+          m_Items: []
+        m_Value: START
+    - rid: 2453867655434862680
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 249888313344
+        m_Metadata:
+          m_Items: []
+        m_Value: TUTORIAL
+    - rid: 2453867655434862681
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 250517458944
+        m_Metadata:
+          m_Items: []
+        m_Value: TITLE
+    - rid: 2453867655434862682
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 251054329856
+        m_Metadata:
+          m_Items: []
+        m_Value: MODE SELECT
+    - rid: 2453867655434862683
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 251553452032
+        m_Metadata:
+          m_Items: []
+        m_Value: STAGE SELECT
+    - rid: 2453867655434862684
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 252052574208
+        m_Metadata:
+          m_Items: []
+        m_Value: LEARN
+    - rid: 2453867655434862685
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 252606222336
+        m_Metadata:
+          m_Items: []
+        m_Value: NORMAL
+    - rid: 2453867655434862686
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 253080178688
+        m_Metadata:
+          m_Items: []
+        m_Value: OPERATOR
+    - rid: 2453867655434862687
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 253713518592
+        m_Metadata:
+          m_Items: []
+        m_Value: 'THE CODE IS ALWAYS SHOWN
+
+          ALL STAGES ARE OPEN'
+    - rid: 2453867655434862688
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 254183280640
+        m_Metadata:
+          m_Items: []
+        m_Value: 'THE CODE DISAPPEARS AS YOU LEARN
+
+          CLEAR A STAGE TO OPEN THE NEXT'
+    - rid: 2453867655434862689
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 254640459776
+        m_Metadata:
+          m_Items: []
+        m_Value: 'THE CODE IS NEVER SHOWN
+
+          CLEAR A STAGE TO OPEN THE NEXT'
+    - rid: 2453867655434862690
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 255475126272
+        m_Metadata:
+          m_Items: []
+        m_Value: STAGE {0}
+    - rid: 2453867655434862691
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 256343347200
+        m_Metadata:
+          m_Items: []
+        m_Value: --- STAGE {0} ---
+    - rid: 2453867655434862692
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 257094127616
+        m_Metadata:
+          m_Items: []
+        m_Value: LOCKED
+    - rid: 2453867655434862693
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 257811353600
+        m_Metadata:
+          m_Items: []
+        m_Value: HIGH SCORES
+    - rid: 2453867655434862694
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 258440499200
+        m_Metadata:
+          m_Items: []
+        m_Value: CLEAR
+    - rid: 2453867655434862695
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 258964787200
+        m_Metadata:
+          m_Items: []
+        m_Value: LETTERS
+    - rid: 2453867655434862696
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 259728150528
+        m_Metadata:
+          m_Items: []
+        m_Value: SCORE
+    - rid: 2453867655434862697
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 260327936000
+        m_Metadata:
+          m_Items: []
+        m_Value: COMBO
+    - rid: 2453867655434862698
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 260810280960
+        m_Metadata:
+          m_Items: []
+        m_Value: LIFE
+    - rid: 2453867655434862699
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 261280043008
+        m_Metadata:
+          m_Items: []
+        m_Value: WORD BONUS
+    - rid: 2453867655434862700
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 261766582272
+        m_Metadata:
+          m_Items: []
+        m_Value: WALL BREAK
+    - rid: 2453867655434862701
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 262240538624
+        m_Metadata:
+          m_Items: []
+        m_Value: STAGE CLEAR
+    - rid: 2453867655434862702
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 262710300672
+        m_Metadata:
+          m_Items: []
+        m_Value: GAME OVER
+    - rid: 2453867655434862703
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 263259754496
+        m_Metadata:
+          m_Items: []
+        m_Value: MAX COMBO
+    - rid: 2453867655434862704
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 263775653888
+        m_Metadata:
+          m_Items: []
+        m_Value: ACCURACY
+    - rid: 2453867655434862705
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 264316719104
+        m_Metadata:
+          m_Items: []
+        m_Value: MISTAKES
+    - rid: 2453867655434862706
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 264811646976
+        m_Metadata:
+          m_Items: []
+        m_Value: NONE
+    - rid: 2453867655434862707
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 265314963456
+        m_Metadata:
+          m_Items: []
+        m_Value: NEXT STAGE
+    - rid: 2453867655434862708
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 265788919808
+        m_Metadata:
+          m_Items: []
+        m_Value: RETRY
+    - rid: 2453867655434862709
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 266267070464
+        m_Metadata:
+          m_Items: []
+        m_Value: TUTORIAL CLEAR
+    - rid: 2453867655434862710
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 266753609728
+        m_Metadata:
+          m_Items: []
+        m_Value: YOU ARE READY FOR STAGE 1
+    - rid: 2453867655434862711
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 267235954688
+        m_Metadata:
+          m_Items: []
+        m_Value: 'MOVE UNDER THE ENEMY
+
+          ARROW KEYS OR LEFT STICK'
+    - rid: 2453867655434862712
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 267722493952
+        m_Metadata:
+          m_Items: []
+        m_Value: 'TAP FOR A DOT
+
+          SPACE KEY OR BOTTOM BUTTON'
+    - rid: 2453867655434862713
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 268204838912
+        m_Metadata:
+          m_Items: []
+        m_Value: 'HOLD FOR A DASH
+
+          SPACE KEY OR BOTTOM BUTTON'
+    - rid: 2453867655434862714
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 268678795264
+        m_Metadata:
+          m_Items: []
+        m_Value: 'TAP, THEN HOLD
+
+          A MISTAKE STARTS THE LETTER OVER'
+    - rid: 2453867655434862715
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 269152751616
+        m_Metadata:
+          m_Items: []
+        m_Value: 'NOW TRY THESE
+
+          THE CODE IS UNDER EACH ENEMY'
+    - rid: 2453867655434862718
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 10380264935424
+        m_Metadata:
+          m_Items: []
+        m_Value: 'LANGUAGE: ENGLISH'

@@ -4,6 +4,7 @@ using Morshoot.Core;
 using Morshoot.EditorTools;
 using Morshoot.Game;
 using NUnit.Framework;
+using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -186,7 +187,7 @@ namespace Morshoot.Tests
 
             _spawner.Begin(StageScript.Parse(""));
             yield return Frames(3);
-            Assert.That(table.isActiveAndEnabled && table.GetComponentsInChildren<Text>().Length == 16, Is.True);
+            Assert.That(table.isActiveAndEnabled && table.GetComponentsInChildren<TMP_Text>().Length == 16, Is.True);
         }
 
         [UnityTest]
@@ -202,10 +203,10 @@ namespace Morshoot.Tests
 
             _spawner.Begin(StageScript.Parse(""));
             yield return Frames(3);
-            var message = Object.FindObjectsByType<Text>().Single(text => text.text.Contains("STAGE CLEAR"));
+            var message = Object.FindObjectsByType<TMP_Text>().Single(text => text.text.Contains("STAGE CLEAR"));
             var table = Object.FindAnyObjectByType<CodeTable>();
             Assert.That(message.preferredHeight, Is.LessThanOrEqualTo(message.rectTransform.rect.height));
-            Assert.That(message.alignment, Is.EqualTo(TextAnchor.MiddleCenter));
+            Assert.That(message.alignment, Is.EqualTo(TextAlignmentOptions.Center));
             foreach (var aspect in _aspects)
             {
                 yield return SetAspect(aspect);
@@ -259,7 +260,7 @@ namespace Morshoot.Tests
             Assert.That(area.xMin >= canvas.rect.xMin && area.xMax <= canvas.rect.xMax && area.yMin >= canvas.rect.yMin && area.yMax <= canvas.rect.yMax, Is.True, $"{when}: 画面からはみ出している");
             Assert.That(area.Overlaps(FieldInCanvas()), Is.False, $"{when}: 戦場に重なっている");
 
-            var cells = table.GetComponentsInChildren<Text>().Select(text => (text.text, Text: text, Area: InCanvas(text.rectTransform))).ToArray();
+            var cells = table.GetComponentsInChildren<TMP_Text>().Select(text => (text.text, Text: text, Area: InCanvas(text.rectTransform))).ToArray();
             foreach (var cell in cells)
             {
                 Assert.That(cell.Area.yMin, Is.GreaterThanOrEqualTo(area.yMin - 0.5f), $"{when}: {cell.text} が下にはみ出している");

@@ -5,12 +5,12 @@ using System.Reflection;
 using Morshoot.Core;
 using Morshoot.Game;
 using NUnit.Framework;
+using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
-using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
 namespace Morshoot.Tests
@@ -1244,7 +1244,7 @@ namespace Morshoot.Tests
 
         private static string ShownText()
         {
-            return string.Join("\n", Object.FindObjectsByType<Text>().Select(text => text.text));
+            return string.Join("\n", Object.FindObjectsByType<TMP_Text>().Select(text => text.text));
         }
 
         private static Bullet[] Bullets()

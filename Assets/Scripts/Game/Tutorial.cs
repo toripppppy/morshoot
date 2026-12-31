@@ -2,8 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Morshoot.Core;
+using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace Morshoot.Game
 {
@@ -18,8 +18,6 @@ namespace Morshoot.Game
 
         public const int StepCount = 5;
 
-        private const string Keys = "SPACE KEY OR BOTTOM BUTTON";
-
         // 図の1打の大きさと間隔
         private const float SymbolScale = 0.8f;
         private const float SymbolGap = 0.3f;
@@ -32,7 +30,7 @@ namespace Morshoot.Game
         [SerializeField] private GameSession _session;
         [SerializeField] private EnemySpawner _spawner;
         [SerializeField] private Transform _player;
-        [SerializeField] private Text _guide;
+        [SerializeField] private TMP_Text _guide;
         [SerializeField] private LineRenderer _symbolPrefab;
 
         // 案内に添える、符号の図を置く場所
@@ -63,12 +61,12 @@ namespace Morshoot.Game
 
         private void Start()
         {
-            Add(1, 'E', -2.5f, "MOVE UNDER THE ENEMY\nARROW KEYS OR LEFT STICK");
-            Add(2, 'E', -2.5f, "TAP FOR A DOT\n" + Keys);
-            Add(3, 'T', 2, "HOLD FOR A DASH\n" + Keys);
-            Add(4, 'A', -1, "TAP, THEN HOLD\nA MISTAKE STARTS THE LETTER OVER");
-            Add(5, 'N', 2.5f, "NOW TRY THESE\nTHE CODE IS UNDER EACH ENEMY");
-            Add(5, 'S', -2, "NOW TRY THESE\nTHE CODE IS UNDER EACH ENEMY");
+            Add(1, 'E', -2.5f, "tutorial.move");
+            Add(2, 'E', -2.5f, "tutorial.dot");
+            Add(3, 'T', 2, "tutorial.dash");
+            Add(4, 'A', -1, "tutorial.both");
+            Add(5, 'N', 2.5f, "tutorial.last");
+            Add(5, 'S', -2, "tutorial.last");
             ShowGuide();
         }
 
@@ -127,7 +125,7 @@ namespace Morshoot.Game
                 Destroy(symbol.gameObject);
             }
 
-            _guide.text = _lessons.Count == 0 ? "" : _lessons.Peek().Guide;
+            _guide.text = _lessons.Count == 0 ? "" : Words.Get(_lessons.Peek().Guide);
             if (_lessons.Count > 0 && Step is > 1 and < 5)
             {
                 DrawCode(_lessons.Peek().Letter);
@@ -177,6 +175,7 @@ namespace Morshoot.Game
 
             public float X { get; }
 
+            /// <summary>案内の言葉の名前</summary>
             public string Guide { get; }
         }
     }

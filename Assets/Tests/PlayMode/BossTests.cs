@@ -5,6 +5,7 @@ using Morshoot.Core;
 using Morshoot.EditorTools;
 using Morshoot.Game;
 using NUnit.Framework;
+using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
@@ -328,7 +329,7 @@ namespace Morshoot.Tests
             Assert.That(Time.timeScale, Is.EqualTo(_tuning.FinaleSpeed));
             Assert.That(camera.backgroundColor.r, Is.EqualTo(1).Within(0.02f), "背景が白くない");
             Assert.That(ship.startColor.r, Is.EqualTo(gray.r).Within(0.02f), "白い線がグレーになっていない");
-            var status = Object.FindObjectsByType<UnityEngine.UI.Text>().Single(text => text.name == "Status");
+            var status = Object.FindObjectsByType<TMP_Text>().Single(text => text.name == "Status");
             Assert.That(status.color.r, Is.EqualTo(gray.r).Within(0.02f), "白い文字が背景に溶けている");
             Assert.That(_session.IsOver, Is.False, "散る前に結果が出た");
 

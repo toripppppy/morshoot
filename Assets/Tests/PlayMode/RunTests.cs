@@ -3,6 +3,7 @@ using System.Linq;
 using Morshoot.Core;
 using Morshoot.Game;
 using NUnit.Framework;
+using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
@@ -128,7 +129,7 @@ namespace Morshoot.Tests
             Camera.main.aspect = 16f / 9;
             yield return Frames(3);
 
-            var status = Object.FindObjectsByType<Text>().Single(text => text.name == "Status").rectTransform;
+            var status = Object.FindObjectsByType<TMP_Text>().Single(text => text.name == "Status").rectTransform;
             var (shown, above) = (new Vector3[4], new Vector3[4]);
             board.GetWorldCorners(shown);
             status.GetWorldCorners(above);
@@ -214,7 +215,7 @@ namespace Morshoot.Tests
             StageChoice.ChosenMode = GameMode.Learn;
             Menu.OpenSelection();
             yield return Frames(3);
-            var points = Object.FindAnyObjectByType<StageInfo>().GetComponentsInChildren<Text>().Single(text => text.name == "Points").text;
+            var points = Object.FindAnyObjectByType<StageInfo>().GetComponentsInChildren<TMP_Text>().Single(text => text.name == "Points").text;
             Assert.That(points, Does.StartWith($"{Yellow}300</color>\n200\n-"), "選択画面で理論値だけが黄色になっていない");
 
             UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject.GetComponent<Button>().onClick.Invoke();
@@ -253,25 +254,25 @@ namespace Morshoot.Tests
             var (min, max) = (screen.InverseTransformPoint(corners[0]), screen.InverseTransformPoint(corners[2]));
             Assert.That(min.x, Is.GreaterThan(field), "枠に重なっている");
             Assert.That(max.x <= screen.rect.xMax && min.y >= screen.rect.yMin, Is.True, "画面からはみ出している");
-            foreach (var text in board.GetComponentsInChildren<Text>())
+            foreach (var text in board.GetComponentsInChildren<TMP_Text>())
             {
                 Assert.That(text.preferredWidth, Is.LessThanOrEqualTo(text.rectTransform.rect.width));
                 Assert.That(text.preferredHeight, Is.LessThanOrEqualTo(text.rectTransform.rect.height));
             }
 
-            var status = Object.FindObjectsByType<Text>().Single(text => text.name == "Status");
+            var status = Object.FindObjectsByType<TMP_Text>().Single(text => text.name == "Status");
             status.rectTransform.GetWorldCorners(corners);
             Assert.That(screen.InverseTransformPoint(corners[1]).y - status.preferredHeight, Is.GreaterThan(max.y), "得点の表示に重なっている");
         }
 
         private static string Status()
         {
-            return Object.FindObjectsByType<Text>().Single(text => text.name == "Status").text;
+            return Object.FindObjectsByType<TMP_Text>().Single(text => text.name == "Status").text;
         }
 
         private static string[] Rows()
         {
-            return Object.FindAnyObjectByType<RunBoard>().GetComponentsInChildren<Text>().Single(text => text.name == "Points").text.Split('\n');
+            return Object.FindAnyObjectByType<RunBoard>().GetComponentsInChildren<TMP_Text>().Single(text => text.name == "Points").text.Split('\n');
         }
 
         private static IEnumerator Frames(int count)

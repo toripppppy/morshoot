@@ -1,6 +1,6 @@
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace Morshoot.Game
 {
@@ -17,7 +17,7 @@ namespace Morshoot.Game
 
         // 始まったときの色。途中で現れたものは、現れたときの色
         private readonly Dictionary<LineRenderer, Color> _lines = new();
-        private readonly Dictionary<Text, Color> _texts = new();
+        private readonly Dictionary<TMP_Text, Color> _texts = new();
         private Color _background;
         private float _normalSpeed;
         private float _age;
@@ -86,7 +86,7 @@ namespace Morshoot.Game
                 line.SetColor(Mix(_lines[line], flip));
             }
 
-            foreach (var text in FindObjectsByType<Text>())
+            foreach (var text in FindObjectsByType<TMP_Text>())
             {
                 _texts.TryAdd(text, text.color);
                 text.color = Mix(_texts[text], flip);

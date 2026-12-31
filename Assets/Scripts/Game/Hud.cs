@@ -1,5 +1,6 @@
 using System.Linq;
 using Morshoot.Core;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -19,8 +20,8 @@ namespace Morshoot.Game
         [SerializeField] private PlayerBody _player;
         [SerializeField] private ScoreKeeper _score;
         [SerializeField] private Tutorial _tutorial;
-        [SerializeField] private Text _status;
-        [SerializeField] private Text _message;
+        [SerializeField] private TMP_Text _status;
+        [SerializeField] private TMP_Text _message;
 
         // 結果の文字を読めるよう、残った敵や自機を暗く沈める幕
         [SerializeField] private Image _backdrop;
@@ -61,8 +62,11 @@ namespace Morshoot.Game
         private string Status()
         {
             return StageChoice.IsTutorial
-                ? $"TUTORIAL\n\n{_tutorial.Step} / {Tutorial.StepCount}"
-                : $"STAGE {_session.Stage + 1}\n{StageChoice.Mode.ToString().ToUpperInvariant()}\n\nSCORE\n{_score.Score.Points}\n\nCOMBO  {_score.Score.Combo}\nx{_score.Multiplier}\n\nLIFE  {_player.Life.Remaining}";
+                ? $"{Words.Get("title.tutorial")}\n\n{_tutorial.Step} / {Tutorial.StepCount}"
+                : $"{Words.Get("stage.name", _session.Stage + 1)}\n{Words.Of(StageChoice.Mode)}"
+                    + $"\n\n{Words.Get("hud.score")}\n{_score.Score.Points}"
+                    + $"\n\n{Words.Get("hud.combo")}  {_score.Score.Combo}\nx{_score.Multiplier}"
+                    + $"\n\n{Words.Get("hud.life")}  {_player.Life.Remaining}";
         }
 
         /// <summary>結果画面。誤りの多い文字を並べ、次に練習する文字が分かるようにする。</summary>
@@ -70,14 +74,14 @@ namespace Morshoot.Game
         {
             if (StageChoice.IsTutorial)
             {
-                return "<size=64>TUTORIAL CLEAR</size>\n\nYOU ARE READY FOR STAGE 1";
+                return $"<size=64>{Words.Get("result.tutorial_clear")}</size>\n\n{Words.Get("result.ready")}";
             }
 
             var accuracy = _score.Keying.AccuracyPercent is { } percent ? $"{percent}%" : "-";
             var mistakes = _score.Keying.Mistakes.Take(ShownMistakes).Select(mistake => $"{mistake.Letter}  {Notation(mistake.Letter)}x{mistake.Count}");
-            return $"<size=64>{(_session.IsCleared ? "STAGE CLEAR" : "GAME OVER")}</size>"
-                + $"\n\nSCORE  {_score.Score.Points}\nMAX COMBO  {_score.Score.MaxCombo}\nACCURACY  {accuracy}"
-                + $"\n\nMISTAKES\n{string.Join("\n", mistakes.DefaultIfEmpty("NONE"))}";
+            return $"<size=64>{Words.Get(_session.IsCleared ? "result.stage_clear" : "result.game_over")}</size>"
+                + $"\n\n{Words.Get("hud.score")}  {_score.Score.Points}\n{Words.Get("result.max_combo")}  {_score.Score.MaxCombo}\n{Words.Get("result.accuracy")}  {accuracy}"
+                + $"\n\n{Words.Get("result.mistakes")}\n{string.Join("\n", mistakes.DefaultIfEmpty(Words.Get("result.none")))}";
         }
     }
 }

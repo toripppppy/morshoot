@@ -70,6 +70,9 @@
   "Morshoot.Tests.CodedTargetTests.誤ると打った符号とそれまでに正しかった数を知らせる": 1,
   "Morshoot.Tests.FieldCameraTests.どの画面比でも領域がぴったり収まる": 4,
   "Morshoot.Tests.FieldCameraTests.シーンでは画面比が変わっても枠線の全体が映る": 1,
+  "Morshoot.Tests.FontTests.どの場面の文字も選んだフォントで出す": 2,
+  "Morshoot.Tests.FontTests.保存された文字はフォントの材質を正しく指す": 3,
+  "Morshoot.Tests.FontTests.英数字と記号とかなはすべてフォントに入っている": 1,
   "Morshoot.Tests.GameSessionTests.どの画面比でも揺れている間に領域の端が切れない": 4,
   "Morshoot.Tests.GameSessionTests.体力が尽きると終わり専用のボタンで最初からになる": 1,
   "Morshoot.Tests.GameSessionTests.再生中に変えた無敵の長さがすぐ効く": 1,
@@ -89,6 +92,10 @@
   "Morshoot.Tests.KeyingRecordTests.正確さは当てた打鍵の割合で標的がない1打は数えない": 1,
   "Morshoot.Tests.KeyingRecordTests.符号から文字に戻せる": 1,
   "Morshoot.Tests.KeyingRecordTests.誤入力は狙っていた文字ごとに数え多い順に並ぶ": 1,
+  "Morshoot.Tests.LanguageTests.どちらの言語でも文字がボタンと画面に収まり重ならない": 2,
+  "Morshoot.Tests.LanguageTests.タイトルのボタンでその場で切り替わり次の起動でも残る": 1,
+  "Morshoot.Tests.LanguageTests.ボタンで選んだときだけ保存する": 1,
+  "Morshoot.Tests.LanguageTests.選んでいなければOSの言語に合わせ訳がなければ英語になる": 3,
   "Morshoot.Tests.LetterStudyPlayTests.お手本のある敵は誤った場所を赤く見せ次を正しく打つとすぐ戻る": 1,
   "Morshoot.Tests.LetterStudyPlayTests.お手本のない敵は受け取った弾を並べ誤ると赤く見せてから戻す": 1,
   "Morshoot.Tests.LetterStudyPlayTests.ボスの文字も慣れていれば符号を消す": 1,
@@ -312,5 +319,10 @@
   "Morshoot.Tests.WordEnemyTests.どの文字からでも倒せて縮んだ文字には当たらず触れても被弾しない": 1,
   "Morshoot.Tests.WordEnemyTests.倒した文字は縮んで残り単語と一緒に下りる": 2,
   "Morshoot.Tests.WordEnemyTests.単語は素早く入り倍率の速さで下りて蛇行では揺れる": 1,
-  "Morshoot.Tests.WordEnemyTests.残したまま下へ抜けると縮んだ文字も一緒に消える": 1
+  "Morshoot.Tests.WordEnemyTests.残したまま下へ抜けると縮んだ文字も一緒に消える": 1,
+  "Morshoot.Tests.WordsTests.どの言語にもすべての訳があり差し込む場所の数が同じ": 1,
+  "Morshoot.Tests.WordsTests.どの言語の表も名前だけで読み込める": 1,
+  "Morshoot.Tests.WordsTests.コードと場面で使う言葉はすべて表にある": 1,
+  "Morshoot.Tests.WordsTests.言葉を引くと値が入りモードの名前も出る": 1,
+  "Morshoot.Tests.WordsTests.訳に使う文字はすべてフォントに入っている": 1
 }

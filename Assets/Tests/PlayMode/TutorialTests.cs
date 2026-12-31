@@ -4,6 +4,7 @@ using Morshoot.Core;
 using Morshoot.EditorTools;
 using Morshoot.Game;
 using NUnit.Framework;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -231,7 +232,7 @@ namespace Morshoot.Tests
             yield return MoveUnder();
             yield return Frames(3);
 
-            var guide = Object.FindObjectsByType<Text>().Single(text => text.name == "Guide");
+            var guide = Object.FindObjectsByType<TMP_Text>().Single(text => text.name == "Guide");
             var corners = new Vector3[4];
             guide.rectTransform.GetWorldCorners(corners);
             var bottom = ToField(canvas, corners[0]);
@@ -276,7 +277,7 @@ namespace Morshoot.Tests
 
         private static string ShownText()
         {
-            return string.Join("\n", Object.FindObjectsByType<Text>().Select(text => text.text));
+            return string.Join("\n", Object.FindObjectsByType<TMP_Text>().Select(text => text.text));
         }
 
         private static string[] Labels()

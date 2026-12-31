@@ -1,6 +1,6 @@
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace Morshoot.Game
 {
@@ -22,14 +22,14 @@ namespace Morshoot.Game
         [SerializeField] private GameSession _session;
 
         // 複製のもと。いつもは隠しておく
-        [SerializeField] private Text _template;
+        [SerializeField] private TMP_Text _template;
 
-        private readonly List<(Text Text, Vector3 From, float Start)> _shown = new();
+        private readonly List<(TMP_Text Text, Vector3 From, float Start)> _shown = new();
 
         public bool IsShowing => _shown.Count > 0;
 
-        /// <summary>戦場の上の位置に、得点を出す。0点なら出さない。</summary>
-        public void Show(Vector3 position, long points, string title = "WORD BONUS")
+        /// <summary>戦場の上の位置に、得点を出す。titleKey は、上に添える言葉の名前。0点なら出さない。</summary>
+        public void Show(Vector3 position, long points, string titleKey = "bonus.word")
         {
             if (points <= 0)
             {
@@ -38,7 +38,7 @@ namespace Morshoot.Game
 
             var text = Instantiate(_template, _template.transform.parent);
             text.name = "Word Bonus";
-            text.text = $"{title}\n+{points}";
+            text.text = $"{Words.Get(titleKey)}\n+{points}";
             text.gameObject.SetActive(true);
 
             // 端の壁でも、文字が枠からはみ出さないようにする
@@ -64,7 +64,7 @@ namespace Morshoot.Game
             }
         }
 
-        private void Place((Text Text, Vector3 From, float Start) shown)
+        private void Place((TMP_Text Text, Vector3 From, float Start) shown)
         {
             var progress = (Time.time - shown.Start) / _tuning.WordBonusTime;
             var unit = FieldCamera.SizeOnCanvas(Vector2.one, _camera, _canvas).y;

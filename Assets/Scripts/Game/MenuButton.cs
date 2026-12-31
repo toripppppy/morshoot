@@ -1,4 +1,5 @@
 using System;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -14,7 +15,7 @@ namespace Morshoot.Game
 
         private static readonly Color _lockedColor = new(0.55f, 0.55f, 0.55f);
 
-        [SerializeField] private Text _label;
+        [SerializeField] private TMP_Text _label;
 
         // 枠の内側を塗る面。縁を残すことで、枠に見せる
         [SerializeField] private RectTransform _inside;

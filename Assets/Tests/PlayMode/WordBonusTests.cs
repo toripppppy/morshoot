@@ -4,10 +4,10 @@ using Morshoot.Core;
 using Morshoot.EditorTools;
 using Morshoot.Game;
 using NUnit.Framework;
+using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
-using UnityEngine.UI;
 
 namespace Morshoot.Tests
 {
@@ -152,7 +152,7 @@ namespace Morshoot.Tests
             StageChoice.ChosenMode = GameMode.Learn;
             yield return Open("0 TE boss");
             var parts = _spawner.Enemies.ToArray();
-            var yellow = Object.FindObjectsByType<Text>(FindObjectsInactive.Include).Single(text => text.name == "Word Bonus Template").color;
+            var yellow = Object.FindObjectsByType<TMP_Text>(FindObjectsInactive.Include).Single(text => text.name == "Word Bonus Template").color;
             yield return Shoot(parts[0]);
             yield return Shoot(parts[1]);
             Assert.That(_score.Score.Points, Is.EqualTo(200 + 400));
@@ -170,9 +170,9 @@ namespace Morshoot.Tests
             Assert.That(Bonus(), Is.Null, "結果の文字に重なる");
         }
 
-        private static Text Bonus()
+        private static TMP_Text Bonus()
         {
-            return Object.FindObjectsByType<Text>().SingleOrDefault(text => text.name == "Word Bonus");
+            return Object.FindObjectsByType<TMP_Text>().SingleOrDefault(text => text.name == "Word Bonus");
         }
 
         /// <summary>出ている文字の、戦場の上での範囲</summary>

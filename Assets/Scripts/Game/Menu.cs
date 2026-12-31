@@ -1,5 +1,6 @@
 using System.Linq;
 using Morshoot.Core;
+using TMPro;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -26,6 +27,7 @@ namespace Morshoot.Game
         [SerializeField] private GameObject _logo;
         [SerializeField] private MenuButton _start;
         [SerializeField] private MenuButton _toTutorial;
+        [SerializeField] private MenuButton _language;
 
         [Header("難易度選択")]
         [SerializeField] private GameObject _modes;
@@ -35,7 +37,7 @@ namespace Morshoot.Game
 
         [Header("ステージ選択")]
         [SerializeField] private GameObject _selection;
-        [SerializeField] private Text _modeName;
+        [SerializeField] private TMP_Text _modeName;
         [Tooltip("STAGE 1 から順に並べる")]
         [SerializeField] private MenuButton[] _stageButtons;
         [SerializeField] private StageInfo _info;
@@ -85,6 +87,7 @@ namespace Morshoot.Game
             StageChoice.Index = Mathf.Max(0, StageChoice.Index);
             _start.Chosen += () => Show(Screen.Modes);
             _toTutorial.Chosen += () => Play(StageChoice.Tutorial);
+            _language.Chosen += Words.SwitchLanguage;
             _toTitle.Chosen += () => Show(Screen.Title);
             _toModes.Chosen += () => Show(Screen.Modes);
             for (var i = 0; i < _modeButtons.Length; i++)
@@ -188,12 +191,12 @@ namespace Morshoot.Game
         private void ShowStages()
         {
             var mode = StageChoice.Mode;
-            _modeName.text = mode.ToString().ToUpperInvariant();
+            _modeName.text = Words.Of(mode);
             for (var i = 0; i < _stageButtons.Length; i++)
             {
                 var isLocked = !RecordStore.Records.IsOpen(mode, i);
                 _stageButtons[i].IsLocked = isLocked;
-                _stageButtons[i].Label = $"STAGE {i + 1}{(isLocked ? "\n<size=28>LOCKED</size>" : "")}";
+                _stageButtons[i].Label = Words.Get("stage.name", i + 1) + (isLocked ? $"\n<size=28>{Words.Get("stage.locked")}</size>" : "");
             }
 
             var index = StageChoice.Index;

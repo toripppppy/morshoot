@@ -3,6 +3,7 @@ using System.Linq;
 using Morshoot.Core;
 using Morshoot.Game;
 using NUnit.Framework;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -219,7 +220,7 @@ namespace Morshoot.Tests
 
             var screen = AreaOf((RectTransform)canvas.transform);
             var table = AreaOf((RectTransform)Object.FindAnyObjectByType<CodeTable>().transform);
-            var message = Object.FindObjectsByType<Text>().Single(text => text.text.Contains("STAGE CLEAR"));
+            var message = Object.FindObjectsByType<TMP_Text>().Single(text => text.text.Contains("STAGE CLEAR"));
             Assert.That(message.preferredHeight, Is.LessThanOrEqualTo(message.rectTransform.rect.height));
             var buttons = Object.FindObjectsByType<MenuButton>().Select(button => (button.Label, Area: AreaOf((RectTransform)button.transform))).ToArray();
             Assert.That(buttons.Length, Is.EqualTo(3));
@@ -255,7 +256,7 @@ namespace Morshoot.Tests
             Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("Game"));
             Assert.That(StageChoice.Index, Is.EqualTo(index));
             Assert.That(Object.FindAnyObjectByType<GameSession>().IsOver, Is.False);
-            Assert.That(Object.FindObjectsByType<Text>().Any(text => text.text.StartsWith($"STAGE {index + 1}\n")), Is.True);
+            Assert.That(Object.FindObjectsByType<TMP_Text>().Any(text => text.text.StartsWith($"STAGE {index + 1}\n")), Is.True);
         }
 
         private static void AssertSelecting(int number)
