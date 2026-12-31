@@ -154,6 +154,7 @@ MonoBehaviour:
   _spawner: {fileID: 1743099104}
   _player: {fileID: 1842892855329611722}
   _guide: {fileID: 1670590384}
+  _buddy: {fileID: 216659869}
   _symbolPrefab: {fileID: 8326137890017527875, guid: 93a77bcbbac634e83be0a16b604f203d, type: 3}
   _diagram: {fileID: 1979481404}
 --- !u!4 &100932464
@@ -365,6 +366,109 @@ MonoBehaviour:
   references:
     version: 2
     RefIds: []
+--- !u!1 &216659868
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 216659872}
+  - component: {fileID: 216659871}
+  - component: {fileID: 216659870}
+  - component: {fileID: 216659869}
+  m_Layer: 5
+  m_Name: Buddy
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &216659869
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 216659868}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8ce6aa758c8e146b9b537d1bc6936296, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Morshoot.Game::Morshoot.Game.Buddy
+  _tuning: {fileID: 11400000, guid: 4824415b8ac834a8e9e526eeeff3b457, type: 2}
+  _session: {fileID: 1788503682}
+  _key: {fileID: 1842892855329611723}
+  _gun: {fileID: 1842892855329611720}
+  _open: {fileID: 21300000, guid: cb45019b47df34ede92cad90a21c39bd, type: 3}
+  _breathe: {fileID: 21300000, guid: eecb63abaa7bd43fd93c16f0952e0a62, type: 3}
+  _closed: {fileID: 21300000, guid: 3c3ffb5ef0af841b9b9a5444989d2609, type: 3}
+  _press: {fileID: 21300000, guid: 2ab83f3ae0b7140799eb9e44c4f8de5f, type: 3}
+  _hold: {fileID: 21300000, guid: cedca31ed8fa548f29938d6e7418b94f, type: 3}
+  _look: {fileID: 21300000, guid: 28dd5d4bb75d84b07807198124c7abb6, type: 3}
+  _call: {fileID: 21300000, guid: 9eafda9576fd74cc88ae883bf3271d4d, type: 3}
+  _happy: {fileID: 21300000, guid: be750bcb60b634cb8b560f20fd006b58, type: 3}
+  _jump: {fileID: 21300000, guid: 3559750f94d1a41d2af87a53a5dca1d4, type: 3}
+  _oops: {fileID: 21300000, guid: b3a9197a619e649babe3029eb514b919, type: 3}
+--- !u!114 &216659870
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 216659868}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: cb45019b47df34ede92cad90a21c39bd, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &216659871
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 216659868}
+  m_CullTransparentMesh: 1
+--- !u!224 &216659872
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 216659868}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 4, y: 4, z: 4}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1795329336}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 310, y: 505}
+  m_SizeDelta: {x: 32, y: 32}
+  m_Pivot: {x: 0.5, y: 1}
 --- !u!1 &257676481
 GameObject:
   m_ObjectHideFlags: 0
@@ -2698,7 +2802,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 505}
-  m_SizeDelta: {x: 770, y: 120}
+  m_SizeDelta: {x: 610, y: 120}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &1670590384
 MonoBehaviour:
@@ -3031,6 +3135,7 @@ RectTransform:
   m_Children:
   - {fileID: 257676482}
   - {fileID: 1670590383}
+  - {fileID: 216659872}
   - {fileID: 749431424}
   - {fileID: 765832064}
   - {fileID: 673490814}
@@ -3560,6 +3665,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4634303096211590454, guid: 893dab525b25b47c281ef88a38f65952, type: 3}
   m_PrefabInstance: {fileID: 1842892855329611719}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1842892855329611723 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5011035057234785608, guid: 893dab525b25b47c281ef88a38f65952, type: 3}
+  m_PrefabInstance: {fileID: 1842892855329611719}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7d85dd330d45747949d031a656092589, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Morshoot.Game::Morshoot.Game.KeyInput
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
