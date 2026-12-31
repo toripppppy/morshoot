@@ -29,7 +29,7 @@ namespace Morshoot.Game
                 AddShipLine(points);
             }
 
-            _circle = AddLine("Hit Circle");
+            _circle = _ship[0].AddChildLine("Hit Circle");
             _circle.loop = true;
             _circle.startWidth = _circle.endWidth = LineWidth;
             _circle.SetShape(LineShapes.Circle());
@@ -74,19 +74,10 @@ namespace Morshoot.Game
         private void AddShipLine(Vector3[] points)
         {
             // 最初の1本は、プレハブに置いてある線を使う
-            var line = _ship.Count == 0 ? GetComponent<LineRenderer>() : AddLine("Ship Line");
+            var line = _ship.Count == 0 ? GetComponent<LineRenderer>() : _ship[0].AddChildLine("Ship Line");
             line.startWidth = line.endWidth = LineWidth;
             line.SetShape(points);
             _ship.Add(line);
-        }
-
-        private LineRenderer AddLine(string label)
-        {
-            var line = new GameObject(label).AddComponent<LineRenderer>();
-            line.transform.SetParent(transform, false);
-            line.sharedMaterial = GetComponent<LineRenderer>().sharedMaterial;
-            line.useWorldSpace = false;
-            return line;
         }
 
         /// <summary>線の外側の端を、当たり判定の端に合わせる。</summary>

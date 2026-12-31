@@ -28,6 +28,16 @@ namespace Morshoot.Game
                 : LineShapes.Symbol(symbol)[1].x * 2 * scale;
         }
 
+        /// <summary>同じ材質の線を、like の子に足す。子から見た位置で描く。</summary>
+        public static LineRenderer AddChildLine(this LineRenderer like, string label)
+        {
+            var line = new GameObject(label).AddComponent<LineRenderer>();
+            line.transform.SetParent(like.transform, false);
+            line.sharedMaterial = like.sharedMaterial;
+            line.useWorldSpace = false;
+            return line;
+        }
+
         public static void SetShape(this LineRenderer line, Vector3[] points)
         {
             line.positionCount = points.Length;

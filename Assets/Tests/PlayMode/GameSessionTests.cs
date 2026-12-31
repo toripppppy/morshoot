@@ -196,7 +196,7 @@ namespace Morshoot.Tests
         {
             yield return LoadGame();
             yield return null;
-            var ship = _player.GetComponentsInChildren<LineRenderer>().Where(line => line.name != "Hit Circle" && line.GetComponentInParent<KeyedCodeView>() == null).ToArray();
+            var ship = _player.GetComponentsInChildren<LineRenderer>().Where(line => line.name != "Hit Circle" && line.name != "Muzzle Spark" && line.GetComponentInParent<KeyedCodeView>() == null).ToArray();
             Assert.That(ship.Length, Is.EqualTo(LineShapes.Ship().Length));
             foreach (var line in ship)
             {

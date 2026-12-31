@@ -16,6 +16,7 @@ GameObject:
   - component: {fileID: 7967988498684604296}
   - component: {fileID: 5011035057234785608}
   - component: {fileID: 2938519725557033938}
+  - component: {fileID: 996570527862126864}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -330,6 +331,19 @@ MonoBehaviour:
   _tuning: {fileID: 11400000, guid: 4824415b8ac834a8e9e526eeeff3b457, type: 2}
   _spawner: {fileID: 0}
   _shots: {fileID: 0}
+--- !u!114 &996570527862126864
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 514064323265095205}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd6ef5d6d54a6438380dff013bb27359, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Morshoot.Game::Morshoot.Game.MuzzleSpark
+  _tuning: {fileID: 11400000, guid: 4824415b8ac834a8e9e526eeeff3b457, type: 2}
 --- !u!1 &8462995644393622064
 GameObject:
   m_ObjectHideFlags: 0

@@ -211,6 +211,8 @@
   "Morshoot.Tests.MorseScoreTests.打てない指定は断る": 9,
   "Morshoot.Tests.MorseScoreTests.誤打の確率に応じて長短が入れ替わり押す長さもそれに合う": 1,
   "Morshoot.Tests.MorseScoreTests.長短と間隔が国際モールス符号の比率になる": 1,
+  "Morshoot.Tests.MuzzleSparkTests.短点を撃つと丸と弾の通り道を避けて火花が散りすぐ消える": 1,
+  "Morshoot.Tests.MuzzleSparkTests.長点を伸ばしている間は散り続け離すと消える": 1,
   "Morshoot.Tests.PerfectTests.ボスの全段階の文字を数えボーナスは最後に全部の打数で1回だけ入る": 1,
   "Morshoot.Tests.PerfectTests.一点五倍のころの記録は解禁とLEARNの得点だけを残す": 1,
   "Morshoot.Tests.PerfectTests.倒し残しか誤入力があれば獲得にならない": 1,

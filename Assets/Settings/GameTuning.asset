@@ -34,6 +34,8 @@ MonoBehaviour:
   _entranceDistance: 1
   _weaveWidth: 1
   _weavePeriod: 4
+  _sparkTime: 0.12
+  _sparkReach: 0.18
   _shatterTime: 0.7
   _shatterDistance: 2
   _shrinkTime: 0.15
