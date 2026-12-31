@@ -1,5 +1,6 @@
 using System.Linq;
 using Morshoot.Core;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -19,8 +20,8 @@ namespace Morshoot.Game
         [SerializeField] private PlayerBody _player;
         [SerializeField] private ScoreKeeper _score;
         [SerializeField] private Tutorial _tutorial;
-        [SerializeField] private Text _status;
-        [SerializeField] private Text _message;
+        [SerializeField] private TMP_Text _status;
+        [SerializeField] private TMP_Text _message;
 
         // 結果の文字を読めるよう、残った敵や自機を暗く沈める幕
         [SerializeField] private Image _backdrop;

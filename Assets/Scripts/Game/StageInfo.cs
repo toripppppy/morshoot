@@ -1,7 +1,7 @@
 using System.Linq;
 using Morshoot.Core;
+using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace Morshoot.Game
 {
@@ -9,13 +9,13 @@ namespace Morshoot.Game
     public sealed class StageInfo : MonoBehaviour
     {
         [SerializeField] private StageList _stages;
-        [SerializeField] private Text _name;
+        [SerializeField] private TMP_Text _name;
 
         // スコア表の列。数字の桁が揃うよう、得点とクリアの印を分ける
-        [SerializeField] private Text _points;
-        [SerializeField] private Text _marks;
+        [SerializeField] private TMP_Text _points;
+        [SerializeField] private TMP_Text _marks;
 
-        [SerializeField] private Text _letters;
+        [SerializeField] private TMP_Text _letters;
 
         [Tooltip("そのステージで初めて出る文字の色")]
         [SerializeField] private Color _newLetter = new(1, 0.85f, 0);

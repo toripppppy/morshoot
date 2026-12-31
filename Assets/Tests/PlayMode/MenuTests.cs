@@ -3,6 +3,7 @@ using System.Linq;
 using Morshoot.Core;
 using Morshoot.Game;
 using NUnit.Framework;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -344,7 +345,7 @@ namespace Morshoot.Tests
             {
                 button.Select();
                 yield return Frames(2);
-                foreach (var text in Object.FindAnyObjectByType<StageInfo>().GetComponentsInChildren<UnityEngine.UI.Text>())
+                foreach (var text in Object.FindAnyObjectByType<StageInfo>().GetComponentsInChildren<TMP_Text>())
                 {
                     text.rectTransform.GetWorldCorners(corners);
                     Assert.That(corners[0].x >= Screen.width / 2f && corners[0].y >= 0 && corners[2].x <= Screen.width && corners[2].y <= Screen.height, Is.True, $"{button.Label} の {text.name}");
@@ -356,17 +357,17 @@ namespace Morshoot.Tests
         private static (float Frame, float Label) Brightness(string stage)
         {
             var button = Object.FindObjectsByType<MenuButton>().Single(button => button.Label.Split('\n')[0] == stage);
-            return (button.GetComponent<UnityEngine.UI.Image>().color.grayscale, button.GetComponentInChildren<UnityEngine.UI.Text>().color.grayscale);
+            return (button.GetComponent<UnityEngine.UI.Image>().color.grayscale, button.GetComponentInChildren<TMP_Text>().color.grayscale);
         }
 
         private static string Shown()
         {
-            return string.Join("\n", Object.FindObjectsByType<UnityEngine.UI.Text>().Select(text => text.text));
+            return string.Join("\n", Object.FindObjectsByType<TMP_Text>().Select(text => text.text));
         }
 
         private static string TextOf(string objectName)
         {
-            return Object.FindAnyObjectByType<StageInfo>().GetComponentsInChildren<UnityEngine.UI.Text>().Single(text => text.name == objectName).text;
+            return Object.FindAnyObjectByType<StageInfo>().GetComponentsInChildren<TMP_Text>().Single(text => text.name == objectName).text;
         }
 
         private static string Selected()
@@ -390,7 +391,7 @@ namespace Morshoot.Tests
             yield return Frames(3);
             Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("Game"));
             Assert.That(StageChoice.Index, Is.EqualTo(number - 1));
-            Assert.That(Object.FindObjectsByType<UnityEngine.UI.Text>().Any(text => text.text.StartsWith($"STAGE {number}\n")), Is.True);
+            Assert.That(Object.FindObjectsByType<TMP_Text>().Any(text => text.text.StartsWith($"STAGE {number}\n")), Is.True);
         }
 
         private static IEnumerator Frames(int count)

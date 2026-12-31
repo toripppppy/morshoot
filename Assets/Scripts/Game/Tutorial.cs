@@ -2,8 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Morshoot.Core;
+using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace Morshoot.Game
 {
@@ -32,7 +32,7 @@ namespace Morshoot.Game
         [SerializeField] private GameSession _session;
         [SerializeField] private EnemySpawner _spawner;
         [SerializeField] private Transform _player;
-        [SerializeField] private Text _guide;
+        [SerializeField] private TMP_Text _guide;
         [SerializeField] private LineRenderer _symbolPrefab;
 
         // 案内に添える、符号の図を置く場所

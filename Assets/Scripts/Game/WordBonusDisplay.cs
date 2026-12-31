@@ -1,6 +1,6 @@
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace Morshoot.Game
 {
@@ -22,9 +22,9 @@ namespace Morshoot.Game
         [SerializeField] private GameSession _session;
 
         // 複製のもと。いつもは隠しておく
-        [SerializeField] private Text _template;
+        [SerializeField] private TMP_Text _template;
 
-        private readonly List<(Text Text, Vector3 From, float Start)> _shown = new();
+        private readonly List<(TMP_Text Text, Vector3 From, float Start)> _shown = new();
 
         public bool IsShowing => _shown.Count > 0;
 
@@ -64,7 +64,7 @@ namespace Morshoot.Game
             }
         }
 
-        private void Place((Text Text, Vector3 From, float Start) shown)
+        private void Place((TMP_Text Text, Vector3 From, float Start) shown)
         {
             var progress = (Time.time - shown.Start) / _tuning.WordBonusTime;
             var unit = FieldCamera.SizeOnCanvas(Vector2.one, _camera, _canvas).y;

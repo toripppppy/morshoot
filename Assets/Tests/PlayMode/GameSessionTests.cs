@@ -4,6 +4,7 @@ using System.Reflection;
 using Morshoot.Core;
 using Morshoot.Game;
 using NUnit.Framework;
+using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -76,7 +77,7 @@ namespace Morshoot.Tests
             yield return LoadGame();
             var camera = Camera.main;
             var home = camera.transform.position;
-            var status = Object.FindObjectsByType<Text>().Single(text => text.name == "Status").transform;
+            var status = Object.FindObjectsByType<TMP_Text>().Single(text => text.name == "Status").transform;
             var statusAt = status.position;
             yield return null;
             Assert.That(camera.transform.position, Is.EqualTo(home), "被弾する前から揺れている");
@@ -386,7 +387,7 @@ namespace Morshoot.Tests
 
             var canvas = (RectTransform)backdrop.canvas.transform;
             Assert.That(backdrop.rectTransform.rect.size, Is.EqualTo(canvas.rect.size), "画面の全体を覆っていない");
-            foreach (var text in Object.FindObjectsByType<Text>())
+            foreach (var text in Object.FindObjectsByType<TMP_Text>())
             {
                 var top = text.transform;
                 while (top.parent != backdrop.transform.parent)
@@ -441,7 +442,7 @@ namespace Morshoot.Tests
 
             yield return null;
             yield return null;
-            var message = Object.FindObjectsByType<Text>().Single(text => text.text.Contains("STAGE CLEAR"));
+            var message = Object.FindObjectsByType<TMP_Text>().Single(text => text.text.Contains("STAGE CLEAR"));
             Assert.That(message.text, Does.Contain("O  ---  x100"));
             Assert.That(message.text, Does.Not.Contain("D  -..  x100"), "9文字目まで出ている");
             Assert.That(message.preferredHeight, Is.LessThanOrEqualTo(message.rectTransform.rect.height));
@@ -464,12 +465,12 @@ namespace Morshoot.Tests
 
         private static string ResultText()
         {
-            return Object.FindObjectsByType<Text>().Single(text => text.text.Contains("ACCURACY")).text;
+            return Object.FindObjectsByType<TMP_Text>().Single(text => text.text.Contains("ACCURACY")).text;
         }
 
         private static string ShownText()
         {
-            return string.Join("\n", Object.FindObjectsByType<Text>().Select(text => text.text));
+            return string.Join("\n", Object.FindObjectsByType<TMP_Text>().Select(text => text.text));
         }
 
         private IEnumerator LoadGame()

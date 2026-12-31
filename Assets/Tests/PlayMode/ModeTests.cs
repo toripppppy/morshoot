@@ -3,10 +3,10 @@ using System.Linq;
 using Morshoot.Core;
 using Morshoot.Game;
 using NUnit.Framework;
+using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
-using UnityEngine.UI;
 
 namespace Morshoot.Tests
 {
@@ -108,7 +108,7 @@ namespace Morshoot.Tests
 
         private static string[] Texts()
         {
-            return Object.FindObjectsByType<Text>().Select(text => text.text).ToArray();
+            return Object.FindObjectsByType<TMP_Text>().Select(text => text.text).ToArray();
         }
 
         private static bool[] Shown(Enemy enemy)

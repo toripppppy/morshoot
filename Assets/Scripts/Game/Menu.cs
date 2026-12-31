@@ -1,5 +1,6 @@
 using System.Linq;
 using Morshoot.Core;
+using TMPro;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -35,7 +36,7 @@ namespace Morshoot.Game
 
         [Header("ステージ選択")]
         [SerializeField] private GameObject _selection;
-        [SerializeField] private Text _modeName;
+        [SerializeField] private TMP_Text _modeName;
         [Tooltip("STAGE 1 から順に並べる")]
         [SerializeField] private MenuButton[] _stageButtons;
         [SerializeField] private StageInfo _info;

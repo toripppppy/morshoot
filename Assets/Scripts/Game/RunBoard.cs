@@ -1,6 +1,6 @@
 using System.Linq;
+using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace Morshoot.Game
 {
@@ -15,8 +15,8 @@ namespace Morshoot.Game
         [SerializeField] private GameTuning _tuning;
         [SerializeField] private Camera _camera;
         [SerializeField] private StageList _stages;
-        [SerializeField] private Text _numbers;
-        [SerializeField] private Text _points;
+        [SerializeField] private TMP_Text _numbers;
+        [SerializeField] private TMP_Text _points;
 
         private RectTransform _canvas;
 

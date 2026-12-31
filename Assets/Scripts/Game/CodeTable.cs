@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
 using Morshoot.Core;
+using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace Morshoot.Game
 {
@@ -23,9 +23,9 @@ namespace Morshoot.Game
         [SerializeField] private Camera _camera;
 
         // 並べる文字の見本。複製して使う
-        [SerializeField] private Text _cell;
+        [SerializeField] private TMP_Text _cell;
 
-        private readonly List<(Text Letter, Text Code)> _cells = new();
+        private readonly List<(TMP_Text Letter, TMP_Text Code)> _cells = new();
         private RectTransform _rect;
         private RectTransform _canvas;
         private Vector2 _arrangedFor;
@@ -97,7 +97,7 @@ namespace Morshoot.Game
             return Mathf.CeilToInt((float)_cells.Count / columns);
         }
 
-        private Text AddText(string shown)
+        private TMP_Text AddText(string shown)
         {
             var text = Instantiate(_cell, transform);
             text.text = shown;
@@ -105,7 +105,7 @@ namespace Morshoot.Game
             return text;
         }
 
-        private static void Place(Text text, Vector2 corner, float scale)
+        private static void Place(TMP_Text text, Vector2 corner, float scale)
         {
             text.rectTransform.anchoredPosition = corner;
             text.rectTransform.localScale = Vector3.one * scale;

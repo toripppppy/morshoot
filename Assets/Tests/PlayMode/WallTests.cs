@@ -4,10 +4,10 @@ using Morshoot.Core;
 using Morshoot.EditorTools;
 using Morshoot.Game;
 using NUnit.Framework;
+using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
-using UnityEngine.UI;
 
 namespace Morshoot.Tests
 {
@@ -72,7 +72,7 @@ namespace Morshoot.Tests
             yield return Until(() => wall == null);
             yield return null;
             Assert.That(Object.FindAnyObjectByType<CrumbleEffect>(), Is.Not.Null, "崩れていない");
-            Assert.That(Object.FindObjectsByType<Text>().Single(text => text.name == "Word Bonus").text, Is.EqualTo("WALL BREAK\n+600"));
+            Assert.That(Object.FindObjectsByType<TMP_Text>().Single(text => text.name == "Word Bonus").text, Is.EqualTo("WALL BREAK\n+600"));
             Assert.That(_spawner.Enemies, Is.Empty);
             yield return Until(() => Object.FindAnyObjectByType<CrumbleEffect>() == null);
         }
