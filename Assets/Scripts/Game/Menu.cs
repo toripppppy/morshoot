@@ -9,7 +9,7 @@ using UnityEngine.UI;
 
 namespace Morshoot.Game
 {
-    /// <summary>タイトル、難易度選択、ステージ選択。3つの画面を切り替え、選んだモードとステージのゲームを始める。</summary>
+    /// <summary>タイトル、設定、難易度選択、ステージ選択。画面を切り替え、選んだモードとステージのゲームを始める。</summary>
     [AutoStaticsCleanup]
     public sealed partial class Menu : MonoBehaviour
     {
@@ -27,7 +27,12 @@ namespace Morshoot.Game
         [SerializeField] private GameObject _logo;
         [SerializeField] private MenuButton _start;
         [SerializeField] private MenuButton _toTutorial;
+        [SerializeField] private MenuButton _toSettings;
+
+        [Header("設定")]
+        [SerializeField] private GameObject _settings;
         [SerializeField] private MenuButton _language;
+        [SerializeField] private MenuButton _closeSettings;
 
         [Header("難易度選択")]
         [SerializeField] private GameObject _modes;
@@ -48,6 +53,7 @@ namespace Morshoot.Game
         private enum Screen
         {
             Title,
+            Settings,
             Modes,
             Selection,
         }
@@ -88,7 +94,9 @@ namespace Morshoot.Game
             _start.Chosen += () => Show(Screen.Modes);
             _toTutorial.Chosen += () => Play(StageChoice.Tutorial);
             _toTutorial.Sound = Sound.MenuStart;
+            _toSettings.Chosen += () => Show(Screen.Settings);
             _language.Chosen += Words.SwitchLanguage;
+            _closeSettings.Chosen += CloseSettings;
             _toTitle.Chosen += () => Show(Screen.Title);
             _toModes.Chosen += () => Show(Screen.Modes);
             for (var i = 0; i < _modeButtons.Length; i++)
@@ -172,13 +180,19 @@ namespace Morshoot.Game
         private void Show(Screen screen)
         {
             _title.SetActive(screen == Screen.Title);
-            _logo.SetActive(screen == Screen.Title);
+
+            // 設定は、題名の手前に重ねて開く
+            _logo.SetActive(screen is Screen.Title or Screen.Settings);
+            _settings.SetActive(screen == Screen.Settings);
             _modes.SetActive(screen == Screen.Modes);
             _selection.SetActive(screen == Screen.Selection);
             switch (screen)
             {
                 case Screen.Title:
                     _start.Select();
+                    break;
+                case Screen.Settings:
+                    _language.Select();
                     break;
                 case Screen.Modes:
                     _modeButtons[(int)(StageChoice.ChosenMode ?? GameMode.Learn)].Select();
@@ -187,6 +201,12 @@ namespace Morshoot.Game
                     ShowStages();
                     break;
             }
+        }
+
+        private void CloseSettings()
+        {
+            Show(Screen.Title);
+            _toSettings.Select();
         }
 
         /// <summary>最後に選んだステージを選んだ状態にする。このモードで未解禁なら、解禁した中で一番先のステージにする。</summary>
@@ -219,6 +239,10 @@ namespace Morshoot.Game
             else if (_modes.activeSelf)
             {
                 Show(Screen.Title);
+            }
+            else if (_settings.activeSelf)
+            {
+                CloseSettings();
             }
         }
     }

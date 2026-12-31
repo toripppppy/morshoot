@@ -72,12 +72,13 @@ namespace Morshoot.Game
         private void Update()
         {
             // 再生中に数値を調整できるよう、毎フレーム読み直す
-            _music.volume = _tuning.MusicVolume;
+            _music.volume = _tuning.MusicVolume * VolumeStore.Rate(VolumeKind.Music);
         }
 
         private void PlayEffect(Sound sound)
         {
-            _effects.PlayOneShot(ClipOf(sound), _tuning.EffectVolume);
+            _effects.volume = _tuning.EffectVolume * VolumeStore.Rate(VolumeKind.Effects);
+            _effects.PlayOneShot(ClipOf(sound));
             Played?.Invoke(sound);
         }
 
@@ -115,7 +116,7 @@ namespace Morshoot.Game
             _music.clip = clip;
             if (clip != null)
             {
-                _music.volume = _tuning.MusicVolume;
+                _music.volume = _tuning.MusicVolume * VolumeStore.Rate(VolumeKind.Music);
                 _music.Play();
             }
         }

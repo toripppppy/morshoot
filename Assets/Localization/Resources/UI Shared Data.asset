@@ -207,6 +207,26 @@ MonoBehaviour:
     m_Flags: 0
     m_Metadata:
       m_Items: []
+  - m_Id: 89284359032832
+    m_Key: settings.title
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 89286447796224
+    m_Key: settings.effects
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 89287529926656
+    m_Key: settings.music
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 89288469450752
+    m_Key: settings.close
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   references:

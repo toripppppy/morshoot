@@ -40,7 +40,7 @@ namespace Morshoot.Tests
             Assert.That(SceneUtility.GetScenePathByBuildIndex(0), Is.EqualTo("Assets/Scenes/Menu.unity"));
             Assert.That(SceneUtility.GetScenePathByBuildIndex(1), Is.EqualTo("Assets/Scenes/Game.unity"));
             yield return OpenMenu();
-            Assert.That(Labels(), Is.EquivalentTo(new[] { "START", "TUTORIAL", "LANGUAGE: ENGLISH" }));
+            Assert.That(Labels(), Is.EquivalentTo(new[] { "START", "TUTORIAL", "SETTINGS" }));
 
             // 題名は、画面の中に線の文字で並ぶ
             var logo = Object.FindAnyObjectByType<LineWord>();
@@ -160,7 +160,7 @@ namespace Morshoot.Tests
             Assert.That(Selected(), Is.EqualTo("STAGE 4"));
             yield return Click(ButtonOf("MODE SELECT").transform.position);
             yield return Click(ButtonOf("TITLE").transform.position);
-            Assert.That(Labels(), Is.EquivalentTo(new[] { "START", "TUTORIAL", "LANGUAGE: ENGLISH" }));
+            Assert.That(Labels(), Is.EquivalentTo(new[] { "START", "TUTORIAL", "SETTINGS" }));
 
             yield return Click(ButtonOf("START").transform.position);
             yield return Click(ButtonOf("LEARN").transform.position);

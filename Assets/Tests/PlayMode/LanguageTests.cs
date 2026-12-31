@@ -41,11 +41,13 @@ namespace Morshoot.Tests
         }
 
         [UnityTest]
-        public IEnumerator タイトルのボタンでその場で切り替わり次の起動でも残る()
+        public IEnumerator 設定画面のボタンでその場で切り替わり次の起動でも残る()
         {
             yield return Open("Menu");
             yield return Tap(_keyboard.downArrowKey);
             yield return Tap(_keyboard.downArrowKey);
+            Assert.That(Selected(), Is.EqualTo("SETTINGS"));
+            yield return Tap(_keyboard.enterKey);
             Assert.That(Selected(), Is.EqualTo("LANGUAGE: ENGLISH"));
             yield return Tap(_keyboard.enterKey);
             Assert.That(Selected(), Is.EqualTo("LANGUAGE: 日本語"));
@@ -60,6 +62,8 @@ namespace Morshoot.Tests
             yield return Tap(_keyboard.escapeKey);
             yield return Tap(_keyboard.downArrowKey);
             yield return Tap(_keyboard.downArrowKey);
+            yield return Tap(_keyboard.enterKey);
+            Assert.That(Selected(), Is.EqualTo("LANGUAGE: 日本語"));
             yield return Tap(_keyboard.enterKey);
             Assert.That(Selected(), Is.EqualTo("LANGUAGE: ENGLISH"));
             Assert.That(StartupLanguage(), Is.EqualTo("en"));
@@ -119,6 +123,18 @@ namespace Morshoot.Tests
             yield return Frames(4);
             Assert.That(Shown(), Does.Contain(Words.Get("result.accuracy")).And.Contain(Words.Get("result.none")));
             AssertFits("結果");
+        }
+
+        [UnityTest]
+        public IEnumerator どちらの言語でも設定画面の文字が収まり重ならない([Values("en", "ja")] string language)
+        {
+            SeparateLanguage.Select(language);
+            yield return Open("Menu");
+            yield return Tap(_keyboard.downArrowKey);
+            yield return Tap(_keyboard.downArrowKey);
+            yield return Tap(_keyboard.enterKey);
+            Assert.That(Shown(), Does.Contain(Words.Get("settings.close")));
+            AssertFits("設定");
         }
 
         private static void AssertFits(string screen)

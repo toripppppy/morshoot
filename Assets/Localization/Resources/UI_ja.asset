@@ -55,6 +55,10 @@ MonoBehaviour:
   - rid: 2453867655434862754
   - rid: 2453867655434862755
   - rid: 2453867655434862756
+  - rid: 2453867667029229650
+  - rid: 2453867667029229652
+  - rid: 2453867667029229654
+  - rid: 2453867667029229656
   references:
     version: 2
     RefIds:
@@ -324,3 +328,31 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: "\u3082\u30462\u4F53\u5012\u3057\u3066\u307F\u3088\u3046\n\u304A\u624B\u672C\u3092\u8868\u793A\u3057\u3066\u304A\u304F\u306D"
+    - rid: 2453867667029229650
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 89284359032832
+        m_Metadata:
+          m_Items: []
+        m_Value: SETTINGS
+    - rid: 2453867667029229652
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 89286447796224
+        m_Metadata:
+          m_Items: []
+        m_Value: SE
+    - rid: 2453867667029229654
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 89287529926656
+        m_Metadata:
+          m_Items: []
+        m_Value: BGM
+    - rid: 2453867667029229656
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 89288469450752
+        m_Metadata:
+          m_Items: []
+        m_Value: CLOSE
