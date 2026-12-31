@@ -114,7 +114,7 @@ namespace Morshoot.Game
             var shown = InputSystem.FindControl(PathOf(role))?.displayName;
             return shown is { Length: 1 } && shown[0] is > ' ' and <= '~'
                 ? shown.ToUpperInvariant()
-                : Regex.Replace(Of(role), "(?<=[a-z])(?=[A-Z0-9])", " ").ToUpperInvariant();
+                : Regex.Replace(Of(role), "(?<=[a-z])(?=[A-Z])|(?<=[a-z]{2})(?=[0-9])", " ").ToUpperInvariant();
         }
 
         private static string Default(KeyRole role)

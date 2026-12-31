@@ -282,6 +282,7 @@ namespace Morshoot.Tests
         [TestCase("space", "SPACE")]
         [TestCase("leftCtrl", "LEFT CTRL")]
         [TestCase("numpad1", "NUMPAD 1")]
+        [TestCase("f12", "F12")]
         public void キーの名前を英大文字で出す(string name, string expected)
         {
             KeyBindings.Choose(KeyRole.Single, name);

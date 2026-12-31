@@ -59,6 +59,15 @@ MonoBehaviour:
   - rid: 2453867667029229651
   - rid: 2453867667029229653
   - rid: 2453867667029229655
+  - rid: 2453867675601862737
+  - rid: 2453867675601862739
+  - rid: 2453867675601862741
+  - rid: 2453867675601862743
+  - rid: 2453867675601862745
+  - rid: 2453867675601862747
+  - rid: 2453867675601862749
+  - rid: 2453867675601862751
+  - rid: 2453867675601862753
   references:
     version: 2
     RefIds:
@@ -372,3 +381,66 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: CLOSE
+    - rid: 2453867675601862737
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 182805283803136
+        m_Metadata:
+          m_Items: []
+        m_Value: 'KEYING: 1 KEY'
+    - rid: 2453867675601862739
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 182806495956992
+        m_Metadata:
+          m_Items: []
+        m_Value: 'KEYING: 2 KEYS'
+    - rid: 2453867675601862741
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 182807326429184
+        m_Metadata:
+          m_Items: []
+        m_Value: ONE KEY. TAP FOR A DOT, HOLD FOR A DASH
+    - rid: 2453867675601862743
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 182808102375424
+        m_Metadata:
+          m_Items: []
+        m_Value: ONE KEY FOR DOTS, ANOTHER FOR DASHES
+    - rid: 2453867675601862745
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 182808882515968
+        m_Metadata:
+          m_Items: []
+        m_Value: 'KEY: {0}'
+    - rid: 2453867675601862747
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 182809595547648
+        m_Metadata:
+          m_Items: []
+        m_Value: 'DOT: {0}'
+    - rid: 2453867675601862749
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 182810308579328
+        m_Metadata:
+          m_Items: []
+        m_Value: 'DASH: {0}'
+    - rid: 2453867675601862751
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 182811017416704
+        m_Metadata:
+          m_Items: []
+        m_Value: PRESS A KEY, OR ESC TO CANCEL
+    - rid: 2453867675601862753
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 182811717865472
+        m_Metadata:
+          m_Items: []
+        m_Value: THAT KEY CANNOT BE USED. PRESS ANOTHER
