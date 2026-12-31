@@ -111,9 +111,9 @@ unity command font build
 - 訳の抜け、差し込みの数の違い、フォントにない文字は、`WordsTests` が見つける。枠からのはみ出しと折り返しは、`LanguageTests` が見つける。
 
 ## ブランチ運用 [決定]
-`main <- feature/se-bgm`
+`main <- feature/harder-boss`
 
-- まとまった機能ごとに `main` からブランチを切る。いまは、効果音と音楽の枠を `feature/se-bgm` で進める。ブラウザ版の対応は、後で別のブランチを切る。
+- まとまった機能ごとに `main` からブランチを切る。いまは、ボス戦の強化を `feature/harder-boss` で進める。ブラウザ版の対応は、後で別のブランチを切る。
 - [作る範囲](01-overview.md#作る範囲-決定)がすべてできたら、ユーザーが遊んで確かめ、PR で `main` に取り込む。
 - Git LFS は使わない。大きな画像や音源を追加する段階で検討する。**[仮]**
 

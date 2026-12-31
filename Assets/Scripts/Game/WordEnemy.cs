@@ -23,11 +23,26 @@ namespace Morshoot.Game
         /// <summary>すべての部品に弾が着き、散ったときに知らせる。</summary>
         public event Action Scattered;
 
-        /// <summary>全部の文字の打数</summary>
+        /// <summary>次の段階が残ったまま、すべての部品に弾が着いたときに知らせる。</summary>
+        public event Action Emptied;
+
+        /// <summary>すべて倒しても散らず、次の単語に組み変わるなら true</summary>
+        public bool HasNext { get; set; }
+
+        /// <summary>次の単語へ組み変わる途中なら true。狙えず、触れてもダメージを受けない。</summary>
+        public bool IsChanging { get; set; }
+
+        /// <summary>これまでの全部の文字の打数</summary>
         public int Strokes { get; private set; }
 
         /// <summary>最後の1打で入ったボーナス。まだなら null</summary>
         public long? Bonus { get; set; }
+
+        /// <summary>ボーナスに掛かった倍率</summary>
+        public int BonusMultiplier { get; set; } = 1;
+
+        /// <summary>狙える順番が右からなら true</summary>
+        public bool IsReversed { get; set; }
 
         /// <summary>まとめて散るときに鳴らす音</summary>
         public Sound BreakSound { get; set; } = Sound.WordBreak;
@@ -35,19 +50,25 @@ namespace Morshoot.Game
         /// <summary>左から順に並んだ部品</summary>
         public IReadOnlyList<Enemy> Parts => _parts;
 
-        /// <summary>まだ倒していない文字のうち一番左。すべて撃破が確定していれば null</summary>
-        public Enemy OpenPart => _parts.FirstOrDefault(IsStanding);
+        /// <summary>まだ倒していない文字のうち、次に狙う端の1つ。いつもは一番左。すべて撃破が確定しているか、組み変わる途中なら null</summary>
+        public Enemy OpenPart => IsChanging ? null : IsReversed ? _parts.LastOrDefault(IsStanding) : _parts.FirstOrDefault(IsStanding);
 
         /// <summary>まだ倒していない文字の数</summary>
         public int StandingCount => _parts.Count(IsStanding);
 
-        /// <summary>生成の直後に、1回だけ呼ぶ。部品は左から順に渡す。isInOrder なら、左から順にしか狙えない。</summary>
+        /// <summary>生成の直後に、1回だけ呼ぶ。部品は左から順に渡す。isInOrder なら、端から順にしか狙えない。</summary>
         public void Begin(GameTuning tuning, IReadOnlyList<Enemy> parts, bool isInOrder)
         {
             _tuning = tuning;
-            _parts = parts;
             _isInOrder = isInOrder;
-            Strokes = parts.Sum(part => part.Target.Code.Count);
+            Replace(parts);
+        }
+
+        /// <summary>部品を次の単語に入れ替える。前の部品を消すのは、呼ぶ側に任せる。</summary>
+        public void Replace(IReadOnlyList<Enemy> parts)
+        {
+            _parts = parts;
+            Strokes += parts.Sum(part => part.Target.Code.Count);
         }
 
         /// <summary>枠の上から飛び込み、直進か蛇行で下り始める。呼ばなければ、自分では動かない。</summary>
@@ -60,7 +81,7 @@ namespace Morshoot.Game
         /// <summary>この部品を狙える順番なら true</summary>
         public bool IsOpen(Enemy part)
         {
-            return !_isInOrder || OpenPart == part;
+            return !IsChanging && (!_isInOrder || OpenPart == part);
         }
 
         /// <summary>部品に最後の弾が着くたびに呼ぶ。すべてに着いたら、まとめて散る。</summary>
@@ -68,6 +89,12 @@ namespace Morshoot.Game
         {
             if (_parts.All(part => part == null || part.IsFallen))
             {
+                if (HasNext)
+                {
+                    Emptied?.Invoke();
+                    return;
+                }
+
                 foreach (var part in _parts.Where(part => part != null))
                 {
                     part.Scatter();

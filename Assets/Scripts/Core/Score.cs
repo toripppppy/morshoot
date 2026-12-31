@@ -39,6 +39,9 @@ namespace Morshoot.Core
 
         public int MaxCombo { get; private set; }
 
+        /// <summary>倒した敵の数。ボスが出したものは数えない。誤入力しても減らない</summary>
+        public int Defeats { get; private set; }
+
         /// <summary>次に倒したときの倍率</summary>
         public int Multiplier(ScoreRules rules)
         {
@@ -46,8 +49,9 @@ namespace Morshoot.Core
         }
 
         /// <summary>1打を撃つたびに呼ぶ。標的がなかった1打は、得点にもコンボにも影響しない。
-        /// 壁なら isWall を true にする。入った得点を返す。</summary>
-        public long Record(Shot shot, ScoreRules rules, bool isWall = false)
+        /// 壁なら isWall を true にする。入った得点を返す。
+        /// ボスが出したものなら isSummoned を true にする。倒しても、得点、コンボ、倒した数のどれにも入れない。誤れば、ほかの敵と同じくコンボが終わる。</summary>
+        public long Record(Shot shot, ScoreRules rules, bool isWall = false, bool isSummoned = false)
         {
             if (shot.Result == StrikeResult.Rejected)
             {
@@ -55,10 +59,16 @@ namespace Morshoot.Core
             }
             else if (shot.Result == StrikeResult.Defeated)
             {
+                if (isSummoned)
+                {
+                    return 0;
+                }
+
                 var bonus = isWall ? rules.WallBonus : 1;
                 var points = (long)Math.Round((long)shot.Target.Code.Count * rules.PointsPerSymbol * Multiplier(rules) * bonus);
                 Points += points;
                 Combo++;
+                Defeats++;
                 MaxCombo = Math.Max(MaxCombo, Combo);
                 return points;
             }

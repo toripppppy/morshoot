@@ -12,9 +12,11 @@ namespace Morshoot.Game
 
         [Header("自機")]
         [SerializeField, Min(0.1f)] private float _playerSpeed = 6;
+        [Tooltip("Shift を押している間の速さ")]
+        [SerializeField, Min(0.1f)] private float _playerSlowSpeed = 2;
         [SerializeField, Min(0.05f)] private float _playerRadius = 0.35f;
-        [Tooltip("当たり判定の半径")]
-        [SerializeField, Min(0.01f)] private float _hitRadius = 0.2f;
+        [Tooltip("当たり判定の半径。自機の中心の丸も、この大きさになる")]
+        [SerializeField, Min(0.01f)] private float _hitRadius = 0.1f;
         [SerializeField, Range(1, 10)] private int _maxLife = 3;
         [Tooltip("被弾した後の無敵の長さ(秒)")]
         [SerializeField, Range(0, 5)] private float _invincibleTime = 1.5f;
@@ -56,6 +58,10 @@ namespace Morshoot.Game
         [SerializeField, Range(0, 3)] private float _weaveWidth = 1;
         [Tooltip("蛇行する敵が、1往復する時間(秒)")]
         [SerializeField, Min(0.5f)] private float _weavePeriod = 4;
+
+        [Header("発砲の演出")]
+        [Tooltip("火花の1コマの時間(秒)。2コマで消える。0なら出さない")]
+        [SerializeField, Range(0, 0.5f)] private float _sparkFrameTime = 0.06f;
 
         [Header("撃破の演出")]
         [Tooltip("破片と符号が消えるまでの時間(秒)。0なら演出を出さない")]
@@ -101,6 +107,56 @@ namespace Morshoot.Game
         [SerializeField, Min(0.1f)] private float _bossAngryShotInterval = 1.4f;
         [Tooltip("撃つ間隔が短くなる、残りの文字数")]
         [SerializeField, Min(0)] private int _bossAngryParts = 2;
+        [Tooltip("止まるか組み変わってから、最初の攻撃までの時間(秒)")]
+        [SerializeField, Range(0, 5)] private float _bossRestTime = 1;
+        [Tooltip("雷を落とす前に、線で知らせる時間(秒)")]
+        [SerializeField, Range(0.1f, 3)] private float _bossWarningTime = 0.8f;
+        [Tooltip("壁や文字を出す、ボスから下への距離")]
+        [SerializeField, Range(1, 5)] private float _bossSummonDepth = 1.6f;
+        [Tooltip("ボスが出した壁が開ききるまでの時間(秒)。壁も棘も、この間は触れてもダメージを受けない")]
+        [SerializeField, Range(0.01f, 2)] private float _wallOpenTime = 0.35f;
+        [Tooltip("輪に並んだ文字の、輪の半径")]
+        [SerializeField, Range(0.5f, 3)] private float _bossCircleRadius = 1.9f;
+        [Tooltip("輪が1周する時間(秒)")]
+        [SerializeField, Min(1)] private float _bossCirclePeriod = 10;
+        [Tooltip("倒した単語の文字が回り、次の単語に組み変わる時間(秒)")]
+        [SerializeField, Range(0.1f, 5)] private float _bossChangeTime = 1.6f;
+        [Tooltip("組み変わる文字が回る輪の半径")]
+        [SerializeField, Range(0.5f, 3)] private float _bossChangeRadius = 1.6f;
+
+        [Header("ボスの攻撃")]
+        [Tooltip("扇の、隣の弾との角度")]
+        [SerializeField, Range(1, 60)] private float _bossFanAngle = 14;
+        [Tooltip("雨の隙間が、1回ごとに動く大きさ(ラジアン)")]
+        [SerializeField, Range(0.1f, 3)] private float _bossRainStep = 0.9f;
+        [Tooltip("雨を出す、ボスから下への距離。文字と符号に重ねない")]
+        [SerializeField, Range(0, 5)] private float _bossRainDepth = 1;
+        [Tooltip("蛇の、弾と弾の間の時間(秒)")]
+        [SerializeField, Range(0.02f, 1)] private float _bossSnakeGap = 0.12f;
+        [Tooltip("蛇の弾が、左右にうねる幅")]
+        [SerializeField, Range(0, 3)] private float _bossSnakeWidth = 0.6f;
+        [Tooltip("蛇の弾が、左右に1往復する時間(秒)")]
+        [SerializeField, Min(0.1f)] private float _bossSnakePeriod = 1.2f;
+        [Tooltip("渦の向きが、1回ごとに回る角度")]
+        [SerializeField, Range(1, 90)] private float _bossSpiralAngle = 13;
+        [Tooltip("渦の弾の、速さの倍率")]
+        [SerializeField, Range(0.1f, 3)] private float _bossSpiralSpeed = 0.8f;
+        [Tooltip("息を端から端まで振る時間(秒)")]
+        [SerializeField, Range(0.1f, 5)] private float _bossBreathTime = 1.2f;
+        [Tooltip("息を振る角度。真下から片側へ")]
+        [SerializeField, Range(10, 90)] private float _bossBreathAngle = 60;
+        [Tooltip("雷の列の間隔")]
+        [SerializeField, Range(0.5f, 5)] private float _bossBoltSpacing = 2.2f;
+        [Tooltip("雷の弾の、速さの倍率")]
+        [SerializeField, Range(1, 6)] private float _bossBoltSpeed = 5;
+        [Tooltip("雷の1列の弾の数")]
+        [SerializeField, Range(1, 20)] private int _bossBoltShots = 6;
+        [Tooltip("雷の、弾と弾の間の時間(秒)")]
+        [SerializeField, Range(0.01f, 0.5f)] private float _bossBoltShotGap = 0.04f;
+        [Tooltip("同じ段階の攻撃を、少しずつずらして始める時間(秒)")]
+        [SerializeField, Range(0, 3)] private float _bossStagger = 0.6f;
+        [Tooltip("棘が落ちる、ふつうの敵に対する速さの倍率")]
+        [SerializeField, Range(0.5f, 5)] private float _bossSpikeSpeed = 2.2f;
 
         [Header("文字の学習")]
         [Tooltip("合わせて何回倒すと、その文字の符号の表示を消すか。途中で誤っても数え直さない")]
@@ -138,12 +194,16 @@ namespace Morshoot.Game
         [SerializeField, Min(1)] private float _wallBonus = 1.5f;
         [Tooltip("単語と壁のボーナスの文字が消えるまでの時間(秒)")]
         [SerializeField, Range(0.1f, 3)] private float _wordBonusTime = 1;
+        [Tooltip("倒した敵のそばに落ちる得点が消えるまでの時間(秒)")]
+        [SerializeField, Range(0.1f, 3)] private float _scoreDropTime = 0.9f;
 
         /// <summary>原点を中心とするプレイ領域</summary>
         public Rect Field => new(-_fieldSize / 2, _fieldSize);
 
         /// <summary>1秒に進む距離</summary>
         public float PlayerSpeed => _playerSpeed;
+
+        public float PlayerSlowSpeed => _playerSlowSpeed;
 
         public float PlayerRadius => _playerRadius;
 
@@ -180,6 +240,8 @@ namespace Morshoot.Game
 
         public float WeavePeriod => _weavePeriod;
 
+        public float SparkFrameTime => _sparkFrameTime;
+
         public float ShatterTime => _shatterTime;
 
         public float ShatterDistance => _shatterDistance;
@@ -214,9 +276,59 @@ namespace Morshoot.Game
 
         public int BossAngryParts => _bossAngryParts;
 
+        public float BossRestTime => _bossRestTime;
+
+        public float BossWarningTime => _bossWarningTime;
+
+        public float BossSummonDepth => _bossSummonDepth;
+
+        public float WallOpenTime => _wallOpenTime;
+
+        public float BossCircleRadius => _bossCircleRadius;
+
+        public float BossCirclePeriod => _bossCirclePeriod;
+
+        public float BossChangeTime => _bossChangeTime;
+
+        public float BossChangeRadius => _bossChangeRadius;
+
+        public float BossFanAngle => _bossFanAngle;
+
+        public float BossRainStep => _bossRainStep;
+
+        public float BossRainDepth => _bossRainDepth;
+
+        public float BossSnakeGap => _bossSnakeGap;
+
+        public float BossSnakeWidth => _bossSnakeWidth;
+
+        public float BossSnakePeriod => _bossSnakePeriod;
+
+        public float BossSpiralAngle => _bossSpiralAngle;
+
+        public float BossSpiralSpeed => _bossSpiralSpeed;
+
+        public float BossBreathTime => _bossBreathTime;
+
+        public float BossBreathAngle => _bossBreathAngle;
+
+        public float BossBoltSpacing => _bossBoltSpacing;
+
+        public float BossBoltSpeed => _bossBoltSpeed;
+
+        public int BossBoltShots => _bossBoltShots;
+
+        public float BossBoltShotGap => _bossBoltShotGap;
+
+        public float BossStagger => _bossStagger;
+
+        public float BossSpikeSpeed => _bossSpikeSpeed;
+
         public ScoreRules ScoreRules => new(_pointsPerSymbol, _comboPerMultiplier, _maxMultiplier, _wordBonus, _wallBonus);
 
         public float WordBonusTime => _wordBonusTime;
+
+        public float ScoreDropTime => _scoreDropTime;
 
         public float StageIntroTime => _stageIntroTime;
 

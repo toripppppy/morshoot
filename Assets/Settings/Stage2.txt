@@ -78,3 +78,8 @@ shotinterval  1
 
 # ボス
 109   STORM   boss
+      rain    1.6 2.2
+      fan     1.6 3
+      MONSTER next
+      rain    1.7 2.2
+      fan     1.2 5

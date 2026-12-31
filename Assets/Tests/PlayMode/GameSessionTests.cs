@@ -192,6 +192,59 @@ namespace Morshoot.Tests
         }
 
         [UnityTest]
+        public IEnumerator 自機の絵は幅の余白に収まり被弾するとすべての線が点滅する()
+        {
+            yield return LoadGame();
+            yield return null;
+            var ship = _player.GetComponentsInChildren<LineRenderer>().Where(line => line.name != "Hit Circle" && line.name != "Muzzle Spark" && line.GetComponentInParent<KeyedCodeView>() == null).ToArray();
+            Assert.That(ship.Length, Is.EqualTo(LineShapes.Ship().Length));
+            foreach (var line in ship)
+            {
+                var points = new Vector3[line.positionCount];
+                line.GetPositions(points);
+                foreach (var point in points)
+                {
+                    var reach = Mathf.Max(Mathf.Abs(point.x), Mathf.Abs(point.y)) + (line.startWidth / 2);
+                    Assert.That(reach, Is.LessThanOrEqualTo(_tuning.PlayerRadius));
+                }
+            }
+
+            _player.Life.TakeHit(Time.time);
+            var (shown, hidden) = (0, 0);
+            for (var start = Time.time; Time.time - start < 0.5f;)
+            {
+                yield return null;
+                Assert.That(ship.Select(line => line.enabled).Distinct().Count(), Is.EqualTo(1), "一部の線だけが消えた");
+                (shown, hidden) = ship[0].enabled ? (shown + 1, hidden) : (shown, hidden + 1);
+            }
+
+            Assert.That(Mathf.Min(shown, hidden), Is.GreaterThan(5));
+        }
+
+        [UnityTest]
+        public IEnumerator 自機の中心の丸は当たり判定と同じ大きさで無敵の間も消えない()
+        {
+            yield return LoadGame();
+            yield return null;
+            var circle = _player.transform.Find("Hit Circle").GetComponent<LineRenderer>();
+            Assert.That(Vector2.Distance(circle.bounds.center, _player.transform.position), Is.LessThan(0.001f));
+            var points = new Vector3[circle.positionCount];
+            circle.GetPositions(points);
+            foreach (var point in points)
+            {
+                var outer = circle.transform.TransformVector(point).magnitude + (circle.startWidth / 2);
+                Assert.That(outer, Is.EqualTo(_tuning.HitRadius).Within(0.001f));
+            }
+
+            _player.Life.TakeHit(Time.time);
+            for (var start = Time.time; Time.time - start < 0.5f;)
+            {
+                yield return null;
+                Assert.That(circle.enabled, Is.True);
+            }
+        }
+
+        [UnityTest]
         public IEnumerator 自機は設定した半径の円で敵に当たる()
         {
             yield return LoadGame();

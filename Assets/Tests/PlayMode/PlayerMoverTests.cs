@@ -54,6 +54,27 @@ namespace Morshoot.Tests
         }
 
         [UnityTest]
+        public IEnumerator Shiftを押している間だけゆっくり動く([Values(Key.LeftShift, Key.RightShift)] Key shift)
+        {
+            yield return LoadGame();
+            Press(_keyboard[shift]);
+            yield return null;
+            Press(_keyboard.dKey);
+            yield return null;
+            var slow = 0f;
+            yield return MeasureSpeed(speed => slow = speed);
+
+            Release(_keyboard[shift]);
+            yield return null;
+            var normal = 0f;
+            yield return MeasureSpeed(speed => normal = speed);
+
+            Assert.That(slow, Is.EqualTo(_tuning.PlayerSlowSpeed).Within(1).Percent);
+            Assert.That(normal, Is.EqualTo(_tuning.PlayerSpeed).Within(1).Percent);
+            Assert.That(slow, Is.LessThan(normal / 2));
+        }
+
+        [UnityTest]
         public IEnumerator 矢印キーとスティックでも動く()
         {
             yield return LoadGame();

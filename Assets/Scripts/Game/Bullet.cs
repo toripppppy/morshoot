@@ -33,6 +33,9 @@ namespace Morshoot.Game
         /// <summary>弾かれて跳ね返っている間は true</summary>
         public bool IsBouncing => _bounceLeft > 0;
 
+        /// <summary>後ろの端が自機につながっている間は true</summary>
+        public bool IsHeld => _muzzle != null;
+
         public MorseSymbol Symbol { get; private set; }
 
         /// <summary>伸びる前の棒の、中心から端までの長さ</summary>

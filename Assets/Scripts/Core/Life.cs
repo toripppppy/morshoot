@@ -5,6 +5,7 @@ namespace Morshoot.Core
     /// <summary>自機の体力。被弾した直後は、しばらく無敵になる。</summary>
     public sealed class Life
     {
+        private readonly int _max;
         private double _invincibleTime;
         private double _lastHit = double.NegativeInfinity;
 
@@ -15,6 +16,7 @@ namespace Morshoot.Core
                 throw new ArgumentOutOfRangeException(nameof(max), max, "体力は1以上にする");
             }
 
+            _max = max;
             Remaining = max;
             InvincibleTime = invincibleTime;
         }
@@ -35,6 +37,15 @@ namespace Morshoot.Core
         public bool IsInvincible(double time)
         {
             return time < _lastHit + _invincibleTime;
+        }
+
+        /// <summary>体力を1つ戻す。最大を超えず、尽きた後には戻らない。</summary>
+        public void Heal()
+        {
+            if (!IsGone && Remaining < _max)
+            {
+                Remaining++;
+            }
         }
 
         /// <summary>敵か敵弾に触れたときに呼ぶ。体力が減ったら true を返す。</summary>

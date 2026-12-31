@@ -110,3 +110,8 @@ shotinterval  0.75
 
 # ボス
 121   PROXY   boss
+      wall    5 *P***___ ___***R* ***O**__ ___X****
+      fan     1.8 3
+      PARADOX next reverse
+      ring    2 20
+      fan     1.6 3

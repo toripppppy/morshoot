@@ -183,10 +183,93 @@ namespace Morshoot.Tests
         {
             var script = StageScript.Parse("1 E straight 0.5\n2 TITAN boss\n# 終わり");
 
-            Assert.That(script.Boss, Is.EqualTo(new BossSpawn(2, "TITAN")));
+            var boss = script.Boss.Value;
+            Assert.That(boss.Time, Is.EqualTo(2));
+            Assert.That(boss.Phases.Select(phase => phase.Letters), Is.EqualTo(new[] { "TITAN" }));
             Assert.That(script.Spawns.Count, Is.EqualTo(1));
             Assert.That(StageScript.Parse("1 E straight 0.5").Boss, Is.Null);
             Assert.That(() => StageScript.Parse("2 TITAN boss\n3 E straight 0.5"), Throws.TypeOf<FormatException>().With.Message.Contains("2行目"));
+        }
+
+        [Test]
+        public void ボスの後に次の段階の単語を続けて書ける()
+        {
+            var boss = StageScript.Parse("1 E straight 0.5\n2 GOLEM boss\n  GARAGE next # 2段階目\nSTORAGE next").Boss.Value;
+            Assert.That(boss.Phases.Select(phase => phase.Letters), Is.EqualTo(new[] { "GOLEM", "GARAGE", "STORAGE" }));
+            Assert.That(boss.Letters, Is.EqualTo("GOLEMGARAGESTORAGE"));
+        }
+
+        [TestCase("2 GOLEM boss\n3 GARAGE boss")]
+        [TestCase("2 GOLEM boss\n3 E straight 0.5")]
+        [TestCase("2 GOLEM boss\nGARAGE")]
+        [TestCase("2 GOLEM boss\nGARAG5 next")]
+        [TestCase("2 GOLEM boss\nGARAGEGA next")]
+        [TestCase("1 E straight 0.5\nGARAGE next")]
+        public void 次の段階の書き方の誤りは行番号で知らせる(string text)
+        {
+            Assert.That(() => StageScript.Parse(text), Throws.TypeOf<FormatException>().With.Message.Contains("2行目"));
+        }
+
+        [Test]
+        public void 段階ごとに並びと打つ順と攻撃を書ける()
+        {
+            var phases = StageScript.Parse("2 GOLEM boss circle\nfan 2.5 3\nwall 4 ****X*** *A**____\nGARAGE next reverse\nrain 2 2.4\nspike 3 SOS\nheads 1.5\nTI next").Boss.Value.Phases;
+            Assert.That(phases.Select(phase => (phase.Letters, phase.IsCircle, phase.IsReversed)), Is.EqualTo(new[] { ("GOLEM", true, false), ("GARAGE", false, true), ("TI", false, false) }));
+            Assert.That(phases[0].Attacks.Select(attack => (attack.Kind, attack.Interval)), Is.EqualTo(new[] { (BossAttackKind.Fan, 2.5f), (BossAttackKind.Wall, 4f) }));
+            Assert.That(phases[0].Attacks[0].Amount, Is.EqualTo(3));
+            Assert.That(phases[0].Attacks[1].Letters, Is.EqualTo(new[] { "****X***", "*A**____" }));
+            Assert.That(phases[1].Attacks.Select(attack => (attack.Kind, attack.Interval)), Is.EqualTo(new[] { (BossAttackKind.Rain, 2f), (BossAttackKind.Spike, 3f), (BossAttackKind.Heads, 1.5f) }));
+            Assert.That(phases[1].Attacks[0].Amount, Is.EqualTo(2.4f));
+            Assert.That(phases[1].Attacks[1].Letters, Is.EqualTo(new[] { "SOS" }));
+            Assert.That(phases[2].Attacks, Is.Empty);
+        }
+
+        [TestCase("laser 2 3")]
+        [TestCase("1 2 3")]
+        [TestCase("fan")]
+        [TestCase("fan 2")]
+        [TestCase("fan 0 3")]
+        [TestCase("fan 2 0")]
+        [TestCase("fan 2 2.5")]
+        [TestCase("fan 2 3 4")]
+        [TestCase("rain 2 1.4")]
+        [TestCase("rain 2 9.1")]
+        [TestCase("heads 2 3")]
+        [TestCase("wall 4")]
+        [TestCase("wall 4 ***X***")]
+        [TestCase("wall 4 ***XX***")]
+        [TestCase("spike 3")]
+        [TestCase("spike 3 5")]
+        [TestCase("GARAGE next spin")]
+        public void 攻撃の書き方の誤りは行番号で知らせる(string line)
+        {
+            Assert.That(() => StageScript.Parse("2 GOLEM boss\n" + line), Throws.TypeOf<FormatException>().With.Message.Contains("2行目"));
+        }
+
+        [Test]
+        public void ボスが出す壁は続けて出ても1枚ずつ打てる間隔が空く()
+        {
+            var walls = 0;
+            for (var number = 1; number <= StageCount; number++)
+            {
+                foreach (var attack in Stage(number).Boss.Value.Phases.SelectMany(phase => phase.Attacks).Where(attack => attack.Kind == BossAttackKind.Wall))
+                {
+                    walls++;
+                    var longest = attack.Letters.Max(slots => MorseCode.Notation(slots.Single(char.IsLetter)).Length);
+                    Assert.That(attack.Interval, Is.GreaterThan((0.35 * longest) + 0.5), $"STAGE {number} の壁");
+                }
+            }
+
+            Assert.That(walls, Is.GreaterThan(0));
+        }
+
+        [TestCase("GOLEM", "GARAGE", new[] { 0, -1, -1, -1, -1, 3 })]
+        [TestCase("GARAGE", "STORAGE", new[] { -1, -1, -1, 2, 1, 0, 5 })]
+        [TestCase("TITAN", "NATION", new[] { 4, 3, 0, 1, -1, -1 })]
+        [TestCase("AB", "CD", new[] { -1, -1 })]
+        public void 次の単語へは同じ文字をある数だけ左から順に引き継ぐ(string from, string to, int[] expected)
+        {
+            Assert.That(BossPhase.Carry(from, to), Is.EqualTo(expected));
         }
 
         [Test]
@@ -195,9 +278,13 @@ namespace Morshoot.Tests
             var tuning = AssetDatabase.LoadAssetAtPath<GameTuning>("Assets/Settings/GameTuning.asset");
             var boss = Stage().Boss.Value;
 
-            Assert.That(boss, Is.EqualTo(new BossSpawn(135, "TITAN")));
-            var reach = StageScript.FormationOffset(boss.Letters.Length - 1, boss.Letters.Length) + 0.5f + tuning.BossSwayWidth;
-            Assert.That(reach, Is.LessThanOrEqualTo(tuning.Field.xMax));
+            Assert.That(boss.Time, Is.EqualTo(135));
+            Assert.That(boss.Phases.Select(phase => phase.Letters), Is.EqualTo(new[] { "TITAN", "NATION" }));
+            foreach (var letters in boss.Phases.Select(phase => phase.Letters.Length))
+            {
+                var reach = StageScript.FormationOffset(letters - 1, letters) + 0.5f + Boss.SwayWidth(letters, tuning);
+                Assert.That(reach, Is.LessThanOrEqualTo(tuning.Field.xMax));
+            }
         }
 
         [TestCase("1 E boss 0.5")]
@@ -281,7 +368,10 @@ namespace Morshoot.Tests
 
                 // ボスは、それまでの敵で練習した文字だけでできている
                 var practiced = Stage(number).Spawns.Select(s => s.Letter).Union(known.Except(_newLetters[number - 1]));
-                Assert.That(Stage(number).Boss.Value.Letters.Distinct(), Is.SubsetOf(practiced), $"STAGE {number} のボス");
+                var boss = Stage(number).Boss.Value;
+                Assert.That(boss.Letters.Distinct(), Is.SubsetOf(practiced), $"STAGE {number} のボス");
+                var summoned = boss.Phases.SelectMany(phase => phase.Attacks).SelectMany(attack => attack.Letters ?? new string[0]);
+                Assert.That(string.Concat(summoned).Where(char.IsLetter).Distinct(), Is.SubsetOf(practiced), $"STAGE {number} のボスが出す壁と文字");
                 if (number >= 5)
                 {
                     Assert.That(known, Is.EquivalentTo(MorseCode.Letters));
@@ -297,7 +387,11 @@ namespace Morshoot.Tests
         [Test]
         public void ステージが進むほど難しくなる()
         {
-            var bosses = new[] { "TITAN", "STORM", "GOLEM", "VIPER", "BLITZ", "HYDRA", "CYCLE", "PROXY", "GLYPH", "PHOENIX" };
+            var bosses = new[]
+            {
+                "TITAN NATION", "STORM MONSTER", "GOLEM GARAGE STORAGE", "VIPER VAMPIRE", "BLITZ BLAZE",
+                "HYDRA DRAGON", "CYCLE CYCLONE", "PROXY PARADOX", "GLYPH SPHINX PHARAOH", "PHOENIX ASHES PHOENIX",
+            };
             var paces = new[]
             {
                 new StagePace(1, 1, 1), new StagePace(1, 1, 1), new StagePace(1.05f, 1, 0.95f), new StagePace(1.1f, 1.05f, 0.95f), new StagePace(1.15f, 1.1f, 0.9f),
@@ -309,14 +403,14 @@ namespace Morshoot.Tests
             {
                 var stage = Stage(number);
                 var boss = stage.Boss.Value;
-                Assert.That(boss.Letters, Is.EqualTo(bosses[number - 1]));
+                Assert.That(string.Join(" ", boss.Phases.Select(phase => phase.Letters)), Is.EqualTo(bosses[number - 1]));
                 Assert.That(stage.Pace, Is.EqualTo(paces[number - 1]), $"STAGE {number} の倍率");
 
                 // 1秒あたりに求める打数。壁も含めて、すべて倒すとみなす
                 var demand = stage.Spawns.Sum(Strokes) / boss.Time;
                 Assert.That(demand, Is.GreaterThan(lastDemand * 1.05), $"STAGE {number} の忙しさ");
-                var strokes = boss.Letters.Sum(letter => MorseCode.Notation(letter).Length);
-                Assert.That(strokes, Is.GreaterThan(lastBoss), $"STAGE {number} のボスの打数");
+                var strokes = boss.Phases[0].Letters.Sum(letter => MorseCode.Notation(letter).Length);
+                Assert.That(strokes, Is.GreaterThan(lastBoss), $"STAGE {number} のボスの最初の単語の打数");
                 (lastDemand, lastBoss) = (demand, strokes);
                 if (number > 1)
                 {

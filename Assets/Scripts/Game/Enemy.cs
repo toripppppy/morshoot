@@ -28,6 +28,8 @@ namespace Morshoot.Game
         private StagePace _pace;
         private Entrance _entrance;
         private bool _isEntering;
+        private float _fallRate = 1;
+        private float _harmlessUntil;
         private float _age;
         private float _stayed;
         private float _sinceShot;
@@ -61,15 +63,37 @@ namespace Morshoot.Game
         /// <summary>壁なら、その白いブロック。壁でなければ null</summary>
         public Wall Wall => _wall;
 
+        /// <summary>ボスが出したものなら true。倒した数と得点には入れない。</summary>
+        public bool IsSummoned { get; private set; }
+
+        /// <summary>倒したときに入った得点。ボスが出したものなら0</summary>
+        public long Points { get; set; }
+
+        /// <summary>倒したときに掛かった倍率</summary>
+        public int Multiplier { get; set; } = 1;
+
+        /// <summary>壁でない敵に、最後の弾が着いたときに知らせる。</summary>
+        public event System.Action Shattered;
+
         /// <summary>単語の部品として倒され、縮んでいれば true</summary>
         public bool IsFallen { get; private set; }
 
         /// <summary>自機の当たり判定の円に触れていれば true。撃破が確定した敵には触れない。</summary>
         public bool Touches(Vector2 center, float radius)
         {
+            if (Time.time < _harmlessUntil)
+            {
+                return false;
+            }
+
             if (_wall != null)
             {
                 return !Target.IsDefeated && _wall.Touches(center, radius);
+            }
+
+            if (_word != null && _word.IsChanging)
+            {
+                return false;
             }
 
             var offset = center - (Vector2)transform.position;
@@ -85,6 +109,26 @@ namespace Morshoot.Game
             _motion = motion;
             _shots = shots;
             Show(letter, score, spacing);
+        }
+
+        /// <summary>生成の直後に、ボスが出したことを記す。現れてすぐは、触れてもダメージを受けない。fallRate は、下りる速さの倍率</summary>
+        public void MarkSummoned(float fallRate = 1)
+        {
+            IsSummoned = true;
+            _fallRate = fallRate;
+            _harmlessUntil = Time.time + _tuning.WallOpenTime;
+        }
+
+        /// <summary>ボスの段階が終わったとき、音を鳴らさずに崩す。</summary>
+        public void Dismiss()
+        {
+            if (_wall != null)
+            {
+                _wall.Crumble(_tuning);
+            }
+
+            PlayEffect(null);
+            Destroy(gameObject);
         }
 
         /// <summary>枠の上に出した直後に呼ぶ。文字の全体が見える位置まで、一瞬で飛び込む。</summary>
@@ -151,6 +195,7 @@ namespace Morshoot.Game
                 _label.ShowAll();
                 PlayEffect(_label.transform);
                 SoundPlayer.Play(Sound.LetterBreak);
+                Shattered?.Invoke();
                 Destroy(gameObject);
             }
             else if (!IsFallen)
@@ -158,8 +203,8 @@ namespace Morshoot.Game
                 // 単語の部品は、すべて倒すまで縮んで残る
                 IsFallen = true;
                 _label.ShowAll();
-                _lines = GetComponentsInChildren<LineRenderer>();
-                _widths = System.Array.ConvertAll(_lines, line => line.widthMultiplier);
+                RememberLines();
+                Shattered?.Invoke();
                 _word.OnPartFallen();
             }
         }
@@ -201,7 +246,7 @@ namespace Morshoot.Game
 
             var before = Sway(_motion, _age, _tuning);
             _age += Time.deltaTime;
-            var speed = _tuning.EnemySpeed * _pace.EnemySpeed;
+            var speed = _tuning.EnemySpeed * _pace.EnemySpeed * _fallRate;
             var fall = speed * Time.deltaTime;
             if (_isEntering)
             {
@@ -220,7 +265,34 @@ namespace Morshoot.Game
         private void Shrink()
         {
             _shrinkAge += Time.deltaTime;
-            var scale = Mathf.SmoothStep(1, _tuning.FallenScale, Mathf.InverseLerp(0, _tuning.ShrinkTime, _shrinkAge));
+            Resize(Mathf.SmoothStep(1, _tuning.FallenScale, Mathf.InverseLerp(0, _tuning.ShrinkTime, _shrinkAge)));
+        }
+
+        /// <summary>単語が組み変わる間、文字の大きさを変える。0なら隠す。</summary>
+        public void Regrow(float scale)
+        {
+            if (_lines == null)
+            {
+                RememberLines();
+            }
+
+            gameObject.SetActive(scale > 0);
+            Resize(scale);
+        }
+
+        public void ShowCode(bool isShown)
+        {
+            _label.gameObject.SetActive(isShown);
+        }
+
+        private void RememberLines()
+        {
+            _lines = GetComponentsInChildren<LineRenderer>(true);
+            _widths = System.Array.ConvertAll(_lines, line => line.widthMultiplier);
+        }
+
+        private void Resize(float scale)
+        {
             transform.localScale = Vector3.one * scale;
             for (var i = 0; i < _lines.Length; i++)
             {

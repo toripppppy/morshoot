@@ -31,6 +31,9 @@ namespace Morshoot.Game
             return target is { Progress: > 0 } && FindEnemy(target) is { } enemy && enemy.IsTargetable;
         }
 
+        /// <summary>押し続けている長点の弾が、自機につながって伸びている間は true</summary>
+        public bool IsStretching => _heldBullet != null && _heldBullet.IsHeld;
+
         /// <summary>いま効いている、短点と長点の境界(秒)</summary>
         public double DashThreshold => _gun.DashThreshold;
 

@@ -10,10 +10,19 @@ namespace Morshoot.Game
 
         private Vector2 _direction;
         private float _speedRate;
+        private float _weave;
+        private float _period;
+        private float _age;
 
-        /// <summary>生成の直後に、1回だけ呼ぶ。向きが定まらないときは下へ飛ぶ。</summary>
-        public void Launch(Vector2 direction, float speedRate)
+        // うねりを除いた位置
+        private Vector2 _center;
+
+        /// <summary>生成の直後に、1回だけ呼ぶ。向きが定まらないときは下へ飛ぶ。weave は左右にうねる幅、period は1往復する時間(秒)</summary>
+        public void Launch(Vector2 direction, float speedRate, float weave = 0, float period = 1)
         {
+            _weave = weave;
+            _period = period;
+            _center = transform.position;
             _speedRate = speedRate;
             _direction = direction == Vector2.zero ? Vector2.down : direction.normalized;
             GetComponent<LineRenderer>().SetShape(LineShapes.Diamond());
@@ -27,9 +36,18 @@ namespace Morshoot.Game
             return (center - (Vector2)transform.position).sqrMagnitude <= reach * reach;
         }
 
+        /// <summary>いまから seconds 秒後にいる位置</summary>
+        public Vector2 PositionAfter(float seconds)
+        {
+            var sway = _weave * Mathf.Sin(2 * Mathf.PI * (_age + seconds) / _period);
+            return _center + (_direction * (_tuning.ShotSpeed * _speedRate * seconds)) + (Vector2.Perpendicular(_direction) * sway);
+        }
+
         private void Update()
         {
-            transform.position += (Vector3)(_direction * (_tuning.ShotSpeed * _speedRate * Time.deltaTime));
+            _center += _direction * (_tuning.ShotSpeed * _speedRate * Time.deltaTime);
+            _age += Time.deltaTime;
+            transform.position = PositionAfter(0);
             if (!_tuning.Field.Contains(transform.position))
             {
                 Destroy(gameObject);

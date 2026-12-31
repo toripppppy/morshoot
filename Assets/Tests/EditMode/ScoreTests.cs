@@ -109,6 +109,27 @@ namespace Morshoot.Tests
         }
 
         [Test]
+        public void ボスが出したものを倒しても得点とコンボと倒した数に入らず誤ればコンボが終わる()
+        {
+            var rules = new ScoreRules(100, 10, 5, 2, 1.5);
+            var score = new Score();
+            MorseCode.TryGet('X', out var code);
+            var shot = new Shot(code[^1], new CodedTarget(code), StrikeResult.Defeated);
+            for (var i = 0; i < 10; i++)
+            {
+                Assert.That(score.Record(shot, rules, isWall: true, isSummoned: true), Is.Zero);
+            }
+
+            Assert.That((score.Points, score.Defeats, score.Combo, score.MaxCombo), Is.EqualTo((0L, 0, 0, 0)));
+
+            // 続けて倒しても、次に倒した敵の倍率は上がらない
+            Assert.That(score.Record(shot, rules), Is.EqualTo(400));
+            Assert.That((score.Defeats, score.Combo), Is.EqualTo((1, 1)));
+            score.Record(new Shot(code[^1], new CodedTarget(code), StrikeResult.Rejected), rules, isSummoned: true);
+            Assert.That(score.Combo, Is.Zero);
+        }
+
+        [Test]
         public void 標的がない1打は得点にもコンボにも影響しない()
         {
             var score = new Score();

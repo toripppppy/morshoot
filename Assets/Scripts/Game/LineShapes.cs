@@ -107,6 +107,52 @@ namespace Morshoot.Game
             return Points(0, 0.5f, 0.5f, 0, 0, -0.5f, -0.5f, 0, 0, 0.5f);
         }
 
+        /// <summary>自機。電鍵を載せた戦闘機で、つまみの丸の中心が原点。丸は Circle で別に描く。順に、機体、両翼、つまみの柄、台</summary>
+        public static Vector3[][] Ship()
+        {
+            return new[]
+            {
+                Points(-0.09f, -0.01f, -0.13f, -0.04f, -0.13f, -0.32f, 0.13f, -0.32f, 0.13f, -0.04f, 0.09f, -0.01f),
+                Points(-0.13f, -0.09f, -0.32f, -0.19f, -0.32f, -0.265f, -0.13f, -0.265f),
+                Points(0.13f, -0.09f, 0.32f, -0.19f, 0.32f, -0.265f, 0.13f, -0.265f),
+                Points(0, -0.09f, 0, -0.22f),
+                Points(-0.06f, -0.22f, 0.06f, -0.22f),
+            };
+        }
+
+        /// <summary>直径1の丸。始点と終点は重ねないため、loop で閉じて描く</summary>
+        public static Vector3[] Circle()
+        {
+            var points = new Vector3[24];
+            for (var i = 0; i < points.Length; i++)
+            {
+                var angle = 2 * Mathf.PI * i / points.Length;
+                points[i] = new Vector3(Mathf.Cos(angle), Mathf.Sin(angle)) / 2;
+            }
+
+            return points;
+        }
+
+        /// <summary>縦に長い稲妻。中心が原点</summary>
+        public static Vector3[] Lightning(float height)
+        {
+            const float Step = 0.6f;
+            const float Width = 0.12f;
+            var points = new Vector3[Mathf.CeilToInt(height / Step) + 1];
+            for (var i = 0; i < points.Length; i++)
+            {
+                points[i] = new Vector3(i % 2 == 0 ? Width : -Width, (height / 2) - (height * i / (points.Length - 1)));
+            }
+
+            return points;
+        }
+
+        /// <summary>次に打つ文字を指す、下向きの山形</summary>
+        public static Vector3[] Pointer()
+        {
+            return Points(-0.18f, 0.12f, 0, -0.06f, 0.18f, 0.12f);
+        }
+
         private static Vector3[] Points(params float[] xy)
         {
             var points = new Vector3[xy.Length / 2];

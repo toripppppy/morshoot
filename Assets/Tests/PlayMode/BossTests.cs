@@ -131,6 +131,145 @@ namespace Morshoot.Tests
         }
 
         [UnityTest]
+        public IEnumerator 倒すと残った文字が回って次の単語に組み変わる()
+        {
+            yield return LoadGame();
+            _spawner.Begin(StageScript.Parse("0 GOLEM boss\nGARAGE next"));
+            _spawner.enabled = true;
+            yield return Until(() => _spawner.Enemies.Count == 5, 1);
+            var boss = Object.FindAnyObjectByType<Boss>();
+            var word = boss.GetComponent<WordEnemy>();
+            _player.Life.TakeHit(Time.time - 100);
+            _shots.enabled = false;
+            yield return Until(() => boss.transform.position.y <= _tuning.BossStop, 10);
+
+            // 最後の1打を撃っても、弾が着くまでは組み変わらず、勝ちにもならない
+            var parts = _spawner.Enemies.ToArray();
+            Defeat(boss, 5);
+            yield return null;
+            yield return null;
+            Assert.That(_spawner.IsWon, Is.False);
+            Assert.That(word.IsChanging, Is.False);
+
+            _shots.enabled = true;
+            _shots.Fire(new Vector2(-3, 4));
+            var kept = parts[0].transform.localPosition;
+            foreach (var part in parts)
+            {
+                part.Shatter();
+            }
+
+            Assert.That(word.IsChanging, Is.True);
+            Assert.That(boss.Phase, Is.EqualTo(1));
+            Assert.That(_player.Life.Remaining, Is.EqualTo(_tuning.MaxLife), "体力が戻っていない");
+            Assert.That(Vector3.Distance(word.Parts[0].transform.localPosition, kept), Is.LessThan(0.01f), "G が元の場所から動き出していない");
+            yield return null;
+            Assert.That(_shots.Shots, Is.Empty, "画面の弾が残っている");
+            Assert.That(new string(_spawner.Enemies.Select(part => part.Letter).ToArray()), Is.EqualTo("GARAGE"));
+
+            // 組み変わる間は、狙えず、触れても被弾せず、撃たず、文字が1周以上回る
+            var start = Time.time;
+            var turned = 0f;
+            var last = (Vector2)word.Parts[0].transform.localPosition;
+            while (word.IsChanging && Time.time - start < 5)
+            {
+                Assert.That(boss.OpenPart, Is.Null);
+                Assert.That(word.Parts.Any(part => part.IsTargetable), Is.False);
+                Assert.That(word.Parts.Any(part => part.Touches(part.transform.position, 1)), Is.False);
+                Assert.That(_shots.Shots, Is.Empty);
+                Assert.That(_session.IsOver || _spawner.IsWon, Is.False);
+                Assert.That(Time.timeScale, Is.EqualTo(1), "途中の段階でスローになった");
+                yield return null;
+                var now = (Vector2)word.Parts[0].transform.localPosition;
+                turned += Mathf.Abs(Vector2.SignedAngle(last, now));
+                last = now;
+            }
+
+            Assert.That(Time.time - start, Is.EqualTo(_tuning.BossChangeTime).Within(0.1f));
+            Assert.That(turned, Is.GreaterThan(360));
+            Assert.That(boss.OpenPart, Is.SameAs(word.Parts[0]));
+            for (var i = 0; i < 6; i++)
+            {
+                Assert.That(word.Parts[i].transform.localPosition.x, Is.EqualTo(StageScript.FormationOffset(i, 6)).Within(0.001f));
+                Assert.That(word.Parts[i].transform.localScale.x, Is.EqualTo(1).Within(0.001f));
+                Assert.That(word.Parts[i].GetComponentInChildren<CodeLabel>(), Is.Not.Null, "符号が隠れたまま");
+                Assert.That(word.Parts[i].Target.Progress, Is.Zero);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator 最後の段階を倒したときだけボーナスと演出が出てクリアになる()
+        {
+            StageChoice.ChosenMode = GameMode.Learn;
+            yield return LoadGame();
+            _player.enabled = false;
+            _spawner.Begin(StageScript.Parse("0 TI boss\nAT next"));
+            _spawner.enabled = true;
+            yield return Until(() => _spawner.Enemies.Count == 2, 1);
+            var boss = Object.FindAnyObjectByType<Boss>();
+            var word = boss.GetComponent<WordEnemy>();
+            foreach (var letter in "TI")
+            {
+                AimAt(boss.OpenPart);
+                yield return Perform(letter.ToString());
+            }
+
+            yield return Until(() => word.IsChanging, 2);
+            yield return Until(() => !word.IsChanging, 5);
+            var keeper = Object.FindAnyObjectByType<ScoreKeeper>();
+            Assert.That(word.Bonus, Is.Null, "途中の段階でボーナスが入った");
+            Assert.That(keeper.Score.Points, Is.EqualTo(300));
+            Assert.That(Object.FindAnyObjectByType<Finale>().IsPlaying, Is.False);
+
+            foreach (var letter in "AT")
+            {
+                AimAt(boss.OpenPart);
+                yield return Perform(letter.ToString());
+            }
+
+            // 全段階の6打に、ボーナスが掛かる
+            Assert.That(word.Bonus, Is.EqualTo(1200));
+            Assert.That(_spawner.IsWon, Is.True);
+            yield return Until(() => Object.FindAnyObjectByType<Finale>().IsPlaying, 2);
+            yield return Until(() => _session.IsOver, 5);
+            Assert.That(_session.IsCleared, Is.True);
+            Assert.That(keeper.Entry(true).IsPerfect, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator 三段階のボスは途中では終わらず変わるたびに体力が1ずつ戻る()
+        {
+            yield return LoadGame();
+            _shots.enabled = false;
+            _spawner.Begin(StageScript.Parse("0 T boss\nE next\nA next"));
+            _spawner.enabled = true;
+            yield return Until(() => _spawner.Enemies.Count == 1, 1);
+            var boss = Object.FindAnyObjectByType<Boss>();
+            var word = boss.GetComponent<WordEnemy>();
+            _player.Life.TakeHit(Time.time - 200);
+            _player.Life.TakeHit(Time.time - 100);
+            for (var phase = 0; phase < 3; phase++)
+            {
+                Assert.That(boss.Phase, Is.EqualTo(phase));
+                Assert.That(word.Parts.Single().Letter, Is.EqualTo("TEA"[phase]));
+                Assert.That(_player.Life.Remaining, Is.EqualTo(_tuning.MaxLife - 2 + phase));
+                Assert.That(_spawner.IsWon, Is.False);
+                Assert.That(word.Bonus, Is.Null);
+                AimAt(boss.OpenPart);
+                yield return Perform("TEA"[phase].ToString());
+                if (phase < 2)
+                {
+                    yield return Until(() => word.IsChanging, 2);
+                    yield return Until(() => !word.IsChanging, 5);
+                }
+            }
+
+            // T、E、A の4打
+            Assert.That(_spawner.IsWon, Is.True);
+            Assert.That(word.Bonus, Is.EqualTo(800));
+        }
+
+        [UnityTest]
         public IEnumerator 決めた高さで止まり文字と一緒に左右へ揺れる()
         {
             yield return LoadGame();

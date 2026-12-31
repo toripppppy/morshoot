@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Morshoot.Game::Morshoot.Game.GameTuning
   _fieldSize: {x: 9, y: 12}
   _playerSpeed: 6
+  _playerSlowSpeed: 2
   _playerRadius: 0.35
-  _hitRadius: 0.2
+  _hitRadius: 0.1
   _maxLife: 3
   _invincibleTime: 1.5
   _dashThreshold: 0.15
@@ -33,6 +34,7 @@ MonoBehaviour:
   _entranceDistance: 1
   _weaveWidth: 1
   _weavePeriod: 4
+  _sparkFrameTime: 0.06
   _shatterTime: 0.7
   _shatterDistance: 2
   _shrinkTime: 0.15
@@ -52,6 +54,30 @@ MonoBehaviour:
   _bossShotInterval: 2.4
   _bossAngryShotInterval: 1.4
   _bossAngryParts: 2
+  _bossRestTime: 1
+  _bossWarningTime: 0.8
+  _bossSummonDepth: 1.6
+  _wallOpenTime: 0.35
+  _bossCircleRadius: 1.9
+  _bossCirclePeriod: 10
+  _bossChangeTime: 1.6
+  _bossChangeRadius: 1.6
+  _bossFanAngle: 14
+  _bossRainStep: 0.9
+  _bossRainDepth: 1
+  _bossSnakeGap: 0.12
+  _bossSnakeWidth: 0.6
+  _bossSnakePeriod: 1.2
+  _bossSpiralAngle: 13
+  _bossSpiralSpeed: 0.8
+  _bossBreathTime: 1.2
+  _bossBreathAngle: 60
+  _bossBoltSpacing: 2.2
+  _bossBoltSpeed: 5
+  _bossBoltShots: 6
+  _bossBoltShotGap: 0.04
+  _bossStagger: 0.6
+  _bossSpikeSpeed: 2.2
   _defeatsToMaster: 3
   _stageIntroTime: 1.5
   _nextStageDelay: 0.5
@@ -66,3 +92,4 @@ MonoBehaviour:
   _wordBonus: 2
   _wallBonus: 1.5
   _wordBonusTime: 1
+  _scoreDropTime: 0.9

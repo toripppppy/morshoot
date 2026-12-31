@@ -2935,6 +2935,8 @@ MonoBehaviour:
   _score: {fileID: 1788503684}
   _stages: {fileID: 11400000, guid: d372c32cf2ede422ea342cee7e6518a5, type: 2}
   _bonus: {fileID: 1795329339}
+  _drops: {fileID: 1795329340}
+  _linePrefab: {fileID: 3540689424127966893, guid: 5387306a5ed8c4d36b698a448f86ebc0, type: 3}
 --- !u!4 &1743099105
 Transform:
   m_ObjectHideFlags: 0
@@ -3050,6 +3052,7 @@ GameObject:
   - component: {fileID: 1795329338}
   - component: {fileID: 1795329337}
   - component: {fileID: 1795329339}
+  - component: {fileID: 1795329340}
   m_Layer: 0
   m_Name: Hud
   m_TagString: Untagged
@@ -3205,6 +3208,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4f2355f93bf3c42cc94643947a9506ec, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Morshoot.Game::Morshoot.Game.WordBonusDisplay
+  _tuning: {fileID: 11400000, guid: 4824415b8ac834a8e9e526eeeff3b457, type: 2}
+  _camera: {fileID: 519420031}
+  _canvas: {fileID: 1795329336}
+  _session: {fileID: 1788503682}
+  _template: {fileID: 257676485}
+--- !u!114 &1795329340
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1795329332}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 95bc1351e06264793914a54a1bd2da95, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Morshoot.Game::Morshoot.Game.ScoreDropDisplay
   _tuning: {fileID: 11400000, guid: 4824415b8ac834a8e9e526eeeff3b457, type: 2}
   _camera: {fileID: 519420031}
   _canvas: {fileID: 1795329336}

@@ -44,7 +44,7 @@ namespace Morshoot.Tests
             var script = StageScript.Parse(string.Concat(Enumerable.Range(1, 10).Select(time => $"{time} E straight 0.5\n")) + "11 X straight 0.5");
             var (score, keying) = Play("XEEEEEEEEEE");
             Assert.That(score.Points, Is.LessThan(script.BestScore(_rules)));
-            Assert.That(script.IsPerfect(score, keying, _rules), Is.True);
+            Assert.That(script.IsPerfect(score, keying), Is.True);
         }
 
         [Test]
@@ -52,29 +52,43 @@ namespace Morshoot.Tests
         {
             var script = StageScript.Parse("1 E straight 0.5\n2 E straight 0.5\n3 E straight 0.5");
             var (score, keying) = Play("EE");
-            Assert.That(script.IsPerfect(score, keying, _rules), Is.False, "倒し残した");
+            Assert.That(script.IsPerfect(score, keying), Is.False, "倒し残した");
 
             var longer = StageScript.Parse(string.Concat(Enumerable.Range(1, 12).Select(time => $"{time} E straight 0.5\n")));
             (score, keying) = Play("EEEEEEEEEEEE", mistakeBefore: 5);
-            Assert.That(longer.IsPerfect(score, keying, _rules), Is.False, "途中で誤った");
+            Assert.That(longer.IsPerfect(score, keying), Is.False, "途中で誤った");
         }
 
         [Test]
-        public void 誤っても得点が理論値に届けば獲得になる()
+        public void 得点が理論値に届いても誤っていれば獲得にならない()
         {
             // コンボが0のうちに誤っても、得点は減らない
             var script = StageScript.Parse("1 E straight 0.5\n2 E straight 0.5\n3 E straight 0.5");
             var (score, keying) = Play("EEE", mistakeBefore: 0);
-            Assert.That(keying.Mistakes, Is.Not.Empty);
             Assert.That(score.Points, Is.EqualTo(script.BestScore(_rules)));
-            Assert.That(script.IsPerfect(score, keying, _rules), Is.True);
+            Assert.That(script.IsPerfect(score, keying), Is.False);
+        }
+
+        [Test]
+        public void ボスの全段階の文字を数えボーナスは最後に全部の打数で1回だけ入る()
+        {
+            // T 100、I 200、A 200、T 100 とボーナス (1+2+2+1)×100×2
+            var script = StageScript.Parse("1 TI boss\nAT next");
+            Assert.That(script.EnemyCount, Is.EqualTo(4));
+            Assert.That(script.Letters, Is.EquivalentTo("TIA"));
+            Assert.That(script.BestScore(_rules), Is.EqualTo(1800));
+
+            var (score, keying) = Play("TI");
+            Assert.That(script.IsPerfect(score, keying), Is.False, "最初の段階だけ倒した");
+            (score, keying) = Play("TIAT");
+            Assert.That(script.IsPerfect(score, keying), Is.True);
         }
 
         [Test]
         public void 敵のいない出現表では獲得にならない()
         {
             var (score, keying) = Play("E");
-            Assert.That(StageScript.Parse("").IsPerfect(score, keying, _rules), Is.False);
+            Assert.That(StageScript.Parse("").IsPerfect(score, keying), Is.False);
         }
 
         [Test]

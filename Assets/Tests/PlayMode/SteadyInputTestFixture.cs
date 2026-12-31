@@ -9,14 +9,21 @@ namespace Morshoot.Tests
     /// </summary>
     public abstract class SteadyInputTestFixture : InputTestFixture
     {
+        private int _vSyncCount;
+
         public override void Setup()
         {
             base.Setup();
             Time.captureDeltaTime = 1 / 60f;
+
+            // 1フレームに進む時間は決めてあるため、画面の更新を待たずに速く終える
+            _vSyncCount = QualitySettings.vSyncCount;
+            QualitySettings.vSyncCount = 0;
         }
 
         public override void TearDown()
         {
+            QualitySettings.vSyncCount = _vSyncCount;
             Time.captureDeltaTime = 0;
             base.TearDown();
         }
