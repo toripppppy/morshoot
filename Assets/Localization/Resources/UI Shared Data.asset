@@ -1,0 +1,213 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19403, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: UI Shared Data
+  m_EditorClassIdentifier: UnityEngine.dll::Unity.Localization.SharedTableData
+  m_TableCollectionName: UI
+  m_TableCollectionNameGuid: 3e1e51e39e30b497498dd467d6805c76
+  m_KeyGenerator:
+    rid: 2453867655434862678
+  m_Entries:
+  - m_Id: 5897261056
+    m_Key: title.start
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 249888313344
+    m_Key: title.tutorial
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 250517458944
+    m_Key: menu.title
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 251054329856
+    m_Key: menu.mode_select
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 251553452032
+    m_Key: menu.stage_select
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 252052574208
+    m_Key: mode.learn
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 252606222336
+    m_Key: mode.normal
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253080178688
+    m_Key: mode.operator
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253713518592
+    m_Key: mode.learn.about
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254183280640
+    m_Key: mode.normal.about
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254640459776
+    m_Key: mode.operator.about
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255475126272
+    m_Key: stage.name
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256343347200
+    m_Key: stage.intro
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 257094127616
+    m_Key: stage.locked
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 257811353600
+    m_Key: stage.high_scores
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 258440499200
+    m_Key: stage.cleared
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 258964787200
+    m_Key: stage.letters
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 259728150528
+    m_Key: hud.score
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 260327936000
+    m_Key: hud.combo
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 260810280960
+    m_Key: hud.life
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 261280043008
+    m_Key: bonus.word
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 261766582272
+    m_Key: bonus.wall
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 262240538624
+    m_Key: result.stage_clear
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 262710300672
+    m_Key: result.game_over
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 263259754496
+    m_Key: result.max_combo
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 263775653888
+    m_Key: result.accuracy
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264316719104
+    m_Key: result.mistakes
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264811646976
+    m_Key: result.none
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 265314963456
+    m_Key: result.next
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 265788919808
+    m_Key: result.retry
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266267070464
+    m_Key: result.tutorial_clear
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266753609728
+    m_Key: result.ready
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 267235954688
+    m_Key: tutorial.move
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 267722493952
+    m_Key: tutorial.dot
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 268204838912
+    m_Key: tutorial.dash
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 268678795264
+    m_Key: tutorial.both
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 269152751616
+    m_Key: tutorial.last
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 2453867655434862678
+      type: {class: DistributedUIDGenerator, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CustomEpoch: 1798683364744

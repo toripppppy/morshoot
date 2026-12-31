@@ -189,12 +189,12 @@ namespace Morshoot.Game
         private void ShowStages()
         {
             var mode = StageChoice.Mode;
-            _modeName.text = mode.ToString().ToUpperInvariant();
+            _modeName.text = Words.Of(mode);
             for (var i = 0; i < _stageButtons.Length; i++)
             {
                 var isLocked = !RecordStore.Records.IsOpen(mode, i);
                 _stageButtons[i].IsLocked = isLocked;
-                _stageButtons[i].Label = $"STAGE {i + 1}{(isLocked ? "\n<size=28>LOCKED</size>" : "")}";
+                _stageButtons[i].Label = Words.Get("stage.name", i + 1) + (isLocked ? $"\n<size=28>{Words.Get("stage.locked")}</size>" : "");
             }
 
             var index = StageChoice.Index;

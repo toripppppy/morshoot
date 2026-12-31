@@ -315,5 +315,10 @@
   "Morshoot.Tests.WordEnemyTests.どの文字からでも倒せて縮んだ文字には当たらず触れても被弾しない": 1,
   "Morshoot.Tests.WordEnemyTests.倒した文字は縮んで残り単語と一緒に下りる": 2,
   "Morshoot.Tests.WordEnemyTests.単語は素早く入り倍率の速さで下りて蛇行では揺れる": 1,
-  "Morshoot.Tests.WordEnemyTests.残したまま下へ抜けると縮んだ文字も一緒に消える": 1
+  "Morshoot.Tests.WordEnemyTests.残したまま下へ抜けると縮んだ文字も一緒に消える": 1,
+  "Morshoot.Tests.WordsTests.どの言語にもすべての訳があり差し込む場所の数が同じ": 1,
+  "Morshoot.Tests.WordsTests.どの言語の表も名前だけで読み込める": 1,
+  "Morshoot.Tests.WordsTests.コードと場面で使う言葉はすべて表にある": 1,
+  "Morshoot.Tests.WordsTests.言葉を引くと値が入りモードの名前も出る": 1,
+  "Morshoot.Tests.WordsTests.訳に使う文字はすべてフォントに入っている": 1
 }

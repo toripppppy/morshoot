@@ -22,11 +22,11 @@ namespace Morshoot.Game
 
         public void Show(GameMode mode, int stage)
         {
-            _name.text = $"STAGE {stage + 1}";
+            _name.text = Words.Get("stage.name", stage + 1);
             var scores = RecordStore.Records.Scores(mode, stage);
             var rows = Enumerable.Range(0, PlayRecords.TableSize).ToArray();
             _points.text = string.Join("\n", rows.Select(row => row < scores.Count ? ScoreStyle.Show(scores[row]) : "-"));
-            _marks.text = string.Join("\n", rows.Select(row => row < scores.Count && scores[row].IsCleared ? "CLEAR" : ""));
+            _marks.text = string.Join("\n", rows.Select(row => row < scores.Count && scores[row].IsCleared ? Words.Get("stage.cleared") : ""));
 
             var known = _stages.LettersBefore(stage).ToHashSet();
             var color = ColorUtility.ToHtmlStringRGB(_newLetter);

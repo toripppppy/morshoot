@@ -153,7 +153,7 @@ namespace Morshoot.Game
             var enemy = Instantiate(_enemyPrefab, position, Quaternion.identity, transform);
             var wall = enemy.gameObject.AddComponent<Wall>();
             enemy.SpawnAsWall(spawn.Letter, wall, spawn.Wall, _score, _script.Pace);
-            wall.Broken += () => _bonus.Show(wall.transform.position, wall.Points, "WALL BREAK");
+            wall.Broken += () => _bonus.Show(wall.transform.position, wall.Points, "bonus.wall");
             _enemies.Add(enemy);
             return enemy;
         }

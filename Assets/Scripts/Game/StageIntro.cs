@@ -29,7 +29,7 @@ namespace Morshoot.Game
         private void Awake()
         {
             _text = GetComponent<TMP_Text>();
-            _text.text = $"--- STAGE {StageChoice.Index + 1} ---";
+            _text.text = Words.Get("stage.intro", StageChoice.Index + 1);
             _width = _text.preferredWidth;
             _text.canvasRenderer.SetAlpha(0);
             gameObject.SetActive(!StageChoice.IsTutorial);

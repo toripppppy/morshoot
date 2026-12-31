@@ -4,6 +4,7 @@
     "references": [
         "Morshoot.Core",
         "Morshoot.Game",
+        "Unity.TextMeshPro",
         "Morshoot.Editor",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
