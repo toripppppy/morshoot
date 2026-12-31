@@ -218,6 +218,18 @@ namespace Morshoot.Tests
             }
         }
 
+        // 曲は長いため、すべてを展開せずに持つ
+        [Test]
+        public void ステージの曲が決まっていてメニューは無音にする()
+        {
+            var player = new SerializedObject(Resources.Load<SoundPlayer>(SoundPlayer.PrefabName));
+            var stage = (AudioClip)player.FindProperty("_stageMusic").objectReferenceValue;
+            Assert.That(stage != null, Is.True);
+            Assert.That(stage.name, Is.EqualTo("morshoot_game"));
+            Assert.That(stage.loadType, Is.EqualTo(AudioClipLoadType.CompressedInMemory));
+            Assert.That(player.FindProperty("_menuMusic").objectReferenceValue == null, Is.True);
+        }
+
         private static IEnumerator Load(string scene)
         {
             yield return SceneManager.LoadSceneAsync(scene);

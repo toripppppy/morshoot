@@ -253,4 +253,4 @@ MonoBehaviour:
   _menuStart: {fileID: 8300000, guid: 656a4a2232d1b46db9caeeaee574b399, type: 3}
   _menuClick: {fileID: 8300000, guid: bfc06af60b778473a8d307300d3a7395, type: 3}
   _menuMusic: {fileID: 0}
-  _stageMusic: {fileID: 0}
+  _stageMusic: {fileID: 8300000, guid: b69a92a7eeeca42baa8a058488aa5ea8, type: 3}
