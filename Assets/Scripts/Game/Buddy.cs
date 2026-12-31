@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Morshoot.Core;
 using UnityEngine;
 using UnityEngine.UI;
@@ -60,6 +61,9 @@ namespace Morshoot.Game
         [SerializeField] private Sprite _jump;
         [SerializeField] private Sprite _oops;
 
+        // 2キーで押しているキー。速く打つと、前を離す前に次を押すことがある
+        private readonly HashSet<MorseSymbol> _down = new();
+
         private Image _image;
         private RectTransform _canvas;
         private bool _hasRoom = true;
@@ -94,6 +98,8 @@ namespace Morshoot.Game
         {
             _key.Pressed += OnPressed;
             _key.Released += OnReleased;
+            _key.Struck += OnStruck;
+            _key.Lifted += OnLifted;
             _key.Cancelled += LetGo;
             _gun.Fired += OnFired;
         }
@@ -102,6 +108,8 @@ namespace Morshoot.Game
         {
             _key.Pressed -= OnPressed;
             _key.Released -= OnReleased;
+            _key.Struck -= OnStruck;
+            _key.Lifted -= OnLifted;
             _key.Cancelled -= LetGo;
             _gun.Fired -= OnFired;
         }
@@ -229,9 +237,25 @@ namespace Morshoot.Game
             }
         }
 
+        private void OnStruck(MorseSymbol symbol, double time)
+        {
+            _down.Add(symbol);
+            OnPressed(time);
+        }
+
+        private void OnLifted(MorseSymbol symbol, double time)
+        {
+            _down.Remove(symbol);
+            if (_down.Count == 0)
+            {
+                OnReleased(time);
+            }
+        }
+
         private void LetGo()
         {
             _isPressed = false;
+            _down.Clear();
         }
 
         private void OnFired(Shot shot)
