@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Morshoot.Game
 {
-    /// <summary>枠の外の右側に、今回の通しプレイの得点をステージごとに並べる。仕様: docs/core/05-presentation.md</summary>
+    /// <summary>枠の外の左上に、今回の通しプレイの得点をステージごとに並べる。仕様: docs/core/05-presentation.md</summary>
     public sealed class RunBoard : MonoBehaviour
     {
         // これより小さくしないと枠の外に収まらないなら、読めないため出さない
@@ -15,18 +15,15 @@ namespace Morshoot.Game
         [SerializeField] private GameTuning _tuning;
         [SerializeField] private Camera _camera;
         [SerializeField] private StageList _stages;
+        [SerializeField] private CodeTable _codes;
         [SerializeField] private TMP_Text _numbers;
         [SerializeField] private TMP_Text _points;
 
         private RectTransform _canvas;
 
-        // 上の得点の表示と左端がそろう位置
-        private Vector2 _home;
-
         private void Awake()
         {
             _canvas = (RectTransform)GetComponentInParent<Canvas>().transform;
-            _home = ((RectTransform)transform).anchoredPosition;
             _numbers.text = string.Join("\n", Enumerable.Range(1, _stages.Count));
             gameObject.SetActive(!StageChoice.IsTutorial);
         }
@@ -37,11 +34,16 @@ namespace Morshoot.Game
 
             var rect = (RectTransform)transform;
             var space = (_canvas.rect.width - FieldCamera.SizeOnCanvas(_tuning.Field.size, _camera, _canvas).x) / 2;
-            var scale = Mathf.Min(1, (space - (2 * Margin)) / rect.rect.width);
-            rect.localScale = scale < SmallestScale ? Vector3.zero : Vector3.one * scale;
+            var scale = Mathf.Min(1, (space - rect.anchoredPosition.x - Margin) / rect.rect.width);
+            if (_codes.gameObject.activeInHierarchy)
+            {
+                // 下の符号表には重ねない
+                var codes = (RectTransform)_codes.transform;
+                var height = _canvas.rect.height + rect.anchoredPosition.y - codes.anchoredPosition.y - codes.rect.height - Margin;
+                scale = Mathf.Min(scale, height / rect.rect.height);
+            }
 
-            // 横に狭い画面では、枠に重ならないところまで右へ寄せる
-            rect.anchoredPosition = new Vector2(Mathf.Max(_home.x, Margin + (rect.rect.width * scale) - space), _home.y);
+            rect.localScale = scale < SmallestScale ? Vector3.zero : Vector3.one * scale;
         }
 
         private static string Points(int stage)

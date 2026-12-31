@@ -6,7 +6,7 @@ namespace Morshoot.Game
 {
     /// <summary>
     /// 頭が電鍵になっている相棒。符号のボタンと一緒に頭のつまみが沈み、倒すと喜び、誤ると驚く。
-    /// コマを選ぶだけで、置き場所は Tutorial が決める。仕様: docs/core/05-presentation.md
+    /// 本編では画面の右下にいる。チュートリアルでの置き場所は Tutorial が決める。仕様: docs/core/05-presentation.md
     /// </summary>
     [RequireComponent(typeof(Image))]
     public sealed class Buddy : MonoBehaviour
@@ -23,7 +23,17 @@ namespace Morshoot.Game
         private const float BlinkInterval = 3.3f;
         private const float BlinkTime = 0.12f;
 
+        // 本編での置き場所(Canvas の長さ)。左端は、上の得点の表示とそろえる
+        private const float CornerSize = 200;
+        private const float CornerLeft = 460;
+        private const float CornerBottom = 50;
+        private const float Margin = 20;
+
+        // これより狭いところには出さない
+        private const float SmallestSize = 64;
+
         [SerializeField] private GameTuning _tuning;
+        [SerializeField] private Camera _camera;
         [SerializeField] private GameSession _session;
         [SerializeField] private KeyInput _key;
         [SerializeField] private PlayerGun _gun;
@@ -47,6 +57,8 @@ namespace Morshoot.Game
         [SerializeField] private Sprite _oops;
 
         private Image _image;
+        private RectTransform _canvas;
+        private bool _hasRoom = true;
         private bool _isPressed;
         private float _pressedAt = float.NegativeInfinity;
         private bool _isJoy;
@@ -59,7 +71,17 @@ namespace Morshoot.Game
         private void Awake()
         {
             _image = GetComponent<Image>();
+            _canvas = (RectTransform)GetComponentInParent<Canvas>().transform;
             _bornAt = Time.time;
+        }
+
+        private void Start()
+        {
+            // ステージの始まりも、新しい案内と同じように知らせる
+            if (!StageChoice.IsTutorial)
+            {
+                Call();
+            }
         }
 
         private void OnEnable()
@@ -80,7 +102,12 @@ namespace Morshoot.Game
 
         private void LateUpdate()
         {
-            _image.enabled = !_session.IsOver;
+            if (!StageChoice.IsTutorial)
+            {
+                PlaceInCorner();
+            }
+
+            _image.enabled = _hasRoom && !_session.IsOver;
             _image.sprite = Frame(Time.time);
         }
 
@@ -88,6 +115,43 @@ namespace Morshoot.Game
         public void Call()
         {
             _calledAt = Mathf.Max(Time.time, _reactedAt + ReactionTime);
+        }
+
+        /// <summary>
+        /// 上の辺の中央を置く位置と、使ってよい幅を決める(Canvas の長さ)。
+        /// 絵の1ドットを画面の整数ピクセルにし、位置もピクセルに合わせて、ドットの太さをそろえる。
+        /// </summary>
+        public void Place(Vector2 top, float width)
+        {
+            var area = (RectTransform)transform;
+            area.localScale = Vector3.one * (WholeDots(width) / area.rect.width);
+            area.anchoredPosition = top;
+            var at = area.position;
+            area.position = new Vector3(Mathf.Round(at.x), Mathf.Round(at.y), at.z);
+        }
+
+        // 1ドットが画面の整数ピクセルになるように切り下げた幅
+        private float WholeDots(float width)
+        {
+            var pixel = _canvas.lossyScale.x;
+            var dots = ((RectTransform)transform).rect.width;
+            return Mathf.Max(1, Mathf.Floor(width * pixel / dots)) / pixel * dots;
+        }
+
+        // 戦場の右の空きに収める。狭い画面では、枠に重ならないよう右へ寄せて小さくする
+        private void PlaceInCorner()
+        {
+            var screen = _canvas.rect.size;
+            var field = FieldCamera.SizeOnCanvas(_tuning.Field.size, _camera, _canvas).x;
+            var size = Mathf.Min(CornerSize, ((screen.x - field) / 2) - (2 * Margin));
+            _hasRoom = size >= SmallestSize;
+            if (_hasRoom)
+            {
+                // 切り下げた後の大きさで、左端を合わせる
+                var shown = WholeDots(size);
+                var left = Mathf.Max((screen.x / 2) - CornerLeft, (field / 2) + Margin);
+                Place(new Vector2(left + (shown / 2), (-screen.y / 2) + CornerBottom + shown), size);
+            }
         }
 
         private static bool IsFirst(float elapsed, float beat)

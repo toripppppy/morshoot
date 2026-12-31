@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Morshoot.Core;
 using Morshoot.Game;
 using NUnit.Framework;
 using TMPro;
@@ -13,7 +14,7 @@ using UnityEngine.UI;
 
 namespace Morshoot.Tests
 {
-    /// <summary>バディが打鍵と結果に合わせて動き、案内の横に収まることを確かめる。</summary>
+    /// <summary>バディが打鍵と結果に合わせて動き、案内の横や画面の右下に収まることを確かめる。</summary>
     public class BuddyTests : SteadyInputTestFixture
     {
         private Keyboard _keyboard;
@@ -195,18 +196,94 @@ namespace Morshoot.Tests
         }
 
         [UnityTest]
-        public IEnumerator チュートリアルの間だけ出る()
+        public IEnumerator チュートリアルでも本編でも出て結果画面では隠れる([Values(StageChoice.Tutorial, 0)] int stage)
         {
-            yield return Open();
+            yield return Open(stage);
             Assert.That(_buddy.enabled, Is.True);
-            _session.CompleteTutorial();
-            yield return Frames(3);
-            Assert.That(_buddy.enabled, Is.False, "結果画面に残っている");
+            if (stage == StageChoice.Tutorial)
+            {
+                _session.CompleteTutorial();
+            }
+            else
+            {
+                var life = _player.Life;
+                for (var start = Time.time; !_session.IsOver && Time.time - start < 5;)
+                {
+                    life.TakeHit(Time.time + ((10 - life.Remaining) * 100));
+                    yield return null;
+                }
+            }
 
-            StageChoice.Index = 0;
-            yield return SceneManager.LoadSceneAsync("Game");
             yield return Frames(3);
-            Assert.That(Object.FindAnyObjectByType<Buddy>(), Is.Null);
+            Assert.That(_session.IsOver, Is.True);
+            Assert.That(_buddy.enabled, Is.False, "結果画面に残っている");
+        }
+
+        [UnityTest]
+        public IEnumerator 本編でも始まりを知らせ打鍵と撃破と誤りに同じように反応する()
+        {
+            yield return Open(0);
+            var seen = new HashSet<string>();
+            yield return Watch(_tuning.BuddyCallTime / 2, seen);
+            Assert.That(seen, Is.EquivalentTo(new[] { "call", "look" }), "ステージの始まりを知らせない");
+            yield return Wait(_tuning.BuddyCallTime / 2);
+            Assert.That(Idle(), Does.Contain(Shown()));
+
+            _spawner.Begin(StageScript.Parse("speed 0.1\n60 E straight 0.5"));
+            _spawner.Spawn('E', new Vector2(0, 2));
+            _player.transform.position = new Vector3(0, -4);
+            yield return Frames(3);
+            Press(_keyboard.spaceKey);
+            yield return Frames(2);
+            Assert.That(Shown(), Is.EqualTo("press"));
+            seen.Clear();
+            yield return Wait(_tuning.DashThreshold);
+            yield return Watch(0.3f, seen);
+            Assert.That(seen, Is.EquivalentTo(new[] { "press", "hold" }));
+            Release(_keyboard.spaceKey);
+            yield return Wait(0.1f);
+            Assert.That(Shown(), Is.EqualTo("oops"));
+
+            yield return Tap();
+            yield return Wait(0.1f);
+            seen.Clear();
+            yield return Watch(0.5f, seen);
+            Assert.That(seen, Is.EquivalentTo(new[] { "happy", "jump" }));
+        }
+
+        [UnityTest]
+        public IEnumerator 本編では右下で枠と得点の表示に重ならず縦長では隠れる(
+            [Values(21f / 9, 16f / 9, 4f / 3, 9f / 16)] float aspect, [Values(0.42f, 1)] float scale)
+        {
+            yield return Open(0);
+            Resize(aspect, scale);
+            yield return Frames(3);
+            Assert.That(_buddy.enabled, Is.EqualTo(aspect > 1));
+            if (aspect < 1)
+            {
+                yield break;
+            }
+
+            var screen = (RectTransform)_buddy.canvas.rootCanvas.transform;
+            var field = FieldCamera.SizeOnCanvas(_tuning.Field.size, Camera.main, screen).x / 2;
+            var corners = new Vector3[4];
+            _buddy.rectTransform.GetWorldCorners(corners);
+            var (min, max) = (screen.InverseTransformPoint(corners[0]), screen.InverseTransformPoint(corners[2]));
+            Assert.That(min.x, Is.GreaterThan(field), "枠に重なっている");
+            Assert.That(max.y, Is.LessThan(0), "画面の下半分にいない");
+            Assert.That(max.x <= screen.rect.xMax && min.y >= screen.rect.yMin, Is.True, "画面からはみ出している");
+
+            var status = Object.FindObjectsByType<TMP_Text>().Single(text => text.name == "Status");
+            status.rectTransform.GetWorldCorners(corners);
+            Assert.That(screen.InverseTransformPoint(corners[1]).y - status.preferredHeight, Is.GreaterThan(max.y), "得点の表示に重なっている");
+            if (aspect > 1.5f)
+            {
+                var pixels = (min.x - screen.InverseTransformPoint(corners[0]).x) * scale;
+                Assert.That(pixels, Is.EqualTo(0).Within(1), "得点の表示と左端がそろわない");
+            }
+
+            var dot = _buddy.rectTransform.lossyScale.x;
+            Assert.That(dot, Is.GreaterThan(0.99f).And.EqualTo(Mathf.Round(dot)).Within(0.001f), "ドットの太さがそろわない");
         }
 
         [Test]
@@ -328,10 +405,10 @@ namespace Morshoot.Tests
             yield return Frames(3);
         }
 
-        private IEnumerator Open()
+        private IEnumerator Open(int stage = StageChoice.Tutorial)
         {
             _keyboard = InputSystem.AddDevice<Keyboard>();
-            StageChoice.Index = StageChoice.Tutorial;
+            StageChoice.Index = stage;
             yield return SceneManager.LoadSceneAsync("Game");
             yield return Frames(2);
             _buddy = Object.FindAnyObjectByType<Buddy>().GetComponent<Image>();

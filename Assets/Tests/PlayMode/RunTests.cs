@@ -117,9 +117,10 @@ namespace Morshoot.Tests
         }
 
         [UnityTest]
-        public IEnumerator 右の表は上の得点の表示と左端がそろう()
+        public IEnumerator 左上の得点は符号表の上にあり同じ大きさで読める()
         {
-            yield return Play(GameMode.Learn, 0);
+            // 26文字がすべて並ぶ、符号表が一番高いステージ
+            yield return Play(GameMode.Learn, 9);
             var board = (RectTransform)Object.FindAnyObjectByType<RunBoard>().transform;
             var canvas = board.GetComponentInParent<Canvas>();
             canvas.GetComponent<CanvasScaler>().enabled = false;
@@ -130,10 +131,13 @@ namespace Morshoot.Tests
             yield return Frames(3);
 
             var status = Object.FindObjectsByType<TMP_Text>().Single(text => text.name == "Status").rectTransform;
-            var (shown, above) = (new Vector3[4], new Vector3[4]);
+            var (shown, right, below) = (new Vector3[4], new Vector3[4], new Vector3[4]);
             board.GetWorldCorners(shown);
-            status.GetWorldCorners(above);
-            Assert.That(shown[0].x, Is.EqualTo(above[0].x).Within(0.5f));
+            status.GetWorldCorners(right);
+            ((RectTransform)Object.FindAnyObjectByType<CodeTable>().transform).GetWorldCorners(below);
+            Assert.That(shown[1].y, Is.EqualTo(right[1].y).Within(0.5f), "右の得点の表示と上端がそろわない");
+            Assert.That(shown[0].y, Is.GreaterThan(below[1].y), "符号表に重なっている");
+            Assert.That(board.localScale.x, Is.EqualTo(1));
         }
 
         [UnityTest]
@@ -224,14 +228,14 @@ namespace Morshoot.Tests
         }
 
         [UnityTest]
-        public IEnumerator 右下の得点は枠と得点の表示に重ならず縦長では隠れる([Values(21f / 9, 16f / 9, 4f / 3, 9f / 16)] float aspect)
+        public IEnumerator 左上の得点は枠と符号表に重ならず縦長では隠れる([Values(21f / 9, 16f / 9, 4f / 3, 5f / 4, 9f / 16)] float aspect, [Values(0, 5, 9)] int current)
         {
             for (var stage = 0; stage < 10; stage++)
             {
                 RunLog.Record(stage, new ScoreEntry(9999999, true, true));
             }
 
-            yield return Play(GameMode.Learn, 0);
+            yield return Play(GameMode.Learn, current);
             var board = (RectTransform)Object.FindAnyObjectByType<RunBoard>().transform;
             var canvas = board.GetComponentInParent<Canvas>();
             canvas.GetComponent<CanvasScaler>().enabled = false;
@@ -247,22 +251,28 @@ namespace Morshoot.Tests
                 yield break;
             }
 
+            // 5:4 では、文字の多いステージの符号表が画面の左を上まで使う
+            Assert.That(board.localScale.x, aspect > 1.3f || current == 0 ? Is.GreaterThanOrEqualTo(0.4f) : Is.Zero.Or.GreaterThanOrEqualTo(0.4f));
+            if (board.localScale.x == 0)
+            {
+                yield break;
+            }
+
             var tuning = Resources.FindObjectsOfTypeAll<GameTuning>().Single();
             var field = FieldCamera.SizeOnCanvas(tuning.Field.size, Camera.main, screen).x / 2;
             var corners = new Vector3[4];
             board.GetWorldCorners(corners);
             var (min, max) = (screen.InverseTransformPoint(corners[0]), screen.InverseTransformPoint(corners[2]));
-            Assert.That(min.x, Is.GreaterThan(field), "枠に重なっている");
-            Assert.That(max.x <= screen.rect.xMax && min.y >= screen.rect.yMin, Is.True, "画面からはみ出している");
+            Assert.That(max.x, Is.LessThan(-field), "枠に重なっている");
+            Assert.That(min.x >= screen.rect.xMin && max.y <= screen.rect.yMax, Is.True, "画面からはみ出している");
             foreach (var text in board.GetComponentsInChildren<TMP_Text>())
             {
                 Assert.That(text.preferredWidth, Is.LessThanOrEqualTo(text.rectTransform.rect.width));
                 Assert.That(text.preferredHeight, Is.LessThanOrEqualTo(text.rectTransform.rect.height));
             }
 
-            var status = Object.FindObjectsByType<TMP_Text>().Single(text => text.name == "Status");
-            status.rectTransform.GetWorldCorners(corners);
-            Assert.That(screen.InverseTransformPoint(corners[1]).y - status.preferredHeight, Is.GreaterThan(max.y), "得点の表示に重なっている");
+            ((RectTransform)Object.FindAnyObjectByType<CodeTable>().transform).GetWorldCorners(corners);
+            Assert.That(min.y, Is.GreaterThan(screen.InverseTransformPoint(corners[1]).y), "符号表に重なっている");
         }
 
         private static string Status()

@@ -398,6 +398,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Morshoot.Game::Morshoot.Game.Buddy
   _tuning: {fileID: 11400000, guid: 4824415b8ac834a8e9e526eeeff3b457, type: 2}
+  _camera: {fileID: 519420031}
   _session: {fileID: 1788503682}
   _key: {fileID: 1842892855329611723}
   _gun: {fileID: 1842892855329611720}
@@ -1052,11 +1053,11 @@ RectTransform:
   - {fileID: 961104339}
   m_Father: {fileID: 1795329336}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 1, y: 0}
-  m_AnchorMax: {x: 1, y: 0}
-  m_AnchoredPosition: {x: -200, y: 80}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 40, y: -60}
   m_SizeDelta: {x: 260, y: 400}
-  m_Pivot: {x: 1, y: 0}
+  m_Pivot: {x: 0, y: 1}
 --- !u!114 &687944176
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1072,6 +1073,7 @@ MonoBehaviour:
   _tuning: {fileID: 11400000, guid: 4824415b8ac834a8e9e526eeeff3b457, type: 2}
   _camera: {fileID: 519420031}
   _stages: {fileID: 11400000, guid: d372c32cf2ede422ea342cee7e6518a5, type: 2}
+  _codes: {fileID: 1893596459}
   _numbers: {fileID: 1456363836}
   _points: {fileID: 961104342}
 --- !u!1 &749431421
@@ -3135,11 +3137,11 @@ RectTransform:
   m_Children:
   - {fileID: 257676482}
   - {fileID: 1670590383}
-  - {fileID: 216659872}
   - {fileID: 749431424}
   - {fileID: 765832064}
   - {fileID: 673490814}
   - {fileID: 687944175}
+  - {fileID: 216659872}
   - {fileID: 2132603981}
   - {fileID: 1893596458}
   - {fileID: 1625858648}

@@ -62,7 +62,6 @@ namespace Morshoot.Game
         {
             _canvas = (RectTransform)_guide.GetComponentInParent<Canvas>().transform;
             _guide.gameObject.SetActive(StageChoice.IsTutorial);
-            _buddy.gameObject.SetActive(StageChoice.IsTutorial);
             enabled = StageChoice.IsTutorial;
         }
 
@@ -114,19 +113,7 @@ namespace Morshoot.Game
             var top = (field.y / 2) - GuideTop;
             _guide.rectTransform.anchoredPosition = new Vector2(-BuddyWidth / 2 * scale, top);
             _guide.rectTransform.localScale = Vector3.one * scale;
-            PlaceBuddy(new Vector2((GuideRowWidth - BuddyWidth) / 2 * scale, top), BuddyWidth * scale);
-        }
-
-        // 絵の1ドットを画面の整数ピクセルにし、位置もピクセルに合わせて、ドットの太さをそろえる
-        private void PlaceBuddy(Vector2 top, float width)
-        {
-            var area = (RectTransform)_buddy.transform;
-            var pixel = _canvas.lossyScale.x;
-            var dots = area.rect.width;
-            area.localScale = Vector3.one * (Mathf.Max(1, Mathf.Floor(width * pixel / dots)) / pixel);
-            area.anchoredPosition = top;
-            var at = area.position;
-            area.position = new Vector3(Mathf.Round(at.x), Mathf.Round(at.y), at.z);
+            _buddy.Place(new Vector2((GuideRowWidth - BuddyWidth) / 2 * scale, top), BuddyWidth * scale);
         }
 
         private void Add(int step, char letter, float x, string guide)
