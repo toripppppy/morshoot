@@ -83,6 +83,7 @@ unity command build run --target WebGL --output-path Builds/WebGL --confirm true
 | `Assets/Settings/Stage1.txt`〜`Stage10.txt` | ステージの出現表、倍率、ボスの段階と攻撃 |
 | `Assets/Settings/StageList.asset` | 遊べるステージの一覧。出現表を STAGE 1 から順に並べる |
 | `Assets/Tests/EditMode/`、`Assets/Tests/PlayMode/` | テスト |
+| `Assets/Tests/Duel/` | ボスと自動で戦う重いテスト。ほかと分けて走らせるため、別のアセンブリにしている |
 | `tools/check.py` | 品質チェック。Claude、reviewer、フックが共通で使う |
 | `tools/test-baseline.json` | 実行されたテストの一覧。`check.py` が合格時に更新する。手で編集せず、コミットに含める |
 | `.claude/hooks/gate.py` | Stop、コミット、レビューのフック。コミットの検査は `.githooks/pre-commit` から呼ばれる |
@@ -102,4 +103,4 @@ unity command build run --target WebGL --output-path Builds/WebGL --confirm true
 
 ## ブランチ
 
-`main <- feature/two-key`。2キーモードとキーの設定は `feature/two-key` で進め、すべてできてユーザーが確かめたら、PR で `main` に取り込む。ブラウザ版の対応は、後で別のブランチを切る。
+`main <- feature/faster-checks`。検査を速くする作業は `feature/faster-checks` で進め、PR で `main` に取り込む。ブラウザ版の対応は、後で別のブランチを切る。

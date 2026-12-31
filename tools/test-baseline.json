@@ -103,6 +103,7 @@
   "Morshoot.Tests.CodedTargetTests.誤った1打は打ち直しの1打目に数えない": 1,
   "Morshoot.Tests.CodedTargetTests.誤ると弾かれて最初から打ち直しになる": 1,
   "Morshoot.Tests.CodedTargetTests.誤ると打った符号とそれまでに正しかった数を知らせる": 1,
+  "Morshoot.Tests.DuelSetUpTests.対戦の間も音を消し遊ぶ人の記録と選択から保存先を分ける": 1,
   "Morshoot.Tests.FieldCameraTests.どの画面比でも領域がぴったり収まる": 4,
   "Morshoot.Tests.FieldCameraTests.シーンでは画面比が変わっても枠線の全体が映る": 1,
   "Morshoot.Tests.FontTests.どの場面の文字も選んだフォントで出す": 2,
