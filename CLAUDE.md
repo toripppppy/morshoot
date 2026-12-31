@@ -102,4 +102,4 @@ unity command build run --target WebGL --output-path Builds/WebGL --confirm true
 
 ## ブランチ
 
-`main <- feature/harder-boss`。ボス戦の強化は `feature/harder-boss` で進め、すべてできてユーザーが確かめたら、PR で `main` に取り込む。ブラウザ版の対応は、後で別のブランチを切る。
+`main <- feature/two-key`。2キーモードとキーの設定は `feature/two-key` で進め、すべてできてユーザーが確かめたら、PR で `main` に取り込む。ブラウザ版の対応は、後で別のブランチを切る。

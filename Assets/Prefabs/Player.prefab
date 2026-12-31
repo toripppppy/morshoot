@@ -316,6 +316,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Morshoot.Game::Morshoot.Game.KeyInput
   _key: {fileID: -2099379676528639254, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
+  _dot: {fileID: 5216063224611451846, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
+  _dash: {fileID: 589360617866613483, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
 --- !u!114 &2938519725557033938
 MonoBehaviour:
   m_ObjectHideFlags: 0

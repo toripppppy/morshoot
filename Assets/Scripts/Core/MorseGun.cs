@@ -29,6 +29,7 @@ namespace Morshoot.Core
         private readonly MorseKey _key;
         private readonly Targeting _targeting;
         private double _errorLockout;
+        private double _ignoreUntil = double.NegativeInfinity;
 
         public MorseGun(double dashThreshold, double errorLockout, double range)
         {
@@ -67,12 +68,20 @@ namespace Morshoot.Core
 
         public Shot? Release(double time)
         {
-            return Fire(_key.Release(time), time);
+            // 長点は境界に達した時刻に打たれている。フレームの遅れで無視が延びないよう、そこから数える。
+            var symbol = _key.Release(time);
+            return Fire(symbol, symbol == MorseSymbol.Dash ? _key.DashAt : time);
         }
 
         public Shot? Tick(double time)
         {
-            return Fire(_key.Tick(time), time);
+            return Fire(_key.Tick(time), _key.DashAt);
+        }
+
+        /// <summary>長短を測らず、押した時刻に、決まった1打を撃つ。</summary>
+        public Shot? Strike(MorseSymbol symbol, double time)
+        {
+            return time < _ignoreUntil ? null : Fire(symbol, time);
         }
 
         public void CancelPress()
@@ -80,7 +89,7 @@ namespace Morshoot.Core
             _key.Cancel();
         }
 
-        private Shot? Fire(MorseSymbol? symbol, double time)
+        private Shot? Fire(MorseSymbol? symbol, double firedAt)
         {
             if (symbol == null)
             {
@@ -90,9 +99,8 @@ namespace Morshoot.Core
             var strike = _targeting.Strike(symbol.Value);
             if (strike?.Result == StrikeResult.Rejected)
             {
-                // 長点は境界に達した時刻に打たれている。フレームの遅れで無視が延びないよう、そこから数える。
-                var firedAt = symbol == MorseSymbol.Dash ? _key.DashAt : time;
-                _key.IgnorePressesUntil(firedAt + _errorLockout);
+                _ignoreUntil = firedAt + _errorLockout;
+                _key.IgnorePressesUntil(_ignoreUntil);
             }
 
             return new Shot(symbol.Value, strike?.Target, strike?.Result);

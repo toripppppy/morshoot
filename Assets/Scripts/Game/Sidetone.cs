@@ -1,10 +1,11 @@
 using System;
+using Morshoot.Core;
 using UnityEngine;
 
 namespace Morshoot.Game
 {
     /// <summary>
-    /// 符号のボタンを押している間だけ、信号音を鳴らす。
+    /// 符号のボタンを押している間だけ、信号音を鳴らす。「・」に決まっているボタンでは、短く鳴らして止める。
     /// 鳴り始めを遅らせないため、音は無音のまま流し続け、音量だけを変える。
     /// </summary>
     [RequireComponent(typeof(AudioSource), typeof(KeyInput))]
@@ -17,6 +18,7 @@ namespace Morshoot.Game
         private AudioClip _clip;
         private int _frequency;
         private bool _held;
+        private float _soundFrom;
         private float _soundUntil;
 
         private void Awake()
@@ -31,6 +33,8 @@ namespace Morshoot.Game
         {
             _key.Pressed += OnPressed;
             _key.Released += OnReleased;
+            _key.Struck += OnStruck;
+            _key.Lifted += OnLifted;
             _key.Cancelled += Silence;
             AudioSettings.OnAudioConfigurationChanged += OnAudioConfigurationChanged;
             StartTone();
@@ -40,6 +44,8 @@ namespace Morshoot.Game
         {
             _key.Pressed -= OnPressed;
             _key.Released -= OnReleased;
+            _key.Struck -= OnStruck;
+            _key.Lifted -= OnLifted;
             _key.Cancelled -= Silence;
             AudioSettings.OnAudioConfigurationChanged -= OnAudioConfigurationChanged;
             Silence();
@@ -58,7 +64,8 @@ namespace Morshoot.Game
                 StartTone();
             }
 
-            _source.volume = _held || Time.unscaledTime < _soundUntil ? _tuning.ToneVolume * VolumeStore.Rate(VolumeKind.Effects) : 0;
+            var sounds = Time.unscaledTime >= _soundFrom && (_held || Time.unscaledTime < _soundUntil);
+            _source.volume = sounds ? _tuning.ToneVolume * VolumeStore.Rate(VolumeKind.Effects) : 0;
         }
 
         /// <summary>つなぎ目なく繰り返せる、1秒分の正弦波を作る。</summary>
@@ -102,6 +109,23 @@ namespace Morshoot.Game
         private void OnReleased(double time)
         {
             _held = false;
+        }
+
+        private void OnStruck(MorseSymbol symbol, double time)
+        {
+            // 前の音とつながって1つの長い音に聞こえないよう、少し切る
+            var now = Time.unscaledTime;
+            _soundFrom = _source.volume > 0 ? now + _tuning.ToneGap : now;
+            _held = symbol == MorseSymbol.Dash;
+            _soundUntil = _soundFrom + (_held ? _tuning.DashToneTime : _tuning.DotToneTime);
+        }
+
+        private void OnLifted(MorseSymbol symbol, double time)
+        {
+            if (symbol == MorseSymbol.Dash)
+            {
+                _held = false;
+            }
         }
 
         private void Silence()

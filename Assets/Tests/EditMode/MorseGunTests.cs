@@ -132,6 +132,28 @@ namespace Morshoot.Tests
             Assert.That(gun.ErrorLockout, Is.EqualTo(Lockout));
         }
 
+        [Test]
+        public void 決まった符号は長短を測らず押した時刻に撃つ()
+        {
+            var a = Letter('A');
+            var gun = Gun(a);
+            AssertShot(gun.Strike(MorseSymbol.Dot, 1), MorseSymbol.Dot, a, StrikeResult.Hit);
+            AssertShot(gun.Strike(MorseSymbol.Dash, 1), MorseSymbol.Dash, a, StrikeResult.Defeated);
+            Assert.That(gun.Tick(100), Is.Null, "押したままと数えている");
+        }
+
+        [TestCase(MorseSymbol.Dot, 'T')]
+        [TestCase(MorseSymbol.Dash, 'E')]
+        public void 決まった符号でも誤った直後だけ無視する(MorseSymbol wrong, char letter)
+        {
+            var right = wrong == MorseSymbol.Dot ? MorseSymbol.Dash : MorseSymbol.Dot;
+            var target = Letter(letter);
+            var gun = Gun(target);
+            AssertShot(gun.Strike(wrong, 1), wrong, target, StrikeResult.Rejected);
+            Assert.That(gun.Strike(right, 1 + Lockout - 0.001), Is.Null);
+            AssertShot(gun.Strike(right, 1 + Lockout), right, target, StrikeResult.Defeated);
+        }
+
         [TestCase(-0.1)]
         [TestCase(double.NaN)]
         public void 無視する長さが負では作れない(double lockout)

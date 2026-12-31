@@ -15,7 +15,8 @@ namespace Morshoot.Game
         [SerializeField] private EnemySpawner _spawner;
         [SerializeField] private Bullet _bulletPrefab;
 
-        private readonly List<(bool Pressed, double Time)> _inputs = new();
+        // Symbol は、「・」か「−」に決まっているボタンの符号。長短で打ち分けるボタンなら null
+        private readonly List<(bool Pressed, double Time, MorseSymbol? Symbol)> _inputs = new();
         private readonly List<TargetCandidate> _candidates = new();
         private KeyInput _key;
         private MorseGun _gun;
@@ -50,6 +51,8 @@ namespace Morshoot.Game
             InputSystem.onBeforeUpdate += RecordInputTime;
             _key.Pressed += OnPressed;
             _key.Released += OnReleased;
+            _key.Struck += OnStruck;
+            _key.Lifted += OnLifted;
             _key.Cancelled += CancelPress;
         }
 
@@ -57,6 +60,8 @@ namespace Morshoot.Game
         {
             _key.Pressed -= OnPressed;
             _key.Released -= OnReleased;
+            _key.Struck -= OnStruck;
+            _key.Lifted -= OnLifted;
             _key.Cancelled -= CancelPress;
             InputSystem.onBeforeUpdate -= RecordInputTime;
             CancelPress();
@@ -68,11 +73,15 @@ namespace Morshoot.Game
             _gun.DashThreshold = _tuning.DashThreshold;
             _gun.ErrorLockout = _tuning.ErrorLockout;
 
-            foreach (var (pressed, time) in _inputs)
+            foreach (var (pressed, time, symbol) in _inputs)
             {
                 // 1打ごとに選び直す。1フレームに何打も届いても、ボスの次の文字を続けて打てるようにするため。
                 UpdateCandidates();
-                if (pressed)
+                if (symbol is { } fixedSymbol)
+                {
+                    StrikeOrLift(fixedSymbol, pressed, time);
+                }
+                else if (pressed)
                 {
                     _gun.Press(time);
                 }
@@ -93,9 +102,28 @@ namespace Morshoot.Game
             if (held != null)
             {
                 // まだ押しているため、離すまで伸ばす
-                _heldBullet = held;
-                held.Hold(transform);
+                Hold(held);
             }
+        }
+
+        private void StrikeOrLift(MorseSymbol symbol, bool pressed, double time)
+        {
+            // 長点を伸ばしたまま次を打ったら、切り離す
+            if (pressed || symbol == MorseSymbol.Dash)
+            {
+                LetGoBullet();
+            }
+
+            if (pressed && Fire(_gun.Strike(symbol, time)) is { } bullet && symbol == MorseSymbol.Dash)
+            {
+                Hold(bullet);
+            }
+        }
+
+        private void Hold(Bullet bullet)
+        {
+            _heldBullet = bullet;
+            bullet.Hold(transform);
         }
 
         private void RecordInputTime()
@@ -105,12 +133,22 @@ namespace Morshoot.Game
 
         private void OnPressed(double time)
         {
-            _inputs.Add((true, time));
+            _inputs.Add((true, time, null));
         }
 
         private void OnReleased(double time)
         {
-            _inputs.Add((false, time));
+            _inputs.Add((false, time, null));
+        }
+
+        private void OnStruck(MorseSymbol symbol, double time)
+        {
+            _inputs.Add((true, time, symbol));
+        }
+
+        private void OnLifted(MorseSymbol symbol, double time)
+        {
+            _inputs.Add((false, time, symbol));
         }
 
         private void CancelPress()

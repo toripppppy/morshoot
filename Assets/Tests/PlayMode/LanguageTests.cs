@@ -27,6 +27,7 @@ namespace Morshoot.Tests
         {
             base.Setup();
             SeparateRecords.Clear();
+            SeparateKeys.Clear();
             SeparateLanguage.Clear();
             _keyboard = InputSystem.AddDevice<Keyboard>();
         }
@@ -37,6 +38,7 @@ namespace Morshoot.Tests
             StageChoice.ChosenMode = null;
             SeparateLanguage.Clear();
             SeparateRecords.Clear();
+            SeparateKeys.Clear();
             base.TearDown();
         }
 
@@ -105,11 +107,23 @@ namespace Morshoot.Tests
             StageChoice.Index = StageChoice.Tutorial;
             yield return Open("Game");
             var guide = Object.FindObjectsByType<TMP_Text>().Single(text => text.text == Words.Get("tutorial.move"));
-            foreach (var key in new[] { "tutorial.move", "tutorial.dot", "tutorial.dash", "tutorial.both", "tutorial.last" })
+            foreach (var mode in new[] { KeyingMode.OneKey, KeyingMode.TwoKeys })
             {
-                guide.text = Words.Get(key);
-                AssertFits(key);
+                KeyBindings.Mode = mode;
+                foreach (var chosen in new[] { ("space", "n", "m"), ("numpadMultiply", "printScreen", "backspace") })
+                {
+                    KeyBindings.Choose(KeyRole.Single, chosen.Item1);
+                    KeyBindings.Choose(KeyRole.Dot, chosen.Item2);
+                    KeyBindings.Choose(KeyRole.Dash, chosen.Item3);
+                    foreach (var key in new[] { "tutorial.move", "tutorial.dot", "tutorial.dash", "tutorial.both", "tutorial.last" })
+                    {
+                        guide.text = Tutorial.GuideOf(key);
+                        AssertFits(key);
+                    }
+                }
             }
+
+            SeparateKeys.Clear();
 
             StageChoice.Index = 0;
             StageChoice.ChosenMode = GameMode.Learn;
@@ -135,6 +149,27 @@ namespace Morshoot.Tests
             yield return Tap(_keyboard.enterKey);
             Assert.That(Shown(), Does.Contain(Words.Get("settings.close")));
             AssertFits("設定");
+            foreach (var _ in new[] { "SE", "BGM", "打ち方" })
+            {
+                yield return Tap(_keyboard.downArrowKey);
+            }
+
+            yield return Tap(_keyboard.downArrowKey);
+            yield return Tap(_keyboard.enterKey);
+            Assert.That(Shown(), Does.Contain(Words.Get("settings.key.wait")));
+            AssertFits("キーを待つ間");
+            yield return Tap(_keyboard.enterKey);
+            Assert.That(Shown(), Does.Contain(Words.Get("settings.key.refused")));
+            AssertFits("使えないキー");
+            yield return Tap(_keyboard.escapeKey);
+
+            // 名前の一番長いキー
+            KeyBindings.Choose(KeyRole.Dot, "numpadMultiply");
+            KeyBindings.Choose(KeyRole.Dash, "printScreen");
+            yield return Tap(_keyboard.upArrowKey);
+            yield return Tap(_keyboard.enterKey);
+            Assert.That(Shown(), Does.Contain(Words.Get("settings.keying.two_about")).And.Contain("PRINT"));
+            AssertFits("2キー");
         }
 
         private static void AssertFits(string screen)

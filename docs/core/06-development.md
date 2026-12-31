@@ -108,12 +108,13 @@ unity command font build
 - 言語を足すときは、Project Settings の Localization で言語を足し、表 `UI` のその言語の列をすべて埋めて、`font build` を実行する。
 - 選んだ言語は、`ChosenLanguage` が `PlayerPrefs` の `Language` に残す。標準の `PlayerPrefLocaleSelector` は、エディタで再生を止めると選んだ言語を消してしまうため、使わない。テストの間は、`SeparateLanguage` が保存先を分け、英語に固定する。
 - 選んだ音量は、`VolumeStore` が `PlayerPrefs` の `Volume Effects` と `Volume Music` に残す。テストの間は、`SeparateVolume` が保存先を分ける。
+- 選んだ打ち方と符号のキーは、`KeyBindings` が `PlayerPrefs` の `Keying Mode`、`Keying Single`、`Keying Dot`、`Keying Dash` に残す。テストの間は、`SeparateKeys` が保存先を分ける。
 - 訳の抜け、差し込みの数の違い、フォントにない文字は、`WordsTests` が見つける。枠からのはみ出しと折り返しは、`LanguageTests` が見つける。
 
 ## ブランチ運用 [決定]
-`main <- feature/harder-boss`
+`main <- feature/two-key`
 
-- まとまった機能ごとに `main` からブランチを切る。いまは、ボス戦の強化を `feature/harder-boss` で進める。ブラウザ版の対応は、後で別のブランチを切る。
+- まとまった機能ごとに `main` からブランチを切る。いまは、2キーモードとキーの設定を `feature/two-key` で進める。ブラウザ版の対応は、後で別のブランチを切る。
 - [作る範囲](01-overview.md#作る範囲-決定)がすべてできたら、ユーザーが遊んで確かめ、PR で `main` に取り込む。
 - Git LFS は使わない。大きな画像や音源を追加する段階で検討する。**[仮]**
 

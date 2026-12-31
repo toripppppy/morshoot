@@ -32,6 +32,7 @@ namespace Morshoot.Game
         [Header("設定")]
         [SerializeField] private GameObject _settings;
         [SerializeField] private MenuButton _language;
+        [SerializeField] private KeyingSettings _keying;
         [SerializeField] private MenuButton _closeSettings;
 
         [Header("難易度選択")]
@@ -95,7 +96,7 @@ namespace Morshoot.Game
             _toTutorial.Chosen += () => Play(StageChoice.Tutorial);
             _toTutorial.Sound = Sound.MenuStart;
             _toSettings.Chosen += () => Show(Screen.Settings);
-            _language.Chosen += Words.SwitchLanguage;
+            _language.Chosen += SwitchLanguage;
             _closeSettings.Chosen += CloseSettings;
             _toTitle.Chosen += () => Show(Screen.Title);
             _toModes.Chosen += () => Show(Screen.Modes);
@@ -203,6 +204,12 @@ namespace Morshoot.Game
             }
         }
 
+        private void SwitchLanguage()
+        {
+            Words.SwitchLanguage();
+            _keying.Show();
+        }
+
         private void CloseSettings()
         {
             Show(Screen.Title);
@@ -240,7 +247,7 @@ namespace Morshoot.Game
             {
                 Show(Screen.Title);
             }
-            else if (_settings.activeSelf)
+            else if (_settings.activeSelf && !_keying.Cancel())
             {
                 CloseSettings();
             }

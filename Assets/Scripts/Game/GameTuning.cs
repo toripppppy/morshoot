@@ -41,6 +41,12 @@ namespace Morshoot.Game
         [SerializeField, Range(0, 1)] private float _toneVolume = 0.25f;
         [Tooltip("ごく短い1打でも鳴らす長さ(秒)")]
         [SerializeField, Range(0, 0.1f)] private float _minToneTime = 0.04f;
+        [Tooltip("2キーで「・」を鳴らす長さ(秒)")]
+        [SerializeField, Range(0.02f, 0.2f)] private float _dotToneTime = 0.07f;
+        [Tooltip("2キーで「−」をすぐ離しても鳴らす長さ(秒)")]
+        [SerializeField, Range(0.05f, 0.5f)] private float _dashToneTime = 0.2f;
+        [Tooltip("2キーで続けて打ったとき、音の間に入れる無音の長さ(秒)")]
+        [SerializeField, Range(0, 0.05f)] private float _toneGap = 0.02f;
 
         [Header("効果音と音楽")]
         [Tooltip("効果音の大きさ。1なら、音のファイルのまま")]
@@ -229,6 +235,12 @@ namespace Morshoot.Game
         public float ToneVolume => _toneVolume;
 
         public float MinToneTime => _minToneTime;
+
+        public float DotToneTime => _dotToneTime;
+
+        public float DashToneTime => _dashToneTime;
+
+        public float ToneGap => _toneGap;
 
         public float EffectVolume => _effectVolume;
 

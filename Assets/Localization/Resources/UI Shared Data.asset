@@ -184,12 +184,12 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 267722493952
     m_Key: tutorial.dot
-    m_Flags: 0
+    m_Flags: 1
     m_Metadata:
       m_Items: []
   - m_Id: 268204838912
     m_Key: tutorial.dash
-    m_Flags: 0
+    m_Flags: 1
     m_Metadata:
       m_Items: []
   - m_Id: 268678795264
@@ -224,6 +224,66 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 89288469450752
     m_Key: settings.close
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 182805283803136
+    m_Key: settings.keying.one
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 182806495956992
+    m_Key: settings.keying.two
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 182807326429184
+    m_Key: settings.keying.one_about
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 182808102375424
+    m_Key: settings.keying.two_about
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 182808882515968
+    m_Key: settings.key
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 182809595547648
+    m_Key: settings.key.dot
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 182810308579328
+    m_Key: settings.key.dash
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 182811017416704
+    m_Key: settings.key.wait
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 182811717865472
+    m_Key: settings.key.refused
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 185753904680960
+    m_Key: tutorial.dot_key
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 185755062308864
+    m_Key: tutorial.dash_key
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 185755846643712
+    m_Key: tutorial.both_keys
     m_Flags: 0
     m_Metadata:
       m_Items: []
