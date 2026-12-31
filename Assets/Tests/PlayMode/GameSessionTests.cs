@@ -192,6 +192,29 @@ namespace Morshoot.Tests
         }
 
         [UnityTest]
+        public IEnumerator 自機の中心の丸は当たり判定と同じ大きさで無敵の間も消えない()
+        {
+            yield return LoadGame();
+            yield return null;
+            var circle = _player.transform.Find("Hit Circle").GetComponent<LineRenderer>();
+            Assert.That(Vector2.Distance(circle.bounds.center, _player.transform.position), Is.LessThan(0.001f));
+            var points = new Vector3[circle.positionCount];
+            circle.GetPositions(points);
+            foreach (var point in points)
+            {
+                var outer = circle.transform.TransformVector(point).magnitude + (circle.startWidth / 2);
+                Assert.That(outer, Is.EqualTo(_tuning.HitRadius).Within(0.001f));
+            }
+
+            _player.Life.TakeHit(Time.time);
+            for (var start = Time.time; Time.time - start < 0.5f;)
+            {
+                yield return null;
+                Assert.That(circle.enabled, Is.True);
+            }
+        }
+
+        [UnityTest]
         public IEnumerator 自機は設定した半径の円で敵に当たる()
         {
             yield return LoadGame();

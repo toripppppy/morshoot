@@ -13,8 +13,8 @@ namespace Morshoot.Game
         [Header("自機")]
         [SerializeField, Min(0.1f)] private float _playerSpeed = 6;
         [SerializeField, Min(0.05f)] private float _playerRadius = 0.35f;
-        [Tooltip("当たり判定の半径")]
-        [SerializeField, Min(0.01f)] private float _hitRadius = 0.2f;
+        [Tooltip("当たり判定の半径。自機の中心の丸も、この大きさになる")]
+        [SerializeField, Min(0.01f)] private float _hitRadius = 0.1f;
         [SerializeField, Range(1, 10)] private int _maxLife = 3;
         [Tooltip("被弾した後の無敵の長さ(秒)")]
         [SerializeField, Range(0, 5)] private float _invincibleTime = 1.5f;

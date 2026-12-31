@@ -166,8 +166,14 @@ namespace Morshoot.Tests
                 foreach (var x in xs)
                 {
                     var place = new Vector2(x, y);
-                    var safe = SafeTime(place, shots, falls, bolts, steps);
-                    var cost = ((Foresight - safe) * 100) + Mathf.Abs(x - aim) + (Mathf.Abs(y - _home) * 0.4f) + (Vector2.Distance(place, Position) * 0.05f);
+                    var far = Mathf.Abs(x - aim) + (Mathf.Abs(y - _home) * 0.4f) + (Vector2.Distance(place, Position) * 0.05f);
+                    if (far >= lowest)
+                    {
+                        // ずっと安全だとしても、いまの候補に勝てない。弾を読まずに飛ばす
+                        continue;
+                    }
+
+                    var cost = ((Foresight - SafeTime(place, shots, falls, bolts, steps)) * 100) + far;
                     if (cost < lowest)
                     {
                         (lowest, best) = (cost, place);

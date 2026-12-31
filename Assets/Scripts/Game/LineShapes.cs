@@ -107,6 +107,19 @@ namespace Morshoot.Game
             return Points(0, 0.5f, 0.5f, 0, 0, -0.5f, -0.5f, 0, 0, 0.5f);
         }
 
+        /// <summary>直径1の丸。始点と終点は重ねないため、loop で閉じて描く</summary>
+        public static Vector3[] Circle()
+        {
+            var points = new Vector3[24];
+            for (var i = 0; i < points.Length; i++)
+            {
+                var angle = 2 * Mathf.PI * i / points.Length;
+                points[i] = new Vector3(Mathf.Cos(angle), Mathf.Sin(angle)) / 2;
+            }
+
+            return points;
+        }
+
         /// <summary>縦に長い稲妻。中心が原点</summary>
         public static Vector3[] Lightning(float height)
         {

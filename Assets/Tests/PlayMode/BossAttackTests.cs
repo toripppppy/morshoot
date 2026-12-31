@@ -59,7 +59,6 @@ namespace Morshoot.Tests
         {
             yield return Fight("TTT boss\nrain 1 2.2");
             var field = _tuning.Field;
-            var width = 2 * (_tuning.HitRadius + _tuning.ShotRadius);
             var gaps = new float[3];
             for (var i = 0; i < gaps.Length; i++)
             {
@@ -69,16 +68,30 @@ namespace Morshoot.Tests
                 // 文字と符号に重ならない高さから降る
                 Assert.That(_shots.Shots.Max(shot => shot.transform.position.y), Is.LessThan(_boss.transform.position.y - Enemy.HalfHeight));
                 var walls = _shots.Shots.Select(shot => shot.transform.position.x).Append(field.xMin).Append(field.xMax).OrderBy(x => x).ToArray();
-                var open = Enumerable.Range(1, walls.Length - 1).Where(k => walls[k] - walls[k - 1] > width + 0.1f).ToArray();
-                Assert.That(open.Length, Is.EqualTo(1), "隙間が1つではない");
+                var open = Enumerable.Range(1, walls.Length - 1).Where(k => walls[k] - walls[k - 1] > BossAttacks.RainSpacing + 0.1f).ToArray();
+                Assert.That(open.Length, Is.EqualTo(1), "広い隙間が1つではない");
                 gaps[i] = (walls[open[0]] + walls[open[0] - 1]) / 2;
-                Assert.That(walls[open[0]] - walls[open[0] - 1], Is.GreaterThan(width * 2), "狭すぎる");
+                Assert.That(walls[open[0]] - walls[open[0] - 1], Is.GreaterThan(1.4f), "狭すぎる");
                 _shots.Clear();
                 yield return null;
             }
 
             Assert.That(gaps.Distinct().Count(), Is.EqualTo(3));
             Assert.That(gaps.Max() - gaps.Min(), Is.GreaterThan(1));
+        }
+
+        [UnityTest]
+        public IEnumerator 雨の弾と弾の間は正確に合わせれば通れて少しずれると当たる([Values(0, 0.1f, 0.15f)] float slip)
+        {
+            yield return Fight("TTT boss\nrain 9 2.2");
+            yield return Until(() => _shots.Shots.Count > 0);
+            var xs = _shots.Shots.Select(shot => shot.transform.position.x).OrderBy(x => x).ToArray();
+            Assert.That(xs[1] - xs[0], Is.EqualTo(BossAttacks.RainSpacing).Within(0.01f));
+            _player.enabled = true;
+            _player.transform.position = new Vector3(((xs[0] + xs[1]) / 2) + slip, _player.transform.position.y);
+            var bottom = _player.transform.position.y - 1;
+            yield return Until(() => _shots.Shots.Count == 0 || _shots.Shots.Min(shot => shot.transform.position.y) < bottom);
+            Assert.That(_player.Life.Remaining, Is.EqualTo(slip < 0.12f ? _tuning.MaxLife : _tuning.MaxLife - 1));
         }
 
         [UnityTest]

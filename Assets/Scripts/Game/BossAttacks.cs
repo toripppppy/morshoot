@@ -12,7 +12,7 @@ namespace Morshoot.Game
     /// </summary>
     public sealed class BossAttacks
     {
-        /// <summary>雨の列の間隔。自機がすり抜けられない狭さにする</summary>
+        /// <summary>雨の列の間隔。当たり判定の丸が、がんばれば弾の間を通れる広さにする</summary>
         public const float RainSpacing = 0.75f;
 
         private readonly GameTuning _tuning;
