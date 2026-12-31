@@ -89,7 +89,7 @@ namespace Morshoot.Game
                 wall.Points = points;
             }
 
-            if (defeated != null && defeated.Word is { OpenPart: null, Bonus: null } word)
+            if (defeated != null && defeated.Word is { OpenPart: null, HasNext: false, Bonus: null } word)
             {
                 word.Bonus = Score.AddWordBonus(word.Strokes, multiplier, _tuning.ScoreRules);
             }

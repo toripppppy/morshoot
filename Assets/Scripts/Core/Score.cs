@@ -39,6 +39,9 @@ namespace Morshoot.Core
 
         public int MaxCombo { get; private set; }
 
+        /// <summary>倒した敵の数。誤入力しても減らない</summary>
+        public int Defeats { get; private set; }
+
         /// <summary>次に倒したときの倍率</summary>
         public int Multiplier(ScoreRules rules)
         {
@@ -59,6 +62,7 @@ namespace Morshoot.Core
                 var points = (long)Math.Round((long)shot.Target.Code.Count * rules.PointsPerSymbol * Multiplier(rules) * bonus);
                 Points += points;
                 Combo++;
+                Defeats++;
                 MaxCombo = Math.Max(MaxCombo, Combo);
                 return points;
             }

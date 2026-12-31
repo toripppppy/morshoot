@@ -42,6 +42,21 @@ namespace Morshoot.Tests
         }
 
         [Test]
+        public void 体力は1ずつ戻り最大を超えず尽きた後には戻らない()
+        {
+            var life = new Life(2, 0);
+            life.Heal();
+            Assert.That(life.Remaining, Is.EqualTo(2));
+            life.TakeHit(0);
+            life.Heal();
+            Assert.That(life.Remaining, Is.EqualTo(2));
+            life.TakeHit(1);
+            life.TakeHit(2);
+            life.Heal();
+            Assert.That(life.IsGone, Is.True);
+        }
+
+        [Test]
         public void 無敵の長さを変えるといまの無敵にも効く()
         {
             var life = new Life(3, Invincible);

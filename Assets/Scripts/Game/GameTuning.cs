@@ -101,6 +101,10 @@ namespace Morshoot.Game
         [SerializeField, Min(0.1f)] private float _bossAngryShotInterval = 1.4f;
         [Tooltip("撃つ間隔が短くなる、残りの文字数")]
         [SerializeField, Min(0)] private int _bossAngryParts = 2;
+        [Tooltip("倒した単語の文字が回り、次の単語に組み変わる時間(秒)")]
+        [SerializeField, Range(0.1f, 5)] private float _bossChangeTime = 1.6f;
+        [Tooltip("組み変わる文字が回る輪の半径")]
+        [SerializeField, Range(0.5f, 3)] private float _bossChangeRadius = 1.6f;
 
         [Header("文字の学習")]
         [Tooltip("合わせて何回倒すと、その文字の符号の表示を消すか。途中で誤っても数え直さない")]
@@ -213,6 +217,10 @@ namespace Morshoot.Game
         public float BossAngryShotInterval => _bossAngryShotInterval;
 
         public int BossAngryParts => _bossAngryParts;
+
+        public float BossChangeTime => _bossChangeTime;
+
+        public float BossChangeRadius => _bossChangeRadius;
 
         public ScoreRules ScoreRules => new(_pointsPerSymbol, _comboPerMultiplier, _maxMultiplier, _wordBonus, _wallBonus);
 

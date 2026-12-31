@@ -23,6 +23,21 @@ namespace Morshoot.Game
             Life = new Life(_tuning.MaxLife, _tuning.InvincibleTime);
         }
 
+        private void OnEnable()
+        {
+            _spawner.BossChanged += OnBossChanged;
+        }
+
+        private void OnDisable()
+        {
+            _spawner.BossChanged -= OnBossChanged;
+        }
+
+        private void OnBossChanged()
+        {
+            Life.Heal();
+        }
+
         // 自機と敵が動き、撃破が決まった後に判定する
         private void LateUpdate()
         {

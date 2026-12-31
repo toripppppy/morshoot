@@ -126,7 +126,7 @@
 | 場面 | ファイル(`Assets/Sounds/SE/`) |
 |---|---|
 | 文字レベルの敵を倒す | `morshoot_chr_break` |
-| 単語レベルの敵を、すべて倒す | `morshoot_word_break` |
+| 単語レベルの敵か、ボスの途中の[段階](03-enemies-and-boss.md#段階の変化)を、すべて倒す(段階は **[仮]**) | `morshoot_word_break` |
 | ボスを倒す | `morshoot_boss_break` |
 | 壁を壊す | `morshoot_wall_break` |
 | 正しい弾が敵に着く | `morshoot_player_attack_correct` |

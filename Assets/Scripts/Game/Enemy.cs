@@ -72,6 +72,11 @@ namespace Morshoot.Game
                 return !Target.IsDefeated && _wall.Touches(center, radius);
             }
 
+            if (_word != null && _word.IsChanging)
+            {
+                return false;
+            }
+
             var offset = center - (Vector2)transform.position;
             var half = new Vector2(HalfWidth, HalfHeight);
             var nearest = Vector2.Max(-half, Vector2.Min(half, offset));
@@ -158,8 +163,7 @@ namespace Morshoot.Game
                 // 単語の部品は、すべて倒すまで縮んで残る
                 IsFallen = true;
                 _label.ShowAll();
-                _lines = GetComponentsInChildren<LineRenderer>();
-                _widths = System.Array.ConvertAll(_lines, line => line.widthMultiplier);
+                RememberLines();
                 _word.OnPartFallen();
             }
         }
@@ -220,7 +224,34 @@ namespace Morshoot.Game
         private void Shrink()
         {
             _shrinkAge += Time.deltaTime;
-            var scale = Mathf.SmoothStep(1, _tuning.FallenScale, Mathf.InverseLerp(0, _tuning.ShrinkTime, _shrinkAge));
+            Resize(Mathf.SmoothStep(1, _tuning.FallenScale, Mathf.InverseLerp(0, _tuning.ShrinkTime, _shrinkAge)));
+        }
+
+        /// <summary>単語が組み変わる間、文字の大きさを変える。0なら隠す。</summary>
+        public void Regrow(float scale)
+        {
+            if (_lines == null)
+            {
+                RememberLines();
+            }
+
+            gameObject.SetActive(scale > 0);
+            Resize(scale);
+        }
+
+        public void ShowCode(bool isShown)
+        {
+            _label.gameObject.SetActive(isShown);
+        }
+
+        private void RememberLines()
+        {
+            _lines = GetComponentsInChildren<LineRenderer>(true);
+            _widths = System.Array.ConvertAll(_lines, line => line.widthMultiplier);
+        }
+
+        private void Resize(float scale)
+        {
             transform.localScale = Vector3.one * scale;
             for (var i = 0; i < _lines.Length; i++)
             {

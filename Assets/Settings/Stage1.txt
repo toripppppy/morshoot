@@ -87,5 +87,5 @@
 130.7 N     straight  0.7
 133   [SOS]   straight  0.5
 
-# ボス
+# ボス。次の行に「文字 next」を続けると、倒すたびにその単語へ組み変わる
 135   TITAN boss

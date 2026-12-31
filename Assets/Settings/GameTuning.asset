@@ -52,6 +52,8 @@ MonoBehaviour:
   _bossShotInterval: 2.4
   _bossAngryShotInterval: 1.4
   _bossAngryParts: 2
+  _bossChangeTime: 1.6
+  _bossChangeRadius: 1.6
   _defeatsToMaster: 3
   _stageIntroTime: 1.5
   _nextStageDelay: 0.5

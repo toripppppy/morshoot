@@ -60,21 +60,6 @@ namespace Morshoot.Core
         public string Word { get; }
     }
 
-    /// <summary>ステージの最後に出るボス</summary>
-    public readonly struct BossSpawn
-    {
-        public BossSpawn(double time, string letters)
-        {
-            Time = time;
-            Letters = letters;
-        }
-
-        /// <summary>早くてもこの秒数までは出ない。ほかの敵が残っていれば、いなくなるまで待つ。</summary>
-        public double Time { get; }
-
-        public string Letters { get; }
-    }
-
     /// <summary>ステージの激しさ。全ステージ共通の数値に掛ける倍率</summary>
     public readonly struct StagePace
     {
@@ -100,7 +85,7 @@ namespace Morshoot.Core
     /// ステージの出現表。1行に「秒 文字 動き 左右の位置」を書く。[JAZZ] のように囲むと単語レベルの敵、囲まずに続けると文字レベルの敵の横並びになる。
     /// 「秒 **W**___ wall」は、横幅を8つに分けて置く壁。文字の場所が窓、* がブロック、_ が空き。
     /// 出現より前の行には「speed 倍率」「shotspeed 倍率」「shotinterval 倍率」で激しさを書ける。
-    /// 最後の行には「秒 文字 boss」でボスを書ける。
+    /// 最後には「秒 文字 boss」でボスを書ける。その後に「文字 next」を続けると、倒すたびに次の単語へ組み変わる。
     /// </summary>
     public sealed class StageScript
     {
@@ -119,6 +104,7 @@ namespace Morshoot.Core
         private const char WallBlock = '*';
         private const string WallWord = "wall";
         private const string BossWord = "boss";
+        private const string NextPhaseWord = "next";
         private const string SpeedWord = "speed";
         private const string ShotSpeedWord = "shotspeed";
         private const string ShotIntervalWord = "shotinterval";
@@ -171,10 +157,10 @@ namespace Morshoot.Core
             return score.Points;
         }
 
-        /// <summary>理論値を獲得したなら true。倒す順番で得点が少し変わるため、すべてを誤入力なしで倒せば、得点に関わらず認める。</summary>
-        public bool IsPerfect(Score score, KeyingRecord keying, ScoreRules rules)
+        /// <summary>すべての敵を誤入力なしで倒し、理論値を獲得したなら true。倒す順番で変わるため、得点は見ない。</summary>
+        public bool IsPerfect(Score score, KeyingRecord keying)
         {
-            return EnemyCount > 0 && ((score.Combo == EnemyCount && !keying.Mistakes.Any()) || score.Points >= BestScore(rules));
+            return EnemyCount > 0 && score.Defeats == EnemyCount && !keying.Mistakes.Any();
         }
 
         private static void DefeatWord(Score score, string word, ScoreRules rules)
@@ -208,7 +194,8 @@ namespace Morshoot.Core
         public static StageScript Parse(string text)
         {
             var spawns = new List<EnemySpawn>();
-            BossSpawn? boss = null;
+            var bossTime = 0.0;
+            var phases = new List<BossPhase>();
             var rates = new Dictionary<string, float>();
             var lines = text.Split('\n');
             for (var i = 0; i < lines.Length; i++)
@@ -219,15 +206,20 @@ namespace Morshoot.Core
                     continue;
                 }
 
-                Require(boss == null, i + 1, "ボスは最後の行に書く");
-                if (IsRate(words[0]))
+                if (phases.Count > 0)
+                {
+                    Require(words.Length == 2 && words[1].Equals(NextPhaseWord, StringComparison.OrdinalIgnoreCase), i + 1, $"ボスの後には「文字 {NextPhaseWord}」だけを書く");
+                    phases.Add(new BossPhase(ParseBossLetters(words[0], i + 1)));
+                }
+                else if (IsRate(words[0]))
                 {
                     Require(spawns.Count == 0, i + 1, "倍率は、敵の出現より前に書く");
                     AddRate(words, i + 1, rates);
                 }
                 else if (words.Length == 3 && words[2].Equals(BossWord, StringComparison.OrdinalIgnoreCase))
                 {
-                    boss = new BossSpawn(ParseTime(words[0], i + 1, spawns), ParseLetters(words[1], i + 1));
+                    bossTime = ParseTime(words[0], i + 1, spawns);
+                    phases.Add(new BossPhase(ParseBossLetters(words[1], i + 1)));
                 }
                 else if (words.Length == 3 && words[2].Equals(WallWord, StringComparison.OrdinalIgnoreCase))
                 {
@@ -240,7 +232,7 @@ namespace Morshoot.Core
             }
 
             var pace = new StagePace(rates.GetValueOrDefault(SpeedWord, 1), rates.GetValueOrDefault(ShotSpeedWord, 1), rates.GetValueOrDefault(ShotIntervalWord, 1));
-            return new StageScript(spawns, boss, pace);
+            return new StageScript(spawns, phases.Count > 0 ? new BossSpawn(bossTime, phases) : null, pace);
         }
 
         private static bool IsRate(string word)
@@ -291,6 +283,12 @@ namespace Morshoot.Core
             Require(TryParse(word, out var time) && time >= 0, line, $"秒は0以上の数にする: {word}");
             Require(spawns.Count == 0 || time >= spawns[^1].Time, line, "早い順に並べる");
             return time;
+        }
+
+        private static string ParseBossLetters(string word, int line)
+        {
+            Require(word.Length <= BossPhase.MaxLetters, line, $"ボスの単語は{BossPhase.MaxLetters}文字までにする: {word}");
+            return ParseLetters(word, line);
         }
 
         private static string ParseLetters(string word, int line)

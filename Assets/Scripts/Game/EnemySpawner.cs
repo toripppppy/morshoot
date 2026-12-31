@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Morshoot.Core;
@@ -21,6 +22,10 @@ namespace Morshoot.Game
         private double _elapsed;
         private int _next;
         private bool _bossAppeared;
+        private WordEnemy _boss;
+
+        /// <summary>ボスが次の段階へ組み変わり始めたときに知らせる。</summary>
+        public event Action BossChanged;
 
         /// <summary>画面にいる敵。出現した順に並ぶ。</summary>
         public IReadOnlyList<Enemy> Enemies
@@ -35,8 +40,8 @@ namespace Morshoot.Game
         /// <summary>出現表の敵がボスまですべて出て、画面からいなくなったら true</summary>
         public bool IsFinished => HasAllAppeared && Enemies.Count == 0;
 
-        /// <summary>出現表の敵がボスまですべて出て、残りの撃破もすべて確定したら true。弾の着弾を待たない。</summary>
-        public bool IsWon => HasAllAppeared && Enemies.All(enemy => enemy.Target.IsDefeated);
+        /// <summary>出現表の敵がボスの最後の段階まですべて出て、残りの撃破もすべて確定したら true。弾の着弾を待たない。</summary>
+        public bool IsWon => HasAllAppeared && !(_boss != null && _boss.HasNext) && Enemies.All(enemy => enemy.Target.IsDefeated);
 
         /// <summary>出現表の最後にボスがいれば true</summary>
         public bool HasBoss => _script.Boss != null;
@@ -63,7 +68,7 @@ namespace Morshoot.Game
         /// <summary>この出現表の理論値を獲得したなら true</summary>
         public bool IsPerfect(Score score, KeyingRecord keying)
         {
-            return _script.IsPerfect(score, keying, _tuning.ScoreRules);
+            return _script.IsPerfect(score, keying);
         }
 
         /// <summary>この標的の敵。いなければ null</summary>
@@ -105,17 +110,24 @@ namespace Morshoot.Game
             if (!_bossAppeared && _script.Boss is { } boss && _elapsed >= boss.Time && _next == _script.Spawns.Count && Enemies.Count == 0)
             {
                 _bossAppeared = true;
-                SpawnBoss(boss.Letters);
+                SpawnBoss(boss.Phases);
             }
         }
 
-        /// <summary>文字を横に並べたボスを出す。</summary>
+        /// <summary>段階が1つだけのボスを出す。</summary>
         public Boss SpawnBoss(string letters)
         {
-            var word = SpawnWord("Boss", letters, 0, true);
-            word.BreakSound = Sound.BossBreak;
-            var boss = word.gameObject.AddComponent<Boss>();
-            boss.Begin(_tuning, _shots, word, _script.Pace);
+            return SpawnBoss(new[] { new BossPhase(letters) });
+        }
+
+        /// <summary>文字を横に並べたボスを出す。</summary>
+        public Boss SpawnBoss(IReadOnlyList<BossPhase> phases)
+        {
+            _boss = SpawnWord("Boss", phases[0].Letters, 0, true);
+            _boss.BreakSound = Sound.BossBreak;
+            var boss = _boss.gameObject.AddComponent<Boss>();
+            boss.Changed += () => BossChanged?.Invoke();
+            boss.Begin(_tuning, _shots, _boss, _script.Pace, phases, this);
             return boss;
         }
 
@@ -128,15 +140,22 @@ namespace Morshoot.Game
             var parts = new Enemy[letters.Length];
             for (var i = 0; i < letters.Length; i++)
             {
-                parts[i] = Instantiate(_enemyPrefab, word.transform);
-                parts[i].transform.localPosition = new Vector3(StageScript.FormationOffset(i, letters.Length), 0);
-                parts[i].SpawnAsPart(letters[i], word, _score);
-                _enemies.Add(parts[i]);
+                parts[i] = SpawnPart(letters[i], word, new Vector3(StageScript.FormationOffset(i, letters.Length), 0));
             }
 
             word.Begin(_tuning, parts, isInOrder);
             word.Scattered += () => _bonus.Show(word.transform.position, word.Bonus ?? 0);
             return word;
+        }
+
+        /// <summary>単語の部品を1つ出す。position は、単語の中心からの位置</summary>
+        public Enemy SpawnPart(char letter, WordEnemy word, Vector3 position)
+        {
+            var part = Instantiate(_enemyPrefab, word.transform);
+            part.transform.localPosition = position;
+            part.SpawnAsPart(letter, word, _score);
+            _enemies.Add(part);
+            return part;
         }
 
         /// <summary>敵を1体出す。隣に別の文字が並ぶなら、その間隔を spacing に渡す。</summary>

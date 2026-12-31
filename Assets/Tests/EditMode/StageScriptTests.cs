@@ -183,10 +183,40 @@ namespace Morshoot.Tests
         {
             var script = StageScript.Parse("1 E straight 0.5\n2 TITAN boss\n# 終わり");
 
-            Assert.That(script.Boss, Is.EqualTo(new BossSpawn(2, "TITAN")));
+            var boss = script.Boss.Value;
+            Assert.That(boss.Time, Is.EqualTo(2));
+            Assert.That(boss.Phases.Select(phase => phase.Letters), Is.EqualTo(new[] { "TITAN" }));
             Assert.That(script.Spawns.Count, Is.EqualTo(1));
             Assert.That(StageScript.Parse("1 E straight 0.5").Boss, Is.Null);
             Assert.That(() => StageScript.Parse("2 TITAN boss\n3 E straight 0.5"), Throws.TypeOf<FormatException>().With.Message.Contains("2行目"));
+        }
+
+        [Test]
+        public void ボスの後に次の段階の単語を続けて書ける()
+        {
+            var boss = StageScript.Parse("1 E straight 0.5\n2 GOLEM boss\n  GARAGE next # 2段階目\nSTORAGE next").Boss.Value;
+            Assert.That(boss.Phases.Select(phase => phase.Letters), Is.EqualTo(new[] { "GOLEM", "GARAGE", "STORAGE" }));
+            Assert.That(boss.Letters, Is.EqualTo("GOLEMGARAGESTORAGE"));
+        }
+
+        [TestCase("2 GOLEM boss\n3 GARAGE boss")]
+        [TestCase("2 GOLEM boss\n3 E straight 0.5")]
+        [TestCase("2 GOLEM boss\nGARAGE")]
+        [TestCase("2 GOLEM boss\nGARAG5 next")]
+        [TestCase("2 GOLEM boss\nGARAGEGA next")]
+        [TestCase("1 E straight 0.5\nGARAGE next")]
+        public void 次の段階の書き方の誤りは行番号で知らせる(string text)
+        {
+            Assert.That(() => StageScript.Parse(text), Throws.TypeOf<FormatException>().With.Message.Contains("2行目"));
+        }
+
+        [TestCase("GOLEM", "GARAGE", new[] { 0, -1, -1, -1, -1, 3 })]
+        [TestCase("GARAGE", "STORAGE", new[] { -1, -1, -1, 2, 1, 0, 5 })]
+        [TestCase("TITAN", "NATION", new[] { 4, 3, 0, 1, -1, -1 })]
+        [TestCase("AB", "CD", new[] { -1, -1 })]
+        public void 次の単語へは同じ文字をある数だけ左から順に引き継ぐ(string from, string to, int[] expected)
+        {
+            Assert.That(BossPhase.Carry(from, to), Is.EqualTo(expected));
         }
 
         [Test]
@@ -195,7 +225,8 @@ namespace Morshoot.Tests
             var tuning = AssetDatabase.LoadAssetAtPath<GameTuning>("Assets/Settings/GameTuning.asset");
             var boss = Stage().Boss.Value;
 
-            Assert.That(boss, Is.EqualTo(new BossSpawn(135, "TITAN")));
+            Assert.That(boss.Time, Is.EqualTo(135));
+            Assert.That(boss.Letters, Is.EqualTo("TITAN"));
             var reach = StageScript.FormationOffset(boss.Letters.Length - 1, boss.Letters.Length) + 0.5f + tuning.BossSwayWidth;
             Assert.That(reach, Is.LessThanOrEqualTo(tuning.Field.xMax));
         }
