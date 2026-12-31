@@ -27,6 +27,7 @@ namespace Morshoot.Game
         [SerializeField] private GameObject _logo;
         [SerializeField] private MenuButton _start;
         [SerializeField] private MenuButton _toTutorial;
+        [SerializeField] private MenuButton _language;
 
         [Header("難易度選択")]
         [SerializeField] private GameObject _modes;
@@ -86,6 +87,7 @@ namespace Morshoot.Game
             StageChoice.Index = Mathf.Max(0, StageChoice.Index);
             _start.Chosen += () => Show(Screen.Modes);
             _toTutorial.Chosen += () => Play(StageChoice.Tutorial);
+            _language.Chosen += Words.SwitchLanguage;
             _toTitle.Chosen += () => Show(Screen.Title);
             _toModes.Chosen += () => Show(Screen.Modes);
             for (var i = 0; i < _modeButtons.Length; i++)

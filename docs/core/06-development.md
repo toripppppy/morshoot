@@ -96,7 +96,7 @@ unity command tune reset                                    # 保存されてい
 unity command font build
 ```
 
-- 入れる文字は、英数字、記号、かなのすべて。フォントにない文字があると、書き込まずにエラーになる。
+- 入れる文字は、英数字、記号、かなのすべてと、[翻訳の表](#画面の言葉-決定)に出る文字。訳に新しい漢字を使ったら、作り直す。フォントにない文字があると、書き込まずにエラーになる。
 - 場面から指しているフォントと材質の番号は、作り直しても変わらない。
 
 ## 画面の言葉 [決定]
@@ -105,7 +105,9 @@ unity command font build
 - コードからは `Words.Get("stage.name", 番号)` のように、言葉の名前で引く。`{0}` のある言葉は、表で Smart にする。
 - 場面に置いた文字は、`LocalizeStringEvent` で表につなぐ。
 - 表は `Resources` の直下に置き、`UI_en` のような名前でその場で読む(`ResourceFolderProvider`)。標準の JSON は後から読み込むため、ブラウザ版で最初の画面が空白になるおそれがある。設定から直接参照する方式(`ReferencedAssetProvider`)は、全テストを通すと参照が空になることがあったため、使わない。
-- 訳の抜け、差し込みの数の違い、フォントにない文字は、`WordsTests` が見つける。
+- 言語を足すときは、Project Settings の Localization で言語を足し、表 `UI` のその言語の列をすべて埋めて、`font build` を実行する。
+- 選んだ言語は、`ChosenLanguage` が `PlayerPrefs` の `Language` に残す。標準の `PlayerPrefLocaleSelector` は、エディタで再生を止めると選んだ言語を消してしまうため、使わない。テストの間は、`SeparateLanguage` が保存先を分け、英語に固定する。
+- 訳の抜け、差し込みの数の違い、フォントにない文字は、`WordsTests` が見つける。枠からのはみ出しと折り返しは、`LanguageTests` が見つける。
 
 ## ブランチ運用 [決定]
 `main <- feature/localization`

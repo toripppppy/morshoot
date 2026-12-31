@@ -1,6 +1,9 @@
 using System.IO;
 using System.Linq;
+using Morshoot.Game;
 using TMPro;
+using Unity.Localization;
+using Unity.Localization.Editor;
 using Unity.Pipeline.Commands;
 using UnityEditor;
 using UnityEngine;
@@ -44,10 +47,12 @@ namespace Morshoot.EditorTools
             return ExitCode.Success;
         }
 
-        /// <summary>英数字、記号、かなのすべて</summary>
+        /// <summary>英数字、記号、かなのすべてと、翻訳の表に出る文字</summary>
         internal static string Characters()
         {
-            return string.Concat(Range(' ', '~') + Range('ぁ', 'ゖ') + Range('ァ', 'ヺ') + Symbols);
+            var words = LocalizationEditorSettings.GetCollection(Words.Table).Tables
+                .SelectMany(table => table.Entries.OfType<StringEntry>()).SelectMany(entry => entry.Value).Where(letter => letter != '\n');
+            return string.Concat((Range(' ', '~') + Range('ぁ', 'ゖ') + Range('ァ', 'ヺ') + Symbols).Concat(words).Distinct());
         }
 
         private static string Range(char first, char last)

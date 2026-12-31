@@ -14,11 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.dll::Unity.Localization.LocalizationSettings
   m_AvailableLocales:
   - rid: 2453867655434862676
+  - rid: 2453867655434862716
   m_ProjectLocaleCode: en
   m_ResourceDatabase:
     rid: 2453867655434862673
   m_StartupSelectors:
   - rid: 2453867655434862674
+  - rid: 2453867655434862761
   - rid: 2453867655434862675
   m_PreferredLoading: 1
   m_SmartStringsSettings: {fileID: 0}
@@ -57,3 +59,13 @@ MonoBehaviour:
         m_LocaleName: English
         m_FallbackCode: 
         m_Enabled: 1
+    - rid: 2453867655434862716
+      type: {class: Locale, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_Code: ja
+        m_LocaleName: "\u65E5\u672C\u8A9E"
+        m_FallbackCode: en
+        m_Enabled: 1
+    - rid: 2453867655434862761
+      type: {class: ChosenLanguage, ns: Morshoot.Game, asm: Morshoot.Game}
+      data: 

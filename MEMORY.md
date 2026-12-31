@@ -6,14 +6,14 @@
 
 - タイトル、全10ステージ、26文字、チュートリアル、単語レベルの敵、壁は完成し、`main` に入った(PR #2、#3)。
 - 3つのモード(LEARN、NORMAL、OPERATOR)、ステージの解禁、スコアの記録、難易度選択、ステージ選択の改修と、ステージの始まりの表示、次のステージへのつなぎ、理論値の黄色表示、通しの得点表を作り終え、`main` に入った(PR #4)。
-- 日本語対応を `feature/localization` で進めている。画面の文字を TMP と DotGothic16 に替えた。文字は翻訳の表(Unity 6.7 に組み込みのローカリゼーション)から引くようにした。いまは英語だけで、次に日本語を足す。
+- 日本語対応を `feature/localization` で進めている。画面の文字を TMP と DotGothic16 に替えた。文字は翻訳の表(Unity 6.7 に組み込みのローカリゼーション)から引くようにした。日本語の訳と、タイトルの言語の切り替えも作った。訳の文面は、ユーザーの確認待ち。
 - ブラウザ版は、壁を作り替える前の版で、エラーなし、約60fpsを確かめた。いまの壁では、まだ確かめていない。
 - 壁は、全部倒すことを現実的に目指せるよう、文字の並びから「窓が1つある白いブロック」に作り替えた。敵の速さは、ユーザーの調整で2から1.2にし、重ならないように出る間隔を広げた。
 - 長短の境界、弾速、得点の数値は、ユーザーの判断で [仮] のままにしている。
 
 ## 次にやること
 
-1. 日本語の訳と、言語の切り替えを作る。説明文だけを日本語にし、短いゲーム用語は英語のまま残す。
+1. 日本語の文面と見た目を、ユーザーに確かめてもらう。
 2. 了承を得て、`feature/localization` から `main` への PR を出す。
 3. ブラウザ版の対応は、後で別のブランチを切る。
 
@@ -31,7 +31,7 @@
 2. Unity 6000.7.1f1(ブラウザ版も作るなら WebGL モジュールも)、Unity CLI、.NET SDK(元の PC は 10.0)、Python 3 を入れる。Claude Code には Unity プラグイン(`unity@claude-plugins-official`)を入れる。
 3. リポジトリで `git config core.hooksPath .githooks` を実行する。
 4. エディタでプロジェクトを開き、`Assets/Scenes/Game.unity` を開く。
-5. `unity status` が ready になったら、`python3 tools/check.py --force` で環境を確かめる。元の PC では、テスト508件が合格、Linter の指摘は0件。
+5. `unity status` が ready になったら、`python3 tools/check.py --force` で環境を確かめる。元の PC では、テスト515件が合格、Linter の指摘は0件。
 
 `tools/check.py` は macOS で作った。`fcntl` を使うため、Windows の Python では動かず、フックも失敗する。Windows で作業するなら、先に対応が要る。検査の基準の変更なので、ユーザーの確認を得る。
 
@@ -42,6 +42,7 @@
 - `Destroy` はフレームの終わりに効く。PlayMode テストでは、見える時点が1フレームずれることがある。待ち時間の上限は、フレーム数ではなく時間で決める。
 - 画面の動きを確かめる PlayMode テストは `SteadyInputTestFixture` を継承する。1フレームの時間が一定になり、PC が引っかかっても結果が変わらない。
 - `private static` フィールドは `_` で始める。static フィールドには `[AutoStaticsCleanup]` と `partial` が要る。
+- 翻訳の表を変えると、Unity が `Localization Settings.asset` に表の登録(`m_AliasByAddress`)を書き足し、`check.py` の途中で空に戻すことがある。「検査中にファイルが変わった」と出たら、もう一度実行する。登録は使っていないので、空のままコミットする。
 - 遊んだ記録は `PlayerPrefs` にある。PlayMode テストの間は、`SeparateRecords` が保存先を分ける。
 - `GameTuning` に項目を足したら、`unity command tune save --all` でアセットに書き込む。
 - ステージの出現表では、`boss` の行を最後に置く。

@@ -54,6 +54,7 @@ MonoBehaviour:
   - rid: 2453867655434862713
   - rid: 2453867655434862714
   - rid: 2453867655434862715
+  - rid: 2453867655434862718
   references:
     version: 2
     RefIds:
@@ -332,3 +333,10 @@ MonoBehaviour:
         m_Value: 'NOW TRY THESE
 
           THE CODE IS UNDER EACH ENEMY'
+    - rid: 2453867655434862718
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 10380264935424
+        m_Metadata:
+          m_Items: []
+        m_Value: 'LANGUAGE: ENGLISH'
