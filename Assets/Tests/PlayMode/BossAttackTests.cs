@@ -3,6 +3,7 @@ using System.Linq;
 using Morshoot.Core;
 using Morshoot.Game;
 using NUnit.Framework;
+using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
@@ -199,7 +200,7 @@ namespace Morshoot.Tests
         }
 
         [UnityTest]
-        public IEnumerator 棘は自機の真上から順に落ちて倒すとコンボだけが増える()
+        public IEnumerator 棘は自機の真上から順に落ちて倒しても得点もコンボも入らず何も表示しない()
         {
             yield return Fight("T boss\nspike 1 EI");
             _player.transform.position = new Vector3(2, _player.transform.position.y);
@@ -230,7 +231,12 @@ namespace Morshoot.Tests
             key.Release(currentTime);
             yield return null;
             Assert.That(spikes[0] == null || spikes[0].Target.IsDefeated, Is.True);
-            Assert.That((keeper.Score.Points, keeper.Score.Combo, keeper.Score.Defeats), Is.EqualTo((0L, 1, 0)));
+            Assert.That((keeper.Score.Points, keeper.Score.Combo, keeper.Score.Defeats), Is.EqualTo((0L, 0, 0)));
+
+            // 弾が着いて散っても、得点と倍率を出さない
+            yield return Until(() => spikes[0] == null);
+            yield return null;
+            Assert.That(Object.FindObjectsByType<TMP_Text>().Any(text => text.name is "Score Drop" or "Multiplier Drop"), Is.False);
         }
 
         [UnityTest]

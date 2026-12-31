@@ -31,9 +31,6 @@ namespace Morshoot.Game
         private float _left;
         private float _right;
 
-        /// <summary>壊したときに入った得点</summary>
-        public long Points { get; set; }
-
         /// <summary>崩れ始めたときに知らせる。</summary>
         public event Action Broken;
 

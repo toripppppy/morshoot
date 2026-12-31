@@ -92,3 +92,4 @@ MonoBehaviour:
   _wordBonus: 2
   _wallBonus: 1.5
   _wordBonusTime: 1
+  _scoreDropTime: 0.9

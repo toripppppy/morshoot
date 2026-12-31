@@ -28,8 +28,8 @@ namespace Morshoot.Game
 
         public bool IsShowing => _shown.Count > 0;
 
-        /// <summary>戦場の上の位置に、得点を出す。titleKey は、上に添える言葉の名前。0点なら出さない。</summary>
-        public void Show(Vector3 position, long points, string titleKey = "bonus.word")
+        /// <summary>戦場の上の位置に、得点を出す。multiplier は掛かった倍率で、2以上なら添える。titleKey は、上に添える言葉の名前。0点なら出さない。</summary>
+        public void Show(Vector3 position, long points, string titleKey = "bonus.word", int multiplier = 1)
         {
             if (points <= 0)
             {
@@ -38,7 +38,7 @@ namespace Morshoot.Game
 
             var text = Instantiate(_template, _template.transform.parent);
             text.name = "Word Bonus";
-            text.text = $"{Words.Get(titleKey)}\n+{points}";
+            text.text = $"{Words.Get(titleKey)}\n+{points}{(multiplier > 1 ? $" x{multiplier}" : "")}";
             text.gameObject.SetActive(true);
 
             // 端の壁でも、文字が枠からはみ出さないようにする

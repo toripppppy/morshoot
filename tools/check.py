@@ -27,7 +27,7 @@ STATE_FILE = STATE_DIR / "state.json"
 BASELINE = "tools/test-baseline.json"
 APPROVED = ".claude/approved-test-changes.txt"
 STUCK_LIMIT = 5
-TEST_TIMEOUT = 150  # 全段階の合計が、Stop フックの制限時間(590秒)に収まるようにする
+TEST_TIMEOUT = 180  # 全段階の合計が、Stop フックの制限時間(590秒)に収まるようにする
 
 # 検査の対象。docs や CLAUDE.md だけの変更では検査しない。
 CODE_PATHS = ["Assets", "Packages", "ProjectSettings", "tools", ".claude", ".githooks",

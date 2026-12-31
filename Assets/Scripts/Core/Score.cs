@@ -50,7 +50,7 @@ namespace Morshoot.Core
 
         /// <summary>1打を撃つたびに呼ぶ。標的がなかった1打は、得点にもコンボにも影響しない。
         /// 壁なら isWall を true にする。入った得点を返す。
-        /// ボスが出したものなら isSummoned を true にする。コンボだけが増え、得点と倒した数には入れない。</summary>
+        /// ボスが出したものなら isSummoned を true にする。倒しても、得点、コンボ、倒した数のどれにも入れない。誤れば、ほかの敵と同じくコンボが終わる。</summary>
         public long Record(Shot shot, ScoreRules rules, bool isWall = false, bool isSummoned = false)
         {
             if (shot.Result == StrikeResult.Rejected)
@@ -61,8 +61,6 @@ namespace Morshoot.Core
             {
                 if (isSummoned)
                 {
-                    Combo++;
-                    MaxCombo = Math.Max(MaxCombo, Combo);
                     return 0;
                 }
 

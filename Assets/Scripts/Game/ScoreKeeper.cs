@@ -82,16 +82,17 @@ namespace Morshoot.Game
         {
             var multiplier = Multiplier;
             var defeated = shot.Result == StrikeResult.Defeated ? _spawner.EnemyOf(shot.Target) : null;
-            var wall = defeated == null ? null : defeated.Wall;
-            var points = Score.Record(shot, _tuning.ScoreRules, wall != null, defeated != null && defeated.IsSummoned);
-            if (wall != null)
+            var points = Score.Record(shot, _tuning.ScoreRules, defeated != null && defeated.Wall != null, defeated != null && defeated.IsSummoned);
+            if (defeated != null)
             {
-                wall.Points = points;
+                defeated.Points = points;
+                defeated.Multiplier = multiplier;
             }
 
             if (defeated != null && defeated.Word is { OpenPart: null, HasNext: false, Bonus: null } word)
             {
                 word.Bonus = Score.AddWordBonus(word.Strokes, multiplier, _tuning.ScoreRules);
+                word.BonusMultiplier = multiplier;
             }
 
             Keying.Record(shot);

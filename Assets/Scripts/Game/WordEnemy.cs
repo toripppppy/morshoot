@@ -38,6 +38,9 @@ namespace Morshoot.Game
         /// <summary>最後の1打で入ったボーナス。まだなら null</summary>
         public long? Bonus { get; set; }
 
+        /// <summary>ボーナスに掛かった倍率</summary>
+        public int BonusMultiplier { get; set; } = 1;
+
         /// <summary>狙える順番が右からなら true</summary>
         public bool IsReversed { get; set; }
 

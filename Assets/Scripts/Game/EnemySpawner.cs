@@ -15,6 +15,7 @@ namespace Morshoot.Game
         [SerializeField] private ScoreKeeper _score;
         [SerializeField] private StageList _stages;
         [SerializeField] private WordBonusDisplay _bonus;
+        [SerializeField] private ScoreDropDisplay _drops;
         [SerializeField] private LineRenderer _linePrefab;
 
         private readonly List<Enemy> _enemies = new();
@@ -145,7 +146,7 @@ namespace Morshoot.Game
             }
 
             word.Begin(_tuning, parts, isInOrder);
-            word.Scattered += () => _bonus.Show(word.transform.position, word.Bonus ?? 0);
+            word.Scattered += () => _bonus.Show(word.transform.position, word.Bonus ?? 0, multiplier: word.BonusMultiplier);
             return word;
         }
 
@@ -191,6 +192,7 @@ namespace Morshoot.Game
             var part = Instantiate(_enemyPrefab, word.transform);
             part.transform.localPosition = position;
             part.SpawnAsPart(letter, word, _score);
+            part.Shattered += () => _drops.Show(part);
             _enemies.Add(part);
             return part;
         }
@@ -200,6 +202,7 @@ namespace Morshoot.Game
         {
             var enemy = Instantiate(_enemyPrefab, position, Quaternion.identity, transform);
             enemy.Spawn(letter, motion, _shots, _score, spacing, _script.Pace);
+            enemy.Shattered += () => _drops.Show(enemy);
             _enemies.Add(enemy);
             return enemy;
         }
@@ -210,7 +213,7 @@ namespace Morshoot.Game
             var enemy = Instantiate(_enemyPrefab, position, Quaternion.identity, transform);
             var wall = enemy.gameObject.AddComponent<Wall>();
             enemy.SpawnAsWall(spawn.Letter, wall, spawn.Wall, _score, _script.Pace);
-            wall.Broken += () => _bonus.Show(wall.transform.position, wall.Points, "bonus.wall");
+            wall.Broken += () => _bonus.Show(wall.transform.position, enemy.Points, "bonus.wall", enemy.Multiplier);
             _enemies.Add(enemy);
             return enemy;
         }

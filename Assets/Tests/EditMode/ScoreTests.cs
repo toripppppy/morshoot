@@ -109,7 +109,7 @@ namespace Morshoot.Tests
         }
 
         [Test]
-        public void ボスが出したものはコンボだけを増やし得点と倒した数に入らない()
+        public void ボスが出したものを倒しても得点とコンボと倒した数に入らず誤ればコンボが終わる()
         {
             var rules = new ScoreRules(100, 10, 5, 2, 1.5);
             var score = new Score();
@@ -120,11 +120,13 @@ namespace Morshoot.Tests
                 Assert.That(score.Record(shot, rules, isWall: true, isSummoned: true), Is.Zero);
             }
 
-            Assert.That((score.Points, score.Defeats, score.Combo, score.MaxCombo), Is.EqualTo((0L, 0, 10, 10)));
+            Assert.That((score.Points, score.Defeats, score.Combo, score.MaxCombo), Is.EqualTo((0L, 0, 0, 0)));
 
-            // 増えたコンボは、次に倒した敵の倍率に効く
-            Assert.That(score.Record(shot, rules), Is.EqualTo(800));
-            Assert.That(score.Defeats, Is.EqualTo(1));
+            // 続けて倒しても、次に倒した敵の倍率は上がらない
+            Assert.That(score.Record(shot, rules), Is.EqualTo(400));
+            Assert.That((score.Defeats, score.Combo), Is.EqualTo((1, 1)));
+            score.Record(new Shot(code[^1], new CodedTarget(code), StrikeResult.Rejected), rules, isSummoned: true);
+            Assert.That(score.Combo, Is.Zero);
         }
 
         [Test]

@@ -194,6 +194,8 @@ namespace Morshoot.Game
         [SerializeField, Min(1)] private float _wallBonus = 1.5f;
         [Tooltip("単語と壁のボーナスの文字が消えるまでの時間(秒)")]
         [SerializeField, Range(0.1f, 3)] private float _wordBonusTime = 1;
+        [Tooltip("倒した敵のそばに落ちる得点が消えるまでの時間(秒)")]
+        [SerializeField, Range(0.1f, 3)] private float _scoreDropTime = 0.9f;
 
         /// <summary>原点を中心とするプレイ領域</summary>
         public Rect Field => new(-_fieldSize / 2, _fieldSize);
@@ -325,6 +327,8 @@ namespace Morshoot.Game
         public ScoreRules ScoreRules => new(_pointsPerSymbol, _comboPerMultiplier, _maxMultiplier, _wordBonus, _wallBonus);
 
         public float WordBonusTime => _wordBonusTime;
+
+        public float ScoreDropTime => _scoreDropTime;
 
         public float StageIntroTime => _stageIntroTime;
 

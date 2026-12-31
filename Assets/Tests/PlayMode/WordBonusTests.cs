@@ -63,6 +63,116 @@ namespace Morshoot.Tests
         }
 
         [UnityTest]
+        public IEnumerator 倒した敵の周りに得点が薄い白で落ちて消え倍率があれば黄色で添える([Values(0, 20)] int combo)
+        {
+            yield return Open("0 I straight 0.5\n1000 E straight 0.5");
+            Defeat(combo);
+            var enemy = _spawner.Enemies[0];
+            var last = enemy.transform.position;
+            yield return Shoot(enemy);
+            yield return Until(() =>
+            {
+                last = enemy != null ? enemy.transform.position : last;
+                return Text("Score Drop") != null;
+            });
+            var start = Time.time;
+            var points = Text("Score Drop");
+            Assert.That(points.text, Is.EqualTo(combo == 0 ? "200" : "600"));
+            Assert.That(points.color, Is.EqualTo(Color.white));
+            Assert.That(points.canvasRenderer.GetAlpha(), Is.InRange(0.4f, 0.7f));
+            var multiplier = Text("Multiplier Drop");
+            Assert.That(multiplier == null ? "" : multiplier.text, Is.EqualTo(combo == 0 ? "" : "x3"));
+            if (multiplier != null)
+            {
+                Assert.That(multiplier.color.b, Is.LessThan(0.3f), "黄色でない");
+                Assert.That(Area(multiplier).xMin, Is.GreaterThan(Area(points).xMax), "得点に重なる");
+            }
+
+            var from = Area(points).center.y;
+            yield return Seconds(_tuning.ScoreDropTime / 2);
+            Assert.That(Area(points).center.y, Is.LessThan(from - 0.3f), "落ちていない");
+            Assert.That(Vector2.Distance(Area(points).center, last), Is.InRange(0.5f, 2.1f), "敵の周りにない");
+            var alpha = points.canvasRenderer.GetAlpha();
+            yield return Seconds(_tuning.ScoreDropTime / 4);
+            Assert.That(points.canvasRenderer.GetAlpha(), Is.LessThan(alpha * 0.7f), "薄くなっていない");
+            yield return Until(() => Text("Score Drop") == null && Text("Multiplier Drop") == null);
+            Assert.That(Time.time - start, Is.EqualTo(_tuning.ScoreDropTime).Within(0.1f));
+        }
+
+        [UnityTest]
+        public IEnumerator 枠の隅で倒しても得点と倍率は枠に収まる([Values(-1, 1)] int side)
+        {
+            yield return Open("1000 E straight 0.5", false);
+            var field = _tuning.Field;
+            for (var i = 0; i < 10; i++)
+            {
+                var enemy = _spawner.Spawn('E', new Vector2(side * field.xMax, side * field.yMax));
+                (enemy.Points, enemy.Multiplier) = (2000, 5);
+                enemy.Shatter();
+            }
+
+            yield return null;
+            while (Drops().Length > 0)
+            {
+                foreach (var area in Drops().Select(Area))
+                {
+                    Assert.That(area.xMin, Is.GreaterThanOrEqualTo(field.xMin - 0.01f));
+                    Assert.That(area.xMax, Is.LessThanOrEqualTo(field.xMax + 0.01f));
+                    Assert.That(area.center.y - 0.2f, Is.GreaterThanOrEqualTo(field.yMin - 0.03f));
+                    Assert.That(area.center.y + 0.2f, Is.LessThanOrEqualTo(field.yMax + 0.03f));
+                }
+
+                yield return null;
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator どの高さで倒しても得点は浮かぶ符号と重ならず毎回同じ場所には落ちない([Values(-5.5f, 0, 5.5f)] float height)
+        {
+            yield return Open("1000 E straight 0.5", false);
+            for (var i = 0; i < 20; i++)
+            {
+                var enemy = _spawner.Spawn('Y', new Vector2(0, height));
+                enemy.Points = 400;
+                enemy.Shatter();
+            }
+
+            // 弾み終わった後。符号は、文字の下から中心へ、太くなりながら浮かぶ
+            yield return Seconds(_tuning.ScoreDropTime / 2);
+            var centers = Drops().Select(text => Area(text).center).ToArray();
+            Assert.That(centers, Has.Length.EqualTo(20));
+            foreach (var center in centers)
+            {
+                Assert.That(center.y - 0.23f > height + 0.2f || center.y + 0.23f < height - 1.05f, Is.True, $"符号に重なる {center.y - height}");
+            }
+
+            Assert.That(centers.Max(center => center.x) - centers.Min(center => center.x), Is.GreaterThan(0.3f));
+        }
+
+        [UnityTest]
+        public IEnumerator 単語の文字は倒すたびに上へ得点が落ちボーナスと壁には倍率を添える()
+        {
+            yield return Open("0 [TE] straight 0.5\n1000 E straight 0.5");
+            Defeat(10);
+            var parts = _spawner.Enemies.ToArray();
+            yield return Shoot(parts[0]);
+            yield return Until(() => Text("Score Drop") != null);
+            Assert.That(Text("Score Drop").text, Is.EqualTo("200"));
+            yield return Seconds(_tuning.ScoreDropTime / 2);
+            Assert.That(Area(Text("Score Drop")).yMin, Is.GreaterThan(parts[0].transform.position.y + Enemy.HalfHeight), "隣の文字に重なる");
+            yield return Shoot(parts[1]);
+            yield return Until(() => Bonus() != null);
+            Assert.That(Bonus().text, Is.EqualTo("WORD BONUS\n+800 x2"));
+
+            yield return Open("0 ****E*** wall\n1000 E straight 0.5");
+            Defeat(10);
+            yield return Shoot(_spawner.Enemies[0]);
+            yield return Until(() => Bonus() != null);
+            Assert.That(Bonus().text, Is.EqualTo("WALL BREAK\n+300 x2"));
+            Assert.That(Drops(), Is.Empty, "壁の得点を二重に出した");
+        }
+
+        [UnityTest]
         public IEnumerator 渡した場所に出て少し上がりながら薄くなる()
         {
             yield return Open("1000 E straight 0.5", false);
@@ -118,11 +228,7 @@ namespace Morshoot.Tests
             var parts = _spawner.Enemies.ToArray();
             yield return Shoot(parts[0], "E");
             Assert.That(_score.Keying.AccuracyPercent, Is.LessThan(100), "誤入力になっていない");
-            for (var i = 0; i < 8; i++)
-            {
-                var target = new CodedTarget(new[] { MorseSymbol.Dot });
-                _score.Score.Record(new Shot(MorseSymbol.Dot, target, target.Strike(MorseSymbol.Dot)), _tuning.ScoreRules);
-            }
+            Defeat(8);
 
             // T と E は1倍、11体目の A から2倍
             var before = _score.Score.Points;
@@ -170,15 +276,39 @@ namespace Morshoot.Tests
             Assert.That(Bonus(), Is.Null, "結果の文字に重なる");
         }
 
+        /// <summary>1打の敵を、続けて倒したことにする。</summary>
+        private void Defeat(int count)
+        {
+            for (var i = 0; i < count; i++)
+            {
+                var target = new CodedTarget(new[] { MorseSymbol.Dot });
+                _score.Score.Record(new Shot(MorseSymbol.Dot, target, target.Strike(MorseSymbol.Dot)), _tuning.ScoreRules);
+            }
+        }
+
         private static TMP_Text Bonus()
         {
-            return Object.FindObjectsByType<TMP_Text>().SingleOrDefault(text => text.name == "Word Bonus");
+            return Text("Word Bonus");
+        }
+
+        private static TMP_Text Text(string label)
+        {
+            return Object.FindObjectsByType<TMP_Text>().SingleOrDefault(text => text.name == label);
+        }
+
+        private static TMP_Text[] Drops()
+        {
+            return Object.FindObjectsByType<TMP_Text>().Where(text => text.name is "Score Drop" or "Multiplier Drop").ToArray();
         }
 
         /// <summary>出ている文字の、戦場の上での範囲</summary>
         private static Rect Area()
         {
-            var text = Bonus();
+            return Area(Bonus());
+        }
+
+        private static Rect Area(TMP_Text text)
+        {
             var center = (Vector2)Camera.main.ScreenToWorldPoint(text.rectTransform.position);
             var unit = Camera.main.pixelHeight / (2 * Camera.main.orthographicSize);
             var size = new Vector2(text.preferredWidth, text.preferredHeight) * (text.rectTransform.lossyScale.x / unit);

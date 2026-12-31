@@ -66,6 +66,15 @@ namespace Morshoot.Game
         /// <summary>ボスが出したものなら true。倒した数と得点には入れない。</summary>
         public bool IsSummoned { get; private set; }
 
+        /// <summary>倒したときに入った得点。ボスが出したものなら0</summary>
+        public long Points { get; set; }
+
+        /// <summary>倒したときに掛かった倍率</summary>
+        public int Multiplier { get; set; } = 1;
+
+        /// <summary>壁でない敵に、最後の弾が着いたときに知らせる。</summary>
+        public event System.Action Shattered;
+
         /// <summary>単語の部品として倒され、縮んでいれば true</summary>
         public bool IsFallen { get; private set; }
 
@@ -186,6 +195,7 @@ namespace Morshoot.Game
                 _label.ShowAll();
                 PlayEffect(_label.transform);
                 SoundPlayer.Play(Sound.LetterBreak);
+                Shattered?.Invoke();
                 Destroy(gameObject);
             }
             else if (!IsFallen)
@@ -194,6 +204,7 @@ namespace Morshoot.Game
                 IsFallen = true;
                 _label.ShowAll();
                 RememberLines();
+                Shattered?.Invoke();
                 _word.OnPartFallen();
             }
         }
