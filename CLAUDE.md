@@ -76,6 +76,7 @@ unity command build run --target WebGL --output-path Builds/WebGL --confirm true
 | `Assets/Scripts/Game/`(`Morshoot.Game`) | 入力、表示、動き。判定は Core に任せる |
 | `Assets/Scripts/Editor/`(`Morshoot.Editor`) | 開発用コマンド。Unity CLI から `unity command tune`、`unity command morse play` として使う |
 | `Assets/Fonts/` | 画面の文字のフォント。`unity command font build` で作り直す |
+| `Assets/Sprites/Buddy/` | 相棒のバディの絵。1コマ1枚。動きは `Buddy.cs` |
 | `Assets/Localization/` | 画面の言葉の表と、言語の設定。コードからは `Words.Get` で引く |
 | `Assets/Settings/GameTuning.asset` | 遊びながら調整する数値 |
 | `Assets/Settings/Stage1.txt`〜`Stage10.txt` | ステージの出現表、倍率、ボス |
@@ -100,4 +101,4 @@ unity command build run --target WebGL --output-path Builds/WebGL --confirm true
 
 ## ブランチ
 
-`main <- feature/localization`。日本語対応は `feature/localization` で進め、すべてできてユーザーが確かめたら、PR で `main` に取り込む。ブラウザ版の対応は、後で別のブランチを切る。
+`main <- feature/buddy`。相棒のバディは `feature/buddy` で進め、すべてできてユーザーが確かめたら、PR で `main` に取り込む。ブラウザ版の対応は、後で別のブランチを切る。

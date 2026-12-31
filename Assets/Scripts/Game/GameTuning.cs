@@ -112,6 +112,14 @@ namespace Morshoot.Game
         [Tooltip("敵の速さに掛ける倍率。符号を読む時間を取れるよう、ゆっくりにする")]
         [SerializeField, Range(0.1f, 2)] private float _tutorialSpeed = 0.5f;
 
+        [Header("バディ")]
+        [Tooltip("敵を倒したとき、跳ねて喜ぶ時間(秒)")]
+        [SerializeField, Range(0, 3)] private float _buddyJoyTime = 0.9f;
+        [Tooltip("誤って打ったとき、驚く時間(秒)")]
+        [SerializeField, Range(0, 3)] private float _buddyOopsTime = 0.5f;
+        [Tooltip("新しい案内が出たとき、話しかける時間(秒)")]
+        [SerializeField, Range(0, 5)] private float _buddyCallTime = 1.6f;
+
         [Header("得点")]
         [Tooltip("符号1打あたりの基本点")]
         [SerializeField, Min(0)] private int _pointsPerSymbol = 100;
@@ -219,6 +227,12 @@ namespace Morshoot.Game
         public int DefeatsToMaster => _defeatsToMaster;
 
         public float TutorialSpeed => _tutorialSpeed;
+
+        public float BuddyJoyTime => _buddyJoyTime;
+
+        public float BuddyOopsTime => _buddyOopsTime;
+
+        public float BuddyCallTime => _buddyCallTime;
 
         /// <summary>1つずつの範囲だけでは分からない問題を返す。なければ null</summary>
         public string FindProblem()

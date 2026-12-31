@@ -22,6 +22,11 @@ namespace Morshoot.Game
         private const float SymbolScale = 0.8f;
         private const float SymbolGap = 0.3f;
 
+        // 案内とバディを横に並べた幅、そのうちバディの分、上の枠からの間(Canvas の長さ)
+        private const float GuideRowWidth = 770;
+        private const float BuddyWidth = 160;
+        private const float GuideTop = 10;
+
         // 敵は案内の下に出す
         private const float EnemyHeight = 2;
 
@@ -31,6 +36,7 @@ namespace Morshoot.Game
         [SerializeField] private EnemySpawner _spawner;
         [SerializeField] private Transform _player;
         [SerializeField] private TMP_Text _guide;
+        [SerializeField] private Buddy _buddy;
         [SerializeField] private LineRenderer _symbolPrefab;
 
         // 案内に添える、符号の図を置く場所
@@ -103,8 +109,11 @@ namespace Morshoot.Game
         {
             // 縦長の画面でも、戦場の上の端に収める
             var field = FieldCamera.SizeOnCanvas(_tuning.Field.size, _camera, _canvas);
-            _guide.rectTransform.anchoredPosition = new Vector2(0, (field.y / 2) - 10);
-            _guide.rectTransform.localScale = Vector3.one * Mathf.Min(1, field.x / _guide.rectTransform.rect.width);
+            var scale = Mathf.Min(1, field.x / GuideRowWidth);
+            var top = (field.y / 2) - GuideTop;
+            _guide.rectTransform.anchoredPosition = new Vector2(-BuddyWidth / 2 * scale, top);
+            _guide.rectTransform.localScale = Vector3.one * scale;
+            _buddy.Place(new Vector2((GuideRowWidth - BuddyWidth) / 2 * scale, top), BuddyWidth * scale);
         }
 
         private void Add(int step, char letter, float x, string guide)
@@ -129,6 +138,11 @@ namespace Morshoot.Game
             if (_lessons.Count > 0 && Step is > 1 and < 5)
             {
                 DrawCode(_lessons.Peek().Letter);
+            }
+
+            if (_lessons.Count > 0)
+            {
+                _buddy.Call();
             }
         }
 

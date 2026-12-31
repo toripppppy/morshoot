@@ -55,6 +55,9 @@ MonoBehaviour:
   _nextStageDelay: 0.5
   _curtainTime: 0.4
   _tutorialSpeed: 0.5
+  _buddyJoyTime: 0.9
+  _buddyOopsTime: 0.5
+  _buddyCallTime: 1.6
   _pointsPerSymbol: 100
   _comboPerMultiplier: 10
   _maxMultiplier: 5
