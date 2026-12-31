@@ -136,19 +136,19 @@ namespace Morshoot.Tests
         public IEnumerator 効果音の音量は信号音にも効き音楽の音量とは別々に働く()
         {
             var tuning = Resources.FindObjectsOfTypeAll<GameTuning>().Single();
-            var sources = _player.GetComponents<AudioSource>();
-            var (effects, music) = (sources.Single(source => !source.loop), sources.Single(source => source.loop));
             VolumeStore.Choose(VolumeKind.Effects, 5);
             VolumeStore.Choose(VolumeKind.Music, 2);
             yield return SceneManager.LoadSceneAsync("Game");
             yield return Frames(3);
+            var sources = _player.GetComponents<AudioSource>();
+            var effects = sources.Single(source => source.clip == null);
             SoundPlayer.Play(Sound.LetterBreak);
             var tone = Object.FindAnyObjectByType<Sidetone>().GetComponent<AudioSource>();
             Press(_keyboard.spaceKey);
             yield return Frames(3);
             Assert.That(effects.volume, Is.EqualTo(tuning.EffectVolume * 0.5f).Within(0.001f));
             Assert.That(tone.volume, Is.EqualTo(tuning.ToneVolume * 0.5f).Within(0.001f));
-            Assert.That(music.volume, Is.EqualTo(tuning.MusicVolume * 0.2f).Within(0.001f));
+            Assert.That(sources.Where(source => source != effects).Select(source => source.volume).ToArray(), Has.Length.EqualTo(2).And.All.EqualTo(tuning.MusicVolume * 0.2f).Within(0.001f));
 
             VolumeStore.Choose(VolumeKind.Effects, 0);
             SoundPlayer.Play(Sound.LetterBreak);

@@ -75,6 +75,124 @@ namespace Morshoot.Tests
         }
 
         [UnityTest]
+        public IEnumerator 結果を出さずに次のステージへ進むときも始まりの音が1回だけ鳴る([Values(GameMode.Normal, GameMode.Operator)] GameMode mode)
+        {
+            StageChoice.ChosenMode = mode;
+            yield return Load("Game");
+            Object.FindAnyObjectByType<EnemySpawner>().Begin(StageScript.Parse(""));
+            yield return Frames(4);
+            Assert.That(_played, Is.Empty, "進む前に鳴った");
+            for (var start = Time.time; StageChoice.Index == 0 && Time.time - start < 5;)
+            {
+                yield return null;
+            }
+
+            yield return Frames(4);
+            Assert.That(StageChoice.Index, Is.EqualTo(1));
+            Assert.That(_played, Is.EqualTo(new[] { Sound.MenuStart }));
+        }
+
+        // 末尾に長い無音が付いた曲でも、決めた間隔ちょうどで次の周を重ね、波形が続くことを確かめる
+        [UnityTest]
+        public IEnumerator 曲は決めた間隔で頭に戻りつなぎ目に隙間も段差もない()
+        {
+            yield return Load("Menu");
+            var rate = AudioSettings.outputSampleRate;
+            var loop = rate / 2;
+            var step = 2 * Mathf.PI * 200 / rate;
+            var clip = AudioClip.Create("Tone", loop + (rate / 20), 1, rate, false);
+            clip.SetData(Enumerable.Range(0, clip.samples).Select(i => i < loop ? Mathf.Sin(step * i) : 0).ToArray(), 0);
+
+            // 前のテストの効果音が残っていると、録音に混ざる
+            foreach (var source in _player.GetComponents<AudioSource>())
+            {
+                source.Stop();
+            }
+
+            var recorder = Object.FindAnyObjectByType<AudioListener>().gameObject.AddComponent<SoundRecorder>();
+            var music = _player.GetComponent<LoopingMusic>();
+            music.Play(clip, loop);
+            for (var start = Time.realtimeSinceStartupAsDouble; recorder.Take().Length < rate * 2 && Time.realtimeSinceStartupAsDouble - start < 10;)
+            {
+                yield return null;
+            }
+
+            // 前後の始まりと終わりを除き、3周分をまたぐところを見る
+            var heard = recorder.Take().SkipWhile(sample => sample == 0).Take(rate * 7 / 4).ToArray();
+            Assert.That(heard, Has.Length.EqualTo(rate * 7 / 4));
+            var peak = heard.Take(loop / 2).Max();
+            Assert.That(peak, Is.GreaterThan(0.1f));
+            for (var i = 1; i < heard.Length; i++)
+            {
+                Assert.That(Mathf.Abs(heard[i] - heard[i - 1]), Is.LessThan(peak * step * 2.5f), $"{i} サンプル目に段差がある");
+            }
+
+            var window = rate / 200;
+            for (var i = 0; i + window <= heard.Length; i += window)
+            {
+                Assert.That(heard.Skip(i).Take(window).Max(Mathf.Abs), Is.GreaterThan(peak * 0.9f), $"{i} サンプル目から音が途切れた");
+            }
+
+            music.Play(null, 0);
+            Object.Destroy(clip);
+        }
+
+        [UnityTest]
+        public IEnumerator 曲ごとに決めた間隔で次の周を予約する()
+        {
+            var clip = AudioClip.Create("Music", 44100 * 60, 1, 44100, false);
+            var other = AudioClip.Create("Other", 44100 * 60, 1, 44100, false);
+            SetMusic(clip, other);
+            SetLoops(44100 * 20, 44100 * 30);
+
+            // 開いた直後に、いまの周と次の周の2つを予約する
+            var music = _player.GetComponent<LoopingMusic>();
+            yield return Load("Menu");
+            Assert.That(music.NextStart - AudioSettings.dspTime, Is.EqualTo(40).Within(2));
+            yield return Load("Game");
+            Assert.That(music.NextStart - AudioSettings.dspTime, Is.EqualTo(60).Within(2));
+
+            SetMusic(null, null);
+            SetLoops(0, 0);
+            yield return Load("Menu");
+            Object.Destroy(clip);
+            Object.Destroy(other);
+        }
+
+        // ヘッドホンの抜き差しなどで出力先が変わると、Unity がすべての音を止める
+        [UnityTest]
+        public IEnumerator 音がすべて止められても曲は鳴り直す()
+        {
+            var stage = AudioClip.Create("Stage", 44100 * 60, 1, 44100, false);
+            SetMusic(null, stage);
+            yield return Load("Game");
+            Assert.That(Music(), Is.Not.Empty);
+            foreach (var source in Music())
+            {
+                source.Stop();
+            }
+
+            Assert.That(Music(), Is.Empty);
+            yield return Frames(3);
+            Assert.That(Music(), Is.Not.Empty);
+            SetMusic(null, null);
+            yield return Load("Menu");
+            Object.Destroy(stage);
+        }
+
+        // MP3 は前後の端数をなくせない。端数を除いた長さで繰り返し、余分な無音は残さない
+        [Test]
+        public void ステージの曲は240拍ちょうどで繰り返し余分な無音が付いていない()
+        {
+            var player = new SerializedObject(Resources.Load<SoundPlayer>(SoundPlayer.PrefabName));
+            var clip = (AudioClip)player.FindProperty("_stageMusic").objectReferenceValue;
+            var loop = player.FindProperty("_stageLoopSamples").intValue;
+            Assert.That(AssetDatabase.GetAssetPath(clip), Does.EndWith(".mp3"));
+            Assert.That((double)loop / clip.frequency, Is.EqualTo(240 * 60 / 135.0).Within(0.00001));
+            Assert.That((float)(clip.samples - loop) / clip.frequency, Is.InRange(0, 0.05f));
+        }
+
+        [UnityTest]
         public IEnumerator 決定の音は場面が変わっても途切れない()
         {
             yield return Load("Menu");
@@ -167,18 +285,20 @@ namespace Morshoot.Tests
         [UnityTest]
         public IEnumerator 音楽は枠に入れた曲だけを場面ごとに繰り返し同じ曲は頭に戻さない()
         {
-            var music = _player.GetComponents<AudioSource>().Single(source => source.loop);
             SetMusic(null, null);
             yield return Load("Menu");
-            Assert.That(music.isPlaying, Is.False, "枠が空なのに鳴っている");
+            Assert.That(Music(), Is.Empty, "枠が空なのに鳴っている");
 
             var (menu, stage) = (AudioClip.Create("Menu", 44100 * 60, 1, 44100, false), AudioClip.Create("Stage", 44100 * 60, 1, 44100, false));
             SetMusic(menu, stage);
             yield return Load("Menu");
-            Assert.That((music.clip, music.isPlaying), Is.EqualTo((menu, true)));
+            Assert.That(Music().Select(source => source.clip).Distinct(), Is.EqualTo(new[] { menu }));
             yield return Load("Game");
-            Assert.That((music.clip, music.isPlaying), Is.EqualTo((stage, true)));
-            Assert.That(music.volume, Is.EqualTo(Resources.FindObjectsOfTypeAll<GameTuning>().Single().MusicVolume));
+            Assert.That(Music().Select(source => source.clip).Distinct(), Is.EqualTo(new[] { stage }));
+            Assert.That(Music().Select(source => source.volume), Is.All.EqualTo(Resources.FindObjectsOfTypeAll<GameTuning>().Single().MusicVolume));
+
+            // 2つの音源のうち、いま鳴らしているほう。もう片方は、次の周を待っている
+            var music = Music()[0];
 
             music.time = 30;
             yield return Load("Game");
@@ -187,7 +307,7 @@ namespace Morshoot.Tests
 
             SetMusic(null, null);
             yield return Load("Menu");
-            Assert.That(music.isPlaying, Is.False);
+            Assert.That(Music(), Is.Empty);
             Object.Destroy(menu);
             Object.Destroy(stage);
         }
@@ -272,11 +392,26 @@ namespace Morshoot.Tests
             yield return Frames(3);
         }
 
+        private void SetLoops(int menu, int stage)
+        {
+            var player = new SerializedObject(_player);
+            player.FindProperty("_menuLoopSamples").intValue = menu;
+            player.FindProperty("_stageLoopSamples").intValue = stage;
+            player.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        /// <summary>鳴っているか、次の周を待っている音楽の音源</summary>
+        private AudioSource[] Music()
+        {
+            return _player.GetComponents<AudioSource>().Where(source => source.clip != null && source.isPlaying).ToArray();
+        }
+
         private void SetMusic(AudioClip menu, AudioClip stage)
         {
             var player = new SerializedObject(_player);
             player.FindProperty("_menuMusic").objectReferenceValue = menu;
             player.FindProperty("_stageMusic").objectReferenceValue = stage;
+            player.FindProperty("_stageLoopSamples").intValue = 0;
             player.ApplyModifiedPropertiesWithoutUndo();
         }
     }

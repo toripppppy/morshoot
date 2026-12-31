@@ -20,7 +20,7 @@ namespace Morshoot.Game
 
         [SerializeField] private GameTuning _tuning;
         [SerializeField] private AudioSource _effects;
-        [SerializeField] private AudioSource _music;
+        [SerializeField] private LoopingMusic _music;
 
         [Header("効果音")]
         [SerializeField] private AudioClip _letterBreak;
@@ -36,8 +36,12 @@ namespace Morshoot.Game
         [Header("音楽(空なら無音)")]
         [Tooltip("タイトル、難易度選択、ステージ選択で繰り返す曲")]
         [SerializeField] private AudioClip _menuMusic;
+        [Tooltip("メニューの曲を繰り返す間隔(サンプル数)。0なら、ファイルの長さ")]
+        [SerializeField, Min(0)] private int _menuLoopSamples;
         [Tooltip("ステージとチュートリアルで繰り返す曲")]
         [SerializeField] private AudioClip _stageMusic;
+        [Tooltip("ステージの曲を繰り返す間隔(サンプル数)。0なら、ファイルの長さ")]
+        [SerializeField, Min(0)] private int _stageLoopSamples;
 
         /// <summary>効果音を鳴らすたびに知らせる。</summary>
         public event Action<Sound> Played;
@@ -72,7 +76,7 @@ namespace Morshoot.Game
         private void Update()
         {
             // 再生中に数値を調整できるよう、毎フレーム読み直す
-            _music.volume = _tuning.MusicVolume * VolumeStore.Rate(VolumeKind.Music);
+            SetMusicVolume();
         }
 
         private void PlayEffect(Sound sound)
@@ -99,26 +103,23 @@ namespace Morshoot.Game
             };
         }
 
+        // 次のステージや再挑戦で場面を読み直しても、同じ曲なら頭に戻らない
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
-            PlayMusic(scene.name == "Menu" ? _menuMusic : _stageMusic);
+            SetMusicVolume();
+            if (scene.name == "Menu")
+            {
+                _music.Play(_menuMusic, _menuLoopSamples);
+            }
+            else
+            {
+                _music.Play(_stageMusic, _stageLoopSamples);
+            }
         }
 
-        // 次のステージや再挑戦で場面を読み直しても、同じ曲なら頭に戻さない
-        private void PlayMusic(AudioClip clip)
+        private void SetMusicVolume()
         {
-            if (_music.clip == clip && _music.isPlaying)
-            {
-                return;
-            }
-
-            _music.Stop();
-            _music.clip = clip;
-            if (clip != null)
-            {
-                _music.volume = _tuning.MusicVolume * VolumeStore.Rate(VolumeKind.Music);
-                _music.Play();
-            }
+            _music.Volume = _tuning.MusicVolume * VolumeStore.Rate(VolumeKind.Music);
         }
     }
 }
