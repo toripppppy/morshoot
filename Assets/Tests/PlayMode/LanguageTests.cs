@@ -53,7 +53,8 @@ namespace Morshoot.Tests
 
             yield return Open("Menu");
             yield return Tap(_keyboard.enterKey);
-            Assert.That(Shown(), Does.Contain("符号をいつも表示").And.Not.Contain("ALWAYS SHOWN"));
+            var japanese = Resources.Load<ResourceTable>($"{Words.Table}_ja").GetEntry<StringEntry>("mode.learn.about").Value;
+            Assert.That(Shown(), Does.Contain(japanese).And.Not.Contain("ALWAYS SHOWN"));
             Assert.That(Selected(), Is.EqualTo("LEARN"), "ゲーム用語は英語のまま");
 
             yield return Tap(_keyboard.escapeKey);
