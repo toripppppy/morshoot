@@ -80,7 +80,7 @@ unity command build run --target WebGL --output-path Builds/WebGL --confirm true
 | `Assets/Sounds/` | 効果音と音楽。どの音を使うかは `Resources/Sound Player.prefab` で決め、`SoundPlayer.cs` が鳴らす |
 | `Assets/Localization/` | 画面の言葉の表と、言語の設定。コードからは `Words.Get` で引く |
 | `Assets/Settings/GameTuning.asset` | 遊びながら調整する数値 |
-| `Assets/Settings/Stage1.txt`〜`Stage10.txt` | ステージの出現表、倍率、ボス |
+| `Assets/Settings/Stage1.txt`〜`Stage10.txt` | ステージの出現表、倍率、ボスの段階と攻撃 |
 | `Assets/Settings/StageList.asset` | 遊べるステージの一覧。出現表を STAGE 1 から順に並べる |
 | `Assets/Tests/EditMode/`、`Assets/Tests/PlayMode/` | テスト |
 | `tools/check.py` | 品質チェック。Claude、reviewer、フックが共通で使う |

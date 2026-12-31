@@ -26,6 +26,8 @@ namespace Morshoot.Game
         private const float Rim = 0.12f;
 
         private LineRenderer _blockPrefab;
+        private float _openTime;
+        private float _age;
         private float _left;
         private float _right;
 
@@ -56,6 +58,27 @@ namespace Morshoot.Game
             {
                 AddBlock(transform, Rect.MinMaxRect(HalfWindow, -HalfHeight, _right, HalfHeight));
             }
+        }
+
+        /// <summary>窓から左右へ、seconds 秒かけて開く。</summary>
+        public void Open(float seconds)
+        {
+            _openTime = seconds;
+            Stretch();
+        }
+
+        private void Update()
+        {
+            if (_age < _openTime)
+            {
+                _age += Time.deltaTime;
+                Stretch();
+            }
+        }
+
+        private void Stretch()
+        {
+            transform.localScale = new Vector3(Mathf.Clamp01(_age / _openTime), 1, 1);
         }
 
         /// <summary>この横の位置に壁があれば true。窓も含む。</summary>

@@ -124,3 +124,11 @@ shotinterval  0.65
 
 # ボス
 126   GLYPH   boss
+      spike   3 GLYPH
+      fan     1.8 3
+      SPHINX  next
+      wall    6 ***Q**** ******Z* *J****** ****X***
+      snake   2.2 8
+      PHARAOH next
+      wall    7 **C**___ ___***V* ***F*___ ___*Y***
+      ring    2.6 16

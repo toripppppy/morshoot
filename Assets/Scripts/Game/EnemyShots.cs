@@ -24,8 +24,23 @@ namespace Morshoot.Game
             }
         }
 
+        /// <summary>自機が今いる位置</summary>
+        public Vector2 Player => _player.position;
+
+        /// <summary>自機が今いる位置への向き</summary>
+        public Vector2 ToPlayer(Vector2 from)
+        {
+            return Player - from;
+        }
+
         /// <summary>自機が今いる位置へ向けて撃つ。撃った後は曲がらない。</summary>
         public void Fire(Vector2 from)
+        {
+            Fire(from, ToPlayer(from));
+        }
+
+        /// <summary>この向きへ撃つ。speed は速さの倍率、weave は左右にうねる幅、period は1往復する時間(秒)</summary>
+        public void Fire(Vector2 from, Vector2 direction, float speed = 1, float weave = 0, float period = 1)
         {
             if (!enabled)
             {
@@ -33,7 +48,7 @@ namespace Morshoot.Game
             }
 
             var shot = Instantiate(_shotPrefab, from, Quaternion.identity, transform);
-            shot.Launch((Vector2)_player.position - from, SpeedRate);
+            shot.Launch(direction, SpeedRate * speed, weave, period);
             _shots.Add(shot);
         }
 

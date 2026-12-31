@@ -99,3 +99,7 @@ shotinterval  0.85
 
 # ボス
 123   HYDRA   boss
+      heads   1.4
+      DRAGON  next
+      breath  1.6 16
+      fan     1.6 3

@@ -38,19 +38,22 @@ namespace Morshoot.Game
         /// <summary>最後の1打で入ったボーナス。まだなら null</summary>
         public long? Bonus { get; set; }
 
+        /// <summary>狙える順番が右からなら true</summary>
+        public bool IsReversed { get; set; }
+
         /// <summary>まとめて散るときに鳴らす音</summary>
         public Sound BreakSound { get; set; } = Sound.WordBreak;
 
         /// <summary>左から順に並んだ部品</summary>
         public IReadOnlyList<Enemy> Parts => _parts;
 
-        /// <summary>まだ倒していない文字のうち一番左。すべて撃破が確定しているか、組み変わる途中なら null</summary>
-        public Enemy OpenPart => IsChanging ? null : _parts.FirstOrDefault(IsStanding);
+        /// <summary>まだ倒していない文字のうち、次に狙う端の1つ。いつもは一番左。すべて撃破が確定しているか、組み変わる途中なら null</summary>
+        public Enemy OpenPart => IsChanging ? null : IsReversed ? _parts.LastOrDefault(IsStanding) : _parts.FirstOrDefault(IsStanding);
 
         /// <summary>まだ倒していない文字の数</summary>
         public int StandingCount => _parts.Count(IsStanding);
 
-        /// <summary>生成の直後に、1回だけ呼ぶ。部品は左から順に渡す。isInOrder なら、左から順にしか狙えない。</summary>
+        /// <summary>生成の直後に、1回だけ呼ぶ。部品は左から順に渡す。isInOrder なら、端から順にしか狙えない。</summary>
         public void Begin(GameTuning tuning, IReadOnlyList<Enemy> parts, bool isInOrder)
         {
             _tuning = tuning;

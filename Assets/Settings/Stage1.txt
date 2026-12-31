@@ -88,4 +88,9 @@
 133   [SOS]   straight  0.5
 
 # ボス。次の行に「文字 next」を続けると、倒すたびにその単語へ組み変わる
-135   TITAN boss
+# 単語の後に circle を付けると輪になって回り、reverse を付けると右から順に打つ
+# 単語の下の行は、その段階の攻撃。「fan 2.4 3」は、2.4秒おきに3発の扇。攻撃の一覧: docs/core/03-enemies-and-boss.md「攻撃」
+135   TITAN   boss
+      fan     2.4 3
+      NATION  next
+      rain    2.6 3

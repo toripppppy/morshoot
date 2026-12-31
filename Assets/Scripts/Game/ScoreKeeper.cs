@@ -83,7 +83,7 @@ namespace Morshoot.Game
             var multiplier = Multiplier;
             var defeated = shot.Result == StrikeResult.Defeated ? _spawner.EnemyOf(shot.Target) : null;
             var wall = defeated == null ? null : defeated.Wall;
-            var points = Score.Record(shot, _tuning.ScoreRules, wall != null);
+            var points = Score.Record(shot, _tuning.ScoreRules, wall != null, defeated != null && defeated.IsSummoned);
             if (wall != null)
             {
                 wall.Points = points;

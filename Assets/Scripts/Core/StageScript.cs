@@ -86,6 +86,8 @@ namespace Morshoot.Core
     /// 「秒 **W**___ wall」は、横幅を8つに分けて置く壁。文字の場所が窓、* がブロック、_ が空き。
     /// 出現より前の行には「speed 倍率」「shotspeed 倍率」「shotinterval 倍率」で激しさを書ける。
     /// 最後には「秒 文字 boss」でボスを書ける。その後に「文字 next」を続けると、倒すたびに次の単語へ組み変わる。
+    /// どちらも、行の終わりに circle(輪になって回る)か reverse(右から順に打つ)を付けられる。
+    /// その下の行には「攻撃 間隔 数」「wall 間隔 壁の形...」「spike 間隔 文字」で、その段階の攻撃を書ける。
     /// </summary>
     public sealed class StageScript
     {
@@ -101,10 +103,15 @@ namespace Morshoot.Core
         /// <summary>壁の空きの印</summary>
         public const char WallGap = '_';
 
+        /// <summary>雨の隙間の幅の下限。自機が余裕を持って通れる幅にする</summary>
+        public const float MinRainGap = 1.5f;
+
         private const char WallBlock = '*';
         private const string WallWord = "wall";
         private const string BossWord = "boss";
         private const string NextPhaseWord = "next";
+        private const string CircleWord = "circle";
+        private const string ReverseWord = "reverse";
         private const string SpeedWord = "speed";
         private const string ShotSpeedWord = "shotspeed";
         private const string ShotIntervalWord = "shotinterval";
@@ -208,18 +215,25 @@ namespace Morshoot.Core
 
                 if (phases.Count > 0)
                 {
-                    Require(words.Length == 2 && words[1].Equals(NextPhaseWord, StringComparison.OrdinalIgnoreCase), i + 1, $"ボスの後には「文字 {NextPhaseWord}」だけを書く");
-                    phases.Add(new BossPhase(ParseBossLetters(words[0], i + 1)));
+                    if (words.Length > 1 && words[1].Equals(NextPhaseWord, StringComparison.OrdinalIgnoreCase))
+                    {
+                        phases.Add(ParsePhase(words[0], words[2..], i + 1));
+                    }
+                    else
+                    {
+                        var phase = phases[^1];
+                        phases[^1] = new BossPhase(phase.Letters, phase.IsCircle, phase.IsReversed, phase.Attacks.Append(ParseAttack(words, i + 1)).ToArray());
+                    }
                 }
                 else if (IsRate(words[0]))
                 {
                     Require(spawns.Count == 0, i + 1, "倍率は、敵の出現より前に書く");
                     AddRate(words, i + 1, rates);
                 }
-                else if (words.Length == 3 && words[2].Equals(BossWord, StringComparison.OrdinalIgnoreCase))
+                else if (words.Length >= 3 && words[2].Equals(BossWord, StringComparison.OrdinalIgnoreCase))
                 {
                     bossTime = ParseTime(words[0], i + 1, spawns);
-                    phases.Add(new BossPhase(ParseBossLetters(words[1], i + 1)));
+                    phases.Add(ParsePhase(words[1], words[3..], i + 1));
                 }
                 else if (words.Length == 3 && words[2].Equals(WallWord, StringComparison.OrdinalIgnoreCase))
                 {
@@ -270,12 +284,19 @@ namespace Morshoot.Core
         {
             var time = ParseTime(words[0], line, spawns);
             var slots = words[1];
+            var letter = ParseWall(slots, line);
+            var offset = (slots.IndexOf(letter) - ((WallSlots - 1) / 2f)) * WallSpacing;
+            spawns.Add(new EnemySpawn(time, letter, EnemyMotion.Straight, 0.5f, offset, wall: slots));
+        }
+
+        /// <summary>壁の形を確かめ、窓の文字を返す。</summary>
+        private static char ParseWall(string slots, int line)
+        {
             Require(slots.Length == WallSlots, line, $"壁は{WallSlots}文字で書く。ブロックは {WallBlock}、空きは {WallGap}: {slots}");
             var letters = ParseLetters(slots.Replace(WallGap.ToString(), "").Replace(WallBlock.ToString(), ""), line);
             Require(letters.Length == 1, line, $"壁の文字は1つだけ書く: {slots}");
             Require(!slots.Trim(WallGap).Contains(WallGap), line, $"壁の途中に空きは作れない: {slots}");
-            var offset = (slots.IndexOf(letters[0]) - ((WallSlots - 1) / 2f)) * WallSpacing;
-            spawns.Add(new EnemySpawn(time, letters[0], EnemyMotion.Straight, 0.5f, offset, wall: slots));
+            return letters[0];
         }
 
         private static double ParseTime(string word, int line, List<EnemySpawn> spawns)
@@ -285,10 +306,42 @@ namespace Morshoot.Core
             return time;
         }
 
-        private static string ParseBossLetters(string word, int line)
+        private static BossPhase ParsePhase(string word, string[] options, int line)
         {
             Require(word.Length <= BossPhase.MaxLetters, line, $"ボスの単語は{BossPhase.MaxLetters}文字までにする: {word}");
-            return ParseLetters(word, line);
+            Require(options.All(option => option is CircleWord or ReverseWord), line, $"単語の後に書けるのは {CircleWord} か {ReverseWord}: {string.Join(" ", options)}");
+            return new BossPhase(ParseLetters(word, line), options.Contains(CircleWord), options.Contains(ReverseWord));
+        }
+
+        private static BossAttack ParseAttack(string[] words, int line)
+        {
+            var isKind = Enum.TryParse<BossAttackKind>(words[0], true, out var kind) && !char.IsDigit(words[0][0]);
+            Require(isKind, line, $"ボスの後に書けるのは「文字 {NextPhaseWord}」か攻撃: {words[0]}。使える攻撃: {string.Join(", ", Enum.GetNames(typeof(BossAttackKind)))}");
+            Require(words.Length > 1, line, "攻撃の後に、繰り返す間隔を書く");
+            var interval = ParseNumber(words[1], 0.05, 60, line);
+            var rest = words[2..];
+            switch (kind)
+            {
+                case BossAttackKind.Wall:
+                    Require(rest.Length > 0, line, "壁の形を1つ以上書く");
+                    foreach (var slots in rest)
+                    {
+                        ParseWall(slots, line);
+                    }
+
+                    return new BossAttack(kind, interval, rest.Length, rest);
+                case BossAttackKind.Spike:
+                    Require(rest.Length == 1, line, "落とす文字を1つにつなげて書く");
+                    return new BossAttack(kind, interval, 1, new[] { ParseLetters(rest[0], line) });
+                case BossAttackKind.Heads:
+                    Require(rest.Length == 0, line, "heads には間隔だけを書く");
+                    return new BossAttack(kind, interval, 1);
+                default:
+                    Require(rest.Length == 1, line, "間隔の後に、弾の数(雨では隙間の幅)を書く");
+                    var amount = kind == BossAttackKind.Rain ? ParseNumber(rest[0], MinRainGap, WallSlots * WallSpacing, line) : ParseNumber(rest[0], 1, 60, line);
+                    Require(kind == BossAttackKind.Rain || amount == Math.Floor(amount), line, $"弾の数は整数にする: {rest[0]}");
+                    return new BossAttack(kind, interval, amount);
+            }
         }
 
         private static string ParseLetters(string word, int line)
@@ -296,6 +349,12 @@ namespace Morshoot.Core
             var unknown = word.Where(letter => !MorseCode.TryGet(letter, out _)).ToArray();
             Require(unknown.Length == 0, line, $"符号表にない文字: {new string(unknown)}。使える文字: {MorseCode.Letters}");
             return word;
+        }
+
+        private static float ParseNumber(string word, double min, double max, int line)
+        {
+            Require(TryParse(word, out var value) && value >= min && value <= max, line, $"{min}から{max}の数にする: {word}");
+            return (float)value;
         }
 
         private static bool TryParse(string word, out double value)

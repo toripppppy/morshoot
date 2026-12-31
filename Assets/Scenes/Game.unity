@@ -2935,6 +2935,7 @@ MonoBehaviour:
   _score: {fileID: 1788503684}
   _stages: {fileID: 11400000, guid: d372c32cf2ede422ea342cee7e6518a5, type: 2}
   _bonus: {fileID: 1795329339}
+  _linePrefab: {fileID: 3540689424127966893, guid: 5387306a5ed8c4d36b698a448f86ebc0, type: 3}
 --- !u!4 &1743099105
 Transform:
   m_ObjectHideFlags: 0

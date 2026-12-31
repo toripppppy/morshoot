@@ -19,18 +19,26 @@ namespace Morshoot.Game
         private const float NewLetterTo = 0.6f;
         private const float Leaving = 0.7f;
 
+        /// <summary>次に打つ文字の印を出す、文字の中心からの高さ</summary>
+        private const float PointerHeight = 0.85f;
+
+        // 文字の一部に見えないよう、色を変える
+        private static readonly Color _pointerColor = new(1, 0.85f, 0);
+
         /// <summary>組み変わる間に輪が回る数</summary>
         private const float Turns = 1.5f;
 
         private GameTuning _tuning;
         private EnemyShots _shots;
+        private BossAttacks _attacks;
+        private LineRenderer _pointer;
         private WordEnemy _word;
         private StagePace _pace;
         private Entrance _entrance;
         private EnemySpawner _spawner;
         private IReadOnlyList<BossPhase> _phases;
         private float _swayTime;
-        private float _sinceShot;
+        private float _circleTime;
 
         // 組み変わる途中の状態
         private float _changeAge;
@@ -44,7 +52,7 @@ namespace Morshoot.Game
         /// <summary>いまの段階。最初を0とする</summary>
         public int Phase { get; private set; }
 
-        /// <summary>いま狙える部位。残っている文字のうち一番左。すべて撃破が確定しているか、組み変わる途中なら null</summary>
+        /// <summary>いま狙える部位。残っている文字のうち、次に打つ1つ。すべて撃破が確定しているか、組み変わる途中なら null</summary>
         public Enemy OpenPart => _word.OpenPart;
 
         /// <summary>残りが少なくなり、弾の間隔が短くなっていれば true</summary>
@@ -61,6 +69,10 @@ namespace Morshoot.Game
             _spawner = spawner;
             word.HasNext = phases.Count > 1;
             word.Emptied += ChangePhase;
+            _pointer = spawner.DrawLine(transform, LineShapes.Pointer());
+            _pointer.name = "Pointer";
+            _pointer.SetColor(_pointerColor);
+            BeginPhase();
         }
 
         /// <summary>左右に揺れる距離。長い単語では、端の文字がプレイ領域からはみ出さない幅まで抑える。</summary>
@@ -69,6 +81,8 @@ namespace Morshoot.Game
             var reach = StageScript.FormationOffset(letters - 1, letters) + Enemy.HalfHeight;
             return Mathf.Clamp(tuning.Field.xMax - reach, 0, tuning.BossSwayWidth);
         }
+
+        private BossPhase Current => _phases[Phase];
 
         private void Update()
         {
@@ -87,10 +101,80 @@ namespace Morshoot.Game
             else if (!isArriving)
             {
                 _swayTime += Time.deltaTime;
-                var x = SwayWidth(_word.Parts.Count, _tuning) * Mathf.Sin(2 * Mathf.PI * _swayTime / _tuning.BossSwayPeriod);
+                var x = SwayReach() * Mathf.Sin(2 * Mathf.PI * _swayTime / _tuning.BossSwayPeriod);
                 transform.position = new Vector3(x, transform.position.y);
-                Shoot();
+                if (Current.IsCircle)
+                {
+                    _circleTime += Time.deltaTime;
+                    Line();
+                }
+
+                if (OpenPart == null || !_shots.enabled)
+                {
+                    // 最後の1打を撃った時点か、自機の体力が尽きた時点で、攻撃をやめる
+                    _attacks.Stop();
+                }
+                else
+                {
+                    _attacks.Advance(Time.deltaTime, IsAngry);
+                }
             }
+
+            PointAtOpenPart();
+        }
+
+        private void PointAtOpenPart()
+        {
+            var open = OpenPart;
+            _pointer.enabled = open != null;
+            if (open != null)
+            {
+                _pointer.transform.position = open.transform.position + (Vector3.up * PointerHeight);
+            }
+        }
+
+        /// <summary>並びと打つ順と攻撃を、いまの段階のものにする。</summary>
+        private void BeginPhase()
+        {
+            _word.IsReversed = Current.IsReversed;
+            _circleTime = 0;
+            Line();
+            _attacks = new BossAttacks(_tuning, _shots, _spawner, _word, Current.Attacks, _pace);
+        }
+
+        private float SwayReach()
+        {
+            return Current.IsCircle
+                ? Mathf.Clamp(_tuning.Field.xMax - _tuning.BossCircleRadius - Enemy.HalfHeight, 0, _tuning.BossSwayWidth)
+                : SwayWidth(_word.Parts.Count, _tuning);
+        }
+
+        /// <summary>文字を、いまの段階の並びに置く。</summary>
+        private void Line()
+        {
+            for (var i = 0; i < _word.Parts.Count; i++)
+            {
+                if (_word.Parts[i] != null)
+                {
+                    _word.Parts[i].transform.localPosition = Slot(i);
+                }
+            }
+        }
+
+        /// <summary>いまの段階の並びでの、i 番目の文字の位置。輪では、上から時計回りに並べ、時計回りに回す。</summary>
+        private Vector3 Slot(int i)
+        {
+            var count = Current.Letters.Length;
+            return Current.IsCircle
+                ? OnCircle(((float)i / count) + (_circleTime / _tuning.BossCirclePeriod)) * _tuning.BossCircleRadius
+                : new Vector3(StageScript.FormationOffset(i, count), 0);
+        }
+
+        /// <summary>輪の上の位置。0が真上で、1で時計回りに1周する。</summary>
+        private static Vector3 OnCircle(float turn)
+        {
+            var angle = 2 * Mathf.PI * (0.25f - turn);
+            return new Vector3(Mathf.Cos(angle), Mathf.Sin(angle));
         }
 
         /// <summary>前の単語の文字のうち、次も使うものを残し、ほかは散らす。</summary>
@@ -102,7 +186,9 @@ namespace Morshoot.Game
             _word.IsChanging = true;
             _changeAge = 0;
             _changeFromX = transform.position.x;
+            _attacks.Stop();
             _shots.Clear();
+            _circleTime = 0;
             SoundPlayer.Play(Sound.WordBreak);
 
             // 残る文字も、符号を最初から打ち直せるよう、同じ場所に作り直す
@@ -136,7 +222,7 @@ namespace Morshoot.Game
                 // 揺れも攻撃も、中央から始め直す
                 _word.IsChanging = false;
                 _swayTime = 0;
-                _sinceShot = 0;
+                BeginPhase();
             }
         }
 
@@ -146,9 +232,8 @@ namespace Morshoot.Game
             var parts = _word.Parts;
             for (var i = 0; i < parts.Count; i++)
             {
-                var angle = 2 * Mathf.PI * (0.25f - ((float)i / parts.Count) - (Turns * progress));
-                var ring = new Vector3(Mathf.Cos(angle), Mathf.Sin(angle)) * _tuning.BossChangeRadius;
-                var goal = new Vector3(StageScript.FormationOffset(i, parts.Count), 0);
+                var ring = OnCircle(((float)i / parts.Count) + (Turns * progress)) * _tuning.BossChangeRadius;
+                var goal = Slot(i);
                 var start = _isNew[i] ? ring : Vector3.Lerp(_from[i], ring, Mathf.SmoothStep(0, 1, progress / Gathered));
                 parts[i].transform.localPosition = Vector3.Lerp(start, goal, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(Leaving, 1, progress)));
                 parts[i].Regrow(_isNew[i]
@@ -157,18 +242,6 @@ namespace Morshoot.Game
 
                 // 組み変わり終わるまで、符号は見せない
                 parts[i].ShowCode(progress >= 1);
-            }
-        }
-
-        private void Shoot()
-        {
-            _sinceShot += Time.deltaTime;
-            var open = OpenPart;
-            var interval = (IsAngry ? _tuning.BossAngryShotInterval : _tuning.BossShotInterval) * _pace.ShotInterval;
-            if (open != null && _sinceShot >= interval)
-            {
-                _sinceShot = 0;
-                _shots.Fire(open.transform.position);
             }
         }
     }

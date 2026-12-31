@@ -81,3 +81,10 @@ shotinterval  0.95
 
 # ボス
 117   GOLEM   boss
+      fan     2 3
+      GARAGE  next
+      wall    5 **G***** *****L** ***R**** ******W*
+      fan     2.6 1
+      STORAGE next
+      wall    3.6 *F***___ ___***H* **D**___ ___**U**
+      fan     1.9 3

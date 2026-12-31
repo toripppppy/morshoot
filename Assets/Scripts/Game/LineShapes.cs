@@ -107,6 +107,26 @@ namespace Morshoot.Game
             return Points(0, 0.5f, 0.5f, 0, 0, -0.5f, -0.5f, 0, 0, 0.5f);
         }
 
+        /// <summary>縦に長い稲妻。中心が原点</summary>
+        public static Vector3[] Lightning(float height)
+        {
+            const float Step = 0.6f;
+            const float Width = 0.12f;
+            var points = new Vector3[Mathf.CeilToInt(height / Step) + 1];
+            for (var i = 0; i < points.Length; i++)
+            {
+                points[i] = new Vector3(i % 2 == 0 ? Width : -Width, (height / 2) - (height * i / (points.Length - 1)));
+            }
+
+            return points;
+        }
+
+        /// <summary>次に打つ文字を指す、下向きの山形</summary>
+        public static Vector3[] Pointer()
+        {
+            return Points(-0.18f, 0.12f, 0, -0.06f, 0.18f, 0.12f);
+        }
+
         private static Vector3[] Points(params float[] xy)
         {
             var points = new Vector3[xy.Length / 2];

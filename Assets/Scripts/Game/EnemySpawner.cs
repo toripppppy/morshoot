@@ -15,6 +15,7 @@ namespace Morshoot.Game
         [SerializeField] private ScoreKeeper _score;
         [SerializeField] private StageList _stages;
         [SerializeField] private WordBonusDisplay _bonus;
+        [SerializeField] private LineRenderer _linePrefab;
 
         private readonly List<Enemy> _enemies = new();
         private StageScript _script;
@@ -41,7 +42,7 @@ namespace Morshoot.Game
         public bool IsFinished => HasAllAppeared && Enemies.Count == 0;
 
         /// <summary>出現表の敵がボスの最後の段階まですべて出て、残りの撃破もすべて確定したら true。弾の着弾を待たない。</summary>
-        public bool IsWon => HasAllAppeared && !(_boss != null && _boss.HasNext) && Enemies.All(enemy => enemy.Target.IsDefeated);
+        public bool IsWon => HasAllAppeared && !(_boss != null && _boss.HasNext) && Enemies.All(enemy => enemy.IsSummoned || enemy.Target.IsDefeated);
 
         /// <summary>出現表の最後にボスがいれば true</summary>
         public bool HasBoss => _script.Boss != null;
@@ -146,6 +147,42 @@ namespace Morshoot.Game
             word.Begin(_tuning, parts, isInOrder);
             word.Scattered += () => _bonus.Show(word.transform.position, word.Bonus ?? 0);
             return word;
+        }
+
+        /// <summary>ボスの攻撃として、壁を窓から開くように出す。shape は「**W**___」のような形</summary>
+        public Enemy SummonWall(string shape, float y)
+        {
+            var window = Array.FindIndex(shape.ToCharArray(), char.IsLetter);
+            var spawn = new EnemySpawn(0, shape[window], EnemyMotion.Straight, 0.5f, 0, wall: shape);
+            var enemy = SpawnWall(spawn, new Vector2((window - ((StageScript.WallSlots - 1) / 2f)) * StageScript.WallSpacing, y));
+            enemy.Wall.Open(_tuning.WallOpenTime);
+            enemy.MarkSummoned();
+            return enemy;
+        }
+
+        /// <summary>ボスの攻撃として、文字を落とす。fallRate は、下りる速さの倍率</summary>
+        public Enemy SummonLetter(char letter, Vector2 position, float fallRate)
+        {
+            var enemy = Spawn(letter, position);
+            enemy.MarkSummoned(fallRate);
+            return enemy;
+        }
+
+        /// <summary>ボスが出した壁と文字を、すべて崩す。</summary>
+        public void DismissSummoned()
+        {
+            foreach (var enemy in Enemies.Where(enemy => enemy.IsSummoned))
+            {
+                enemy.Dismiss();
+            }
+        }
+
+        /// <summary>ボスの予告や印の線を描く。parent が null なら、このオブジェクトに付ける。</summary>
+        public LineRenderer DrawLine(Transform parent, Vector3[] shape)
+        {
+            var line = Instantiate(_linePrefab, parent == null ? transform : parent);
+            line.SetShape(shape);
+            return line;
         }
 
         /// <summary>単語の部品を1つ出す。position は、単語の中心からの位置</summary>
