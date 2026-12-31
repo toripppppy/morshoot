@@ -5,7 +5,7 @@ namespace Morshoot.Game
 {
     /// <summary>
     /// 撃つたびに、つまみの丸の周りから電鍵の火花を散らす。長点を伸ばしている間は、散り続ける。
-    /// 弾の通り道と当たり判定の丸には重ねない。見せるだけで、判定には関わらない。
+    /// ドット絵のように、大きな粒を2コマだけ切り替え、動きの間を補わない。弾の通り道と当たり判定の丸には重ねない。見せるだけで、判定には関わらない。
     /// </summary>
     [RequireComponent(typeof(PlayerGun), typeof(LineRenderer))]
     public sealed class MuzzleSpark : MonoBehaviour
@@ -13,19 +13,19 @@ namespace Morshoot.Game
         /// <summary>弾や敵を隠さないよう、奥に描く。</summary>
         private const int SortingOrder = -1;
 
-        // 当たり判定の丸との隙間
-        private const float Gap = 0.06f;
-        private const float Length = 0.13f;
+        /// <summary>粒の1辺。バディの絵の1ドットとそろえる</summary>
+        private const float Dot = 0.07f;
 
-        // 出た瞬間の太さ。敵の文字や弾の線とそろえる
-        private const float Width = 0.07f;
-
-        /// <summary>真上から測った、火花の向き(度)</summary>
-        private static readonly float[] _angles = { -85, -50, 50, 85 };
+        /// <summary>コマごとの、右側の粒の並び。丸の中心から数えた粒の数で、横と高さ。左側は反転する</summary>
+        private static readonly (int X, int Y)[][] _frames =
+        {
+            new[] { (2, 2), (3, 0) },
+            new[] { (3, 3), (5, 0) },
+        };
 
         [SerializeField] private GameTuning _tuning;
 
-        private readonly LineRenderer[] _sparks = new LineRenderer[_angles.Length];
+        private readonly LineRenderer[] _sparks = new LineRenderer[2 * _frames[0].Length];
         private PlayerGun _gun;
         private float _age = float.PositiveInfinity;
 
@@ -36,6 +36,7 @@ namespace Morshoot.Game
             {
                 _sparks[i] = GetComponent<LineRenderer>().AddChildLine("Muzzle Spark");
                 _sparks[i].sortingOrder = SortingOrder;
+                _sparks[i].widthMultiplier = Dot;
                 _sparks[i].enabled = false;
             }
         }
@@ -62,24 +63,22 @@ namespace Morshoot.Game
         {
             Draw();
             _age += Time.deltaTime;
-            if (_age >= _tuning.SparkTime && _gun.IsStretching)
+            if (_age >= _frames.Length * _tuning.SparkFrameTime && _gun.IsStretching)
             {
                 _age = 0;
             }
         }
 
-        /// <summary>勢いよく飛び出して、ゆっくり止まりながら細くなる。</summary>
         private void Draw()
         {
-            var isShown = _age < _tuning.SparkTime;
-            var progress = isShown ? _age / _tuning.SparkTime : 1;
-            var inner = _tuning.HitRadius + Gap + (_tuning.SparkReach * (1 - Mathf.Pow(1 - progress, 3)));
+            var isShown = _age < _frames.Length * _tuning.SparkFrameTime;
+            var frame = _frames[isShown ? Mathf.Min((int)(_age / _tuning.SparkFrameTime), _frames.Length - 1) : 0];
             for (var i = 0; i < _sparks.Length; i++)
             {
                 _sparks[i].enabled = isShown;
-                var direction = Quaternion.Euler(0, 0, -_angles[i]) * Vector3.up;
-                _sparks[i].SetShape(new[] { direction * inner, direction * (inner + Length) });
-                _sparks[i].widthMultiplier = Width * (1 - progress);
+                var (x, y) = frame[i / 2];
+                var side = i % 2 == 0 ? Dot : -Dot;
+                _sparks[i].SetShape(new[] { new Vector3((x - 0.5f) * side, y * Dot), new Vector3((x + 0.5f) * side, y * Dot) });
             }
         }
     }

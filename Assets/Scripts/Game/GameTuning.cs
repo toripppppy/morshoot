@@ -60,10 +60,8 @@ namespace Morshoot.Game
         [SerializeField, Min(0.5f)] private float _weavePeriod = 4;
 
         [Header("発砲の演出")]
-        [Tooltip("火花が消えるまでの時間(秒)。0なら出さない")]
-        [SerializeField, Range(0, 1)] private float _sparkTime = 0.12f;
-        [Tooltip("火花が飛ぶ距離")]
-        [SerializeField, Range(0, 1)] private float _sparkReach = 0.18f;
+        [Tooltip("火花の1コマの時間(秒)。2コマで消える。0なら出さない")]
+        [SerializeField, Range(0, 0.5f)] private float _sparkFrameTime = 0.06f;
 
         [Header("撃破の演出")]
         [Tooltip("破片と符号が消えるまでの時間(秒)。0なら演出を出さない")]
@@ -240,9 +238,7 @@ namespace Morshoot.Game
 
         public float WeavePeriod => _weavePeriod;
 
-        public float SparkTime => _sparkTime;
-
-        public float SparkReach => _sparkReach;
+        public float SparkFrameTime => _sparkFrameTime;
 
         public float ShatterTime => _shatterTime;
 

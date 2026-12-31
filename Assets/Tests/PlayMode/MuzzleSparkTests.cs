@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using Morshoot.Game;
 using NUnit.Framework;
@@ -28,27 +29,28 @@ namespace Morshoot.Tests
             Release(_keyboard.spaceKey);
             yield return Until(() => Sparks().Length > 0);
             var start = Time.time;
-            var width = float.PositiveInfinity;
+            var poses = new HashSet<string>();
             while (Sparks().Length > 0)
             {
                 var sparks = Sparks();
                 Assert.That(sparks.Length, Is.EqualTo(4));
-                Assert.That(sparks[0].widthMultiplier, Is.LessThan(width), "細くなっていない");
-                width = sparks[0].widthMultiplier;
+                poses.Add(string.Join(" ", sparks.Select(spark => $"{spark.GetPosition(0):F4}{spark.GetPosition(1):F4}{spark.widthMultiplier:F4}")));
                 foreach (var spark in sparks)
                 {
-                    for (var i = 0; i < spark.positionCount; i++)
-                    {
-                        var point = spark.GetPosition(i);
-                        Assert.That(point.magnitude - (width / 2), Is.GreaterThan(_tuning.HitRadius), "当たり判定の丸に重なる");
-                        Assert.That(Mathf.Abs(point.x) - (width / 2), Is.GreaterThan(0.077f), "弾の通り道に重なる");
-                    }
+                    var half = spark.widthMultiplier / 2;
+                    var (from, to) = (spark.GetPosition(0), spark.GetPosition(1));
+                    var side = Mathf.Min(Mathf.Abs(from.x), Mathf.Abs(to.x));
+                    var nearest = new Vector2(side, Mathf.Max(0, Mathf.Abs(from.y) - half));
+                    Assert.That(from.y, Is.EqualTo(to.y), "粒が傾いている");
+                    Assert.That(nearest.magnitude, Is.GreaterThan(_tuning.HitRadius), "当たり判定の丸に重なる");
+                    Assert.That(side, Is.GreaterThan(0.077f), "弾の通り道に重なる");
                 }
 
                 yield return null;
             }
 
-            Assert.That(Time.time - start, Is.EqualTo(_tuning.SparkTime).Within(0.04f));
+            Assert.That(poses.Count, Is.EqualTo(2), "コマの間をなめらかに補っている");
+            Assert.That(Time.time - start, Is.EqualTo(2 * _tuning.SparkFrameTime).Within(0.04f));
         }
 
         [UnityTest]
@@ -59,7 +61,7 @@ namespace Morshoot.Tests
             yield return null;
             currentTime += _tuning.DashThreshold + 0.05;
             yield return Until(() => _gun.IsStretching && Sparks().Length > 0);
-            for (var start = Time.time; Time.time - start < 3 * _tuning.SparkTime;)
+            for (var start = Time.time; Time.time - start < 6 * _tuning.SparkFrameTime;)
             {
                 Assert.That(Sparks().Length, Is.EqualTo(4));
                 yield return null;
@@ -67,7 +69,7 @@ namespace Morshoot.Tests
 
             Release(_keyboard.spaceKey);
             yield return Until(() => !_gun.IsStretching);
-            for (var start = Time.time; Time.time - start < _tuning.SparkTime + 0.05f;)
+            for (var start = Time.time; Time.time - start < (2 * _tuning.SparkFrameTime) + 0.05f;)
             {
                 yield return null;
             }

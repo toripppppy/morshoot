@@ -352,8 +352,12 @@ namespace Morshoot.Tests
             var corners = new Vector3[4];
             area.GetWorldCorners(corners);
             var canvas = (RectTransform)area.GetComponentInParent<Canvas>().rootCanvas.transform;
-            var points = new[] { corners[0], corners[2] }.Select(corner => (Vector2)Camera.main.ViewportToWorldPoint(
-                ((Vector2)canvas.InverseTransformPoint(corner) - canvas.rect.min) / canvas.rect.size)).ToArray();
+
+            // ViewportToWorldPoint は、エディタの窓の大きさで丸めの誤差が変わり、接しているだけの枠が重なって見えることがある
+            var camera = Camera.main;
+            var half = new Vector2(camera.orthographicSize * camera.aspect, camera.orthographicSize);
+            var points = new[] { corners[0], corners[2] }.Select(corner => (Vector2)camera.transform.position
+                + ((Vector2)canvas.InverseTransformPoint(corner) / (canvas.rect.size / 2) * half)).ToArray();
             return Rect.MinMaxRect(points[0].x, points[0].y, points[1].x, points[1].y);
         }
 
