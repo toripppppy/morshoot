@@ -26,6 +26,8 @@ MonoBehaviour:
   _toneFrequency: 600
   _toneVolume: 0.25
   _minToneTime: 0.04
+  _effectVolume: 1
+  _musicVolume: 0.5
   _enemySpeed: 1.2
   _entranceTime: 0.15
   _entranceDistance: 1

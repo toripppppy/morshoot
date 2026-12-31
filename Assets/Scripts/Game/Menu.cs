@@ -87,6 +87,7 @@ namespace Morshoot.Game
             StageChoice.Index = Mathf.Max(0, StageChoice.Index);
             _start.Chosen += () => Show(Screen.Modes);
             _toTutorial.Chosen += () => Play(StageChoice.Tutorial);
+            _toTutorial.Sound = Sound.MenuStart;
             _language.Chosen += Words.SwitchLanguage;
             _toTitle.Chosen += () => Show(Screen.Title);
             _toModes.Chosen += () => Show(Screen.Modes);
@@ -101,6 +102,7 @@ namespace Morshoot.Game
                 var index = i;
                 _stageButtons[i].gameObject.SetActive(i < _stages.Count);
                 _stageButtons[i].Chosen += () => Play(index);
+                _stageButtons[i].Sound = Sound.MenuStart;
                 _stageButtons[i].Selected += () => _info.Show(StageChoice.Mode, index);
             }
 

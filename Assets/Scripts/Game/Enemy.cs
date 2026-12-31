@@ -143,12 +143,14 @@ namespace Morshoot.Game
             {
                 PlayEffect(null);
                 _wall.Crumble(_tuning);
+                SoundPlayer.Play(Sound.WallBreak);
                 Destroy(gameObject);
             }
             else if (_word == null)
             {
                 _label.ShowAll();
                 PlayEffect(_label.transform);
+                SoundPlayer.Play(Sound.LetterBreak);
                 Destroy(gameObject);
             }
             else if (!IsFallen)

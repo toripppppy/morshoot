@@ -39,6 +39,9 @@ namespace Morshoot.Game
             }
         }
 
+        /// <summary>決定したときに鳴らす音</summary>
+        public Sound Sound { get; set; } = Sound.MenuClick;
+
         public string Label
         {
             get => _label.text;
@@ -57,6 +60,7 @@ namespace Morshoot.Game
         {
             if (!IsLocked)
             {
+                SoundPlayer.Play(Sound);
                 Chosen?.Invoke();
             }
         }

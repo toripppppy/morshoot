@@ -40,6 +40,12 @@ namespace Morshoot.Game
         [Tooltip("ごく短い1打でも鳴らす長さ(秒)")]
         [SerializeField, Range(0, 0.1f)] private float _minToneTime = 0.04f;
 
+        [Header("効果音と音楽")]
+        [Tooltip("効果音の大きさ。1なら、音のファイルのまま")]
+        [SerializeField, Range(0, 1)] private float _effectVolume = 1;
+        [Tooltip("音楽の大きさ。信号音の邪魔をしない大きさにする")]
+        [SerializeField, Range(0, 1)] private float _musicVolume = 0.5f;
+
         [Header("敵")]
         [SerializeField, Min(0.1f)] private float _enemySpeed = 1.2f;
         [Tooltip("枠の上から、文字の全体が見える位置まで飛び込む時間(秒)")]
@@ -163,6 +169,10 @@ namespace Morshoot.Game
         public float ToneVolume => _toneVolume;
 
         public float MinToneTime => _minToneTime;
+
+        public float EffectVolume => _effectVolume;
+
+        public float MusicVolume => _musicVolume;
 
         public float EnemySpeed => _enemySpeed;
 

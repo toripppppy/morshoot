@@ -32,6 +32,7 @@ namespace Morshoot.Game
             _select.Chosen += _session.LeaveToSelection;
             _start.Chosen += _session.LeaveToModes;
             _title.Chosen += _session.LeaveToTitle;
+            _next.Sound = _retry.Sound = Sound.MenuStart;
             _row.gameObject.SetActive(false);
             SetMovable(false);
         }
