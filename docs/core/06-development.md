@@ -33,6 +33,8 @@
 - Pipeline パッケージは、公式ブログ(2026年7月)で実験的とされている。仕様が変わる可能性がある。
 - 任意の C# を実行できるため、手元の開発だけで使う。公開版には含めない。
 - ブラウザ版をビルドすると、Unity が描画などの設定ファイルを書き換え、エディタの対象も WebGL に変わる。書き換えはコミットせずに戻し、対象も元に戻す。
+- ブラウザ版のページは `Assets/WebGLTemplates/Morshoot/index.html`。16:9 の画面を、窓や埋め込みの枠いっぱいに収める。圧縮したファイルはブラウザの側で展開するため(Decompression Fallback)、置き場所のサーバーの設定は要らない。ファイルを直接開いても動かない。
+- 配布用のビルドには、`Assets/Settings/Build Profiles/` のプロファイル(ブラウザ版は `Web - Desktop - Release`、Mac 版は `macOS`)を使う。CLI では、対象を切り替えてから `--profile-name "Web - Desktop - Release"` を付ける。プロファイルには Player Settings の上書きを付けない。バージョンなどを Project Settings の1か所で決めるため。
 - ブラウザで動くゲームへの直接接続は、対応の記載を確認できていない。ブラウザ版は実際に遊んで確かめる。
 
 ## 品質チェック [決定]
@@ -123,9 +125,9 @@ unity command font build
 - 訳の抜け、差し込みの数の違い、フォントにない文字は、`WordsTests` が見つける。枠からのはみ出しと折り返しは、`LanguageTests` が見つける。
 
 ## ブランチ運用 [決定]
-`main <- feature/play-feedback`
+`main <- release/demo.1.1`
 
-- まとまった機能ごとに `main` からブランチを切る。いまは、遊んで見つけた直し(GitHub の issue)を `feature/play-feedback` で進める。ブラウザ版の対応は、後で別のブランチを切る。
+- まとまった機能ごとに `main` からブランチを切る。いまは、ver.demo.1.1 のリリース(ブラウザ版の対応を含む)を `release/demo.1.1` で進める。
 - [作る範囲](01-overview.md#作る範囲-決定)がすべてできたら、ユーザーが遊んで確かめ、PR で `main` に取り込む。
 - Git LFS は使わない。大きな画像や音源を追加する段階で検討する。**[仮]**
 

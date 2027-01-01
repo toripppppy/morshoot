@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{{ PRODUCT_NAME }}}</title>
+  <link rel="icon" href="data:,">
+  <style>
+    html, body { height: 100%; margin: 0; overflow: hidden; background: #4d4d4d; }
+    /* 窓や埋め込みの枠に収まる、一番大きな 16:9 にする */
+    #screen {
+      position: absolute; inset: 0; margin: auto;
+      width: min(100vw, 100vh * 16 / 9); height: min(100vh, 100vw * 9 / 16);
+    }
+    #canvas { display: block; width: 100%; height: 100%; background: #4d4d4d; outline: none; }
+    #loading {
+      position: absolute; left: 35%; top: 50%; width: 30%; height: 12px;
+      box-sizing: border-box; border: 2px solid #fff;
+    }
+    #bar { width: 0; height: 100%; background: #fff; }
+    #message {
+      position: absolute; left: 0; right: 0; bottom: 10%; margin: 0 5%;
+      color: #fff; font: 16px/1.6 monospace; text-align: center; white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <div id="screen">
+    <canvas id="canvas" tabindex="-1"></canvas>
+    <div id="loading"><div id="bar"></div></div>
+    <div id="message"></div>
+  </div>
+  <script src="Build/{{{ LOADER_FILENAME }}}"></script>
+  <script>
+    const canvas = document.querySelector("#canvas");
+    const loading = document.querySelector("#loading");
+    const message = document.querySelector("#message");
+
+    function fail(text) {
+      loading.style.display = "none";
+      message.textContent = text;
+    }
+
+    if (typeof createUnityInstance === "undefined") {
+      // ファイルを直接開くと、ブラウザが読み込みを止める
+      fail("読み込めませんでした。ウェブサーバーに置いて開いてください。\nCould not load. Please open this page from a web server.");
+    } else {
+      createUnityInstance(canvas, {
+        arguments: [],
+        dataUrl: "Build/{{{ DATA_FILENAME }}}",
+        frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
+#if USE_WASM
+        codeUrl: "Build/{{{ CODE_FILENAME }}}",
+#endif
+#if SYMBOLS_FILENAME
+        symbolsUrl: "Build/{{{ SYMBOLS_FILENAME }}}",
+#endif
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+        productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+        productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+
+        // 記録と設定を、変わるたびにブラウザへ残す
+        autoSyncPersistentDataPath: true,
+        showBanner: (text, type) => {
+          if (type === "error") {
+            fail(text);
+          }
+        },
+      }, progress => {
+        document.querySelector("#bar").style.width = `${100 * progress}%`;
+      }).then(() => {
+        loading.style.display = "none";
+
+        // 埋め込みの枠の中でも、すぐキーが効くようにする
+        canvas.focus();
+      }).catch(error => {
+        fail(`起動できませんでした。別のブラウザか、新しい版のブラウザで試してください。\nCould not start. Please try another or a newer browser.\n\n${error}`);
+      });
+    }
+  </script>
+</body>
+</html>
