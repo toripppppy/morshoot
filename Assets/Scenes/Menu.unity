@@ -1344,7 +1344,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 2583691263
   m_fontColor: {r: 1, g: 1, b: 1, a: 0.6}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -1357,7 +1357,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -3582,7 +3582,7 @@ MonoBehaviour:
   _stages: {fileID: 11400000, guid: d372c32cf2ede422ea342cee7e6518a5, type: 2}
   _camera: {fileID: 893292934}
   _title: {fileID: 1277991035}
-  _logo: {fileID: 2037367165}
+  _logo: {fileID: 1647180462}
   _start: {fileID: 261583683}
   _toTutorial: {fileID: 889978994}
   _toSettings: {fileID: 1765167507}
@@ -6245,6 +6245,57 @@ RectTransform:
   m_AnchoredPosition: {x: 320, y: 0}
   m_SizeDelta: {x: 80, y: 80}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &1647180462
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1647180464}
+  - component: {fileID: 1647180463}
+  m_Layer: 0
+  m_Name: Title Show
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1647180463
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1647180462}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b90659452af79445f91f50ead6c9dacc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Morshoot.Game::Morshoot.Game.TitleShow
+  _tuning: {fileID: 11400000, guid: 4824415b8ac834a8e9e526eeeff3b457, type: 2}
+  _word: {fileID: 2037367166}
+  _strokePrefab: {fileID: 3540689424127966893, guid: 5387306a5ed8c4d36b698a448f86ebc0, type: 3}
+  _symbolPrefab: {fileID: 8326137890017527875, guid: 93a77bcbbac634e83be0a16b604f203d, type: 3}
+  _codePrefab: {fileID: 1861451792293343088, guid: 46d784cd52c67454fa5aab86e8f52047, type: 3}
+  _shipHeight: -4.1
+--- !u!4 &1647180464
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1647180462}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 2037367167}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1697050077
 GameObject:
   m_ObjectHideFlags: 0
@@ -8250,12 +8301,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2037367165}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 1.8, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 1647180464}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &2039541425
 PrefabInstance:
@@ -9041,4 +9092,4 @@ SceneRoots:
   - {fileID: 893292936}
   - {fileID: 2137940247}
   - {fileID: 1094605296}
-  - {fileID: 2037367167}
+  - {fileID: 1647180464}

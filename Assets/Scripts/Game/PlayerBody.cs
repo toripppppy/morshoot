@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using Morshoot.Core;
 using UnityEngine;
 
@@ -10,29 +9,17 @@ namespace Morshoot.Game
     {
         private const float BlinkInterval = 0.1f;
 
-        // 機体と丸で同じ太さにする。細いと、ほかの文字や弾より細かく見える
-        private const float LineWidth = 0.05f;
-
         [SerializeField] private GameTuning _tuning;
         [SerializeField] private EnemySpawner _spawner;
         [SerializeField] private EnemyShots _shots;
 
-        private readonly List<LineRenderer> _ship = new();
-        private LineRenderer _circle;
+        private ShipView _ship;
 
         public Life Life { get; private set; }
 
         private void Awake()
         {
-            foreach (var points in LineShapes.Ship())
-            {
-                AddShipLine(points);
-            }
-
-            _circle = _ship[0].AddChildLine("Hit Circle");
-            _circle.loop = true;
-            _circle.startWidth = _circle.endWidth = LineWidth;
-            _circle.SetShape(LineShapes.Circle());
+            _ship = new ShipView(GetComponent<LineRenderer>());
             Life = new Life(_tuning.MaxLife, _tuning.InvincibleTime);
         }
 
@@ -56,7 +43,7 @@ namespace Morshoot.Game
         {
             // 再生中に数値を調整できるよう、毎フレーム読み直す
             Life.InvincibleTime = _tuning.InvincibleTime;
-            FitCircle();
+            _ship.FitCircle(_tuning.HitRadius);
 
             // 勝ちが決まった後と練習では、被弾しない
             if (!_spawner.IsWon && !StageChoice.IsTutorial)
@@ -65,25 +52,7 @@ namespace Morshoot.Game
             }
 
             var isShown = !Life.IsInvincible(Time.time) || Mathf.Repeat(Time.time, 2 * BlinkInterval) < BlinkInterval;
-            foreach (var line in _ship)
-            {
-                line.enabled = isShown;
-            }
-        }
-
-        private void AddShipLine(Vector3[] points)
-        {
-            // 最初の1本は、プレハブに置いてある線を使う
-            var line = _ship.Count == 0 ? GetComponent<LineRenderer>() : _ship[0].AddChildLine("Ship Line");
-            line.startWidth = line.endWidth = LineWidth;
-            line.SetShape(points);
-            _ship.Add(line);
-        }
-
-        /// <summary>線の外側の端を、当たり判定の端に合わせる。</summary>
-        private void FitCircle()
-        {
-            _circle.transform.localScale = Vector3.one * Mathf.Max(0, (2 * _tuning.HitRadius) - LineWidth);
+            _ship.ShowShip(isShown);
         }
 
         /// <summary>体力が減ったら true。無敵の間は減らない。</summary>

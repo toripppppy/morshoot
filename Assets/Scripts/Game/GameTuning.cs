@@ -203,6 +203,14 @@ namespace Morshoot.Game
         [Tooltip("倒した敵のそばに落ちる得点が消えるまでの時間(秒)")]
         [SerializeField, Range(0.1f, 3)] private float _scoreDropTime = 0.9f;
 
+        [Header("タイトルの演出")]
+        [Tooltip("題名が現れ始めるまでの間(秒)")]
+        [SerializeField, Range(0, 3)] private float _titlePause = 0.5f;
+        [Tooltip("始まってから、題名の全部の文字を倒すまでの時間(秒)。撃つ速さは、これに合わせて決まる")]
+        [SerializeField, Range(5, 30)] private float _titleDefeatTime = 10;
+        [Tooltip("全部倒してから、また現れ始めるまでの時間(秒)")]
+        [SerializeField, Range(1, 10)] private float _titleRestTime = 3;
+
         /// <summary>原点を中心とするプレイ領域</summary>
         public Rect Field => new(-_fieldSize / 2, _fieldSize);
 
@@ -367,6 +375,12 @@ namespace Morshoot.Game
         public float BuddyOopsTime => _buddyOopsTime;
 
         public float BuddyCallTime => _buddyCallTime;
+
+        public float TitlePause => _titlePause;
+
+        public float TitleDefeatTime => _titleDefeatTime;
+
+        public float TitleRestTime => _titleRestTime;
 
         /// <summary>1つずつの範囲だけでは分からない問題を返す。なければ null</summary>
         public string FindProblem()
