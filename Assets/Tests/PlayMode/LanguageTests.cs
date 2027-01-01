@@ -140,6 +140,19 @@ namespace Morshoot.Tests
         }
 
         [UnityTest]
+        public IEnumerator どちらの言語でもOVERLOADを解禁した後の説明が収まる([Values("en", "ja")] string language)
+        {
+            SeparateRecords.Clear();
+            RecordStore.Add(GameMode.Operator, 9, new ScoreEntry(100, true));
+            SeparateLanguage.Select(language);
+            yield return Open("Menu");
+            yield return Tap(_keyboard.enterKey);
+            Assert.That(Shown(), Does.Contain(Words.Get("mode.overload.about")));
+            AssertFits("難易度選択");
+            SeparateRecords.Clear();
+        }
+
+        [UnityTest]
         public IEnumerator どちらの言語でも設定画面の文字が収まり重ならない([Values("en", "ja")] string language)
         {
             SeparateLanguage.Select(language);

@@ -41,9 +41,9 @@ namespace Morshoot.Tests
         }
 
         [UnityTest]
-        public IEnumerator OPERATORは最初からお手本を出さず誤っても出さない()
+        public IEnumerator OPERATORは最初からお手本を出さず誤っても出さない([Values(GameMode.Operator, GameMode.Overload)] GameMode mode)
         {
-            yield return LoadGame(GameMode.Operator);
+            yield return LoadGame(mode);
             var enemy = Spawn('A');
             yield return Frames(3);
             Assert.That(Shown(enemy), Is.EqualTo(new[] { false, false }));
@@ -90,11 +90,11 @@ namespace Morshoot.Tests
 
             yield return Frames(4);
             var result = Texts().Single(text => text.Contains("MISTAKES"));
-            Assert.That(result, Does.EndWith(mode == GameMode.Operator ? "MISTAKES\nA  x1" : "MISTAKES\nA  .-  x1"));
+            Assert.That(result, Does.EndWith(mode is GameMode.Operator or GameMode.Overload ? "MISTAKES\nA  x1" : "MISTAKES\nA  .-  x1"));
         }
 
         [UnityTest]
-        public IEnumerator 慣れはNORMALで倒した数だけを数えほかのモードを挟んでも残る([Values(GameMode.Learn, GameMode.Operator)] GameMode other)
+        public IEnumerator 慣れはNORMALで倒した数だけを数えほかのモードを挟んでも残る([Values(GameMode.Learn, GameMode.Operator, GameMode.Overload)] GameMode other)
         {
             yield return LoadGame(GameMode.Normal);
             yield return DefeatToMaster('E');

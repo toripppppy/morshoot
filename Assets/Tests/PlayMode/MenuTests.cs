@@ -225,11 +225,12 @@ namespace Morshoot.Tests
         [UnityTest]
         public IEnumerator 難易度は上から順に説明つきで並び選んだモードで始まる([Values] GameMode mode)
         {
+            RecordStore.Add(GameMode.Operator, 9, new ScoreEntry(100, true));
             yield return OpenMenu();
             yield return Tap(_keyboard.enterKey);
             var buttons = Object.FindObjectsByType<MenuButton>().OrderByDescending(button => button.transform.position.y).ToArray();
-            Assert.That(buttons.Select(button => button.Label), Is.EqualTo(new[] { "LEARN", "NORMAL", "OPERATOR", "TITLE" }));
-            Assert.That(Shown(), Does.Contain("THE CODE IS ALWAYS SHOWN").And.Contain("DISAPPEARS AS YOU LEARN").And.Contain("NEVER SHOWN"));
+            Assert.That(buttons.Select(button => button.Label), Is.EqualTo(new[] { "LEARN", "NORMAL", "OPERATOR", "OVERLOAD", "TITLE" }));
+            Assert.That(Shown(), Does.Contain("THE CODE IS ALWAYS SHOWN").And.Contain("DISAPPEARS AS YOU LEARN").And.Contain("NEVER SHOWN").And.Contain("QRM...QRM..."));
 
             for (var i = 0; i < (int)mode; i++)
             {
@@ -255,13 +256,13 @@ namespace Morshoot.Tests
         {
             yield return OpenMenu();
             yield return Tap(_keyboard.enterKey);
-            foreach (var next in new[] { "NORMAL", "OPERATOR", "TITLE" })
+            foreach (var next in new[] { "NORMAL", "OPERATOR", "OVERLOAD\n<size=28>LOCKED</size>", "TITLE" })
             {
                 yield return Tap(_keyboard.downArrowKey);
                 Assert.That(Selected(), Is.EqualTo(next));
             }
 
-            foreach (var next in new[] { "OPERATOR", "NORMAL", "LEARN" })
+            foreach (var next in new[] { "OVERLOAD\n<size=28>LOCKED</size>", "OPERATOR", "NORMAL", "LEARN" })
             {
                 yield return Tap(_keyboard.upArrowKey);
                 Assert.That(Selected(), Is.EqualTo(next));
@@ -269,8 +270,29 @@ namespace Morshoot.Tests
         }
 
         [UnityTest]
-        public IEnumerator 未解禁のステージは情報だけ見られて始められずクリアすると始められる([Values(GameMode.Normal, GameMode.Operator)] GameMode mode)
+        public IEnumerator OVERLOADは解禁するまで条件を見せて進ませない()
         {
+            yield return OpenStages(GameMode.Overload);
+            Assert.That(Selected(), Does.StartWith("OVERLOAD").And.Contain("LOCKED"), "解禁前に進んだ");
+            Assert.That(Shown(), Does.Contain("CLEAR OPERATOR STAGE 10").And.Not.Contain("QRM"));
+            Assert.That(Brightness("OVERLOAD").Label, Is.LessThan(Brightness("OPERATOR").Label * 0.8f), "文字が暗くない");
+
+            // 記録が増えた後に開き直すと、選べる
+            RecordStore.Add(GameMode.Operator, 9, new ScoreEntry(100, true));
+            yield return Tap(_keyboard.escapeKey);
+            yield return Tap(_keyboard.enterKey);
+            Assert.That(Shown(), Does.Contain("QRM...QRM...").And.Not.Contain("CLEAR OPERATOR"));
+            Assert.That(Brightness("OVERLOAD"), Is.EqualTo(Brightness("OPERATOR")));
+            ButtonOf("OVERLOAD").Select();
+            yield return Tap(_keyboard.enterKey);
+            Assert.That(StageChoice.Mode, Is.EqualTo(GameMode.Overload));
+            Assert.That(Labels().Count(label => label.Contains("LOCKED")), Is.EqualTo(9));
+        }
+
+        [UnityTest]
+        public IEnumerator 未解禁のステージは情報だけ見られて始められずクリアすると始められる([Values(GameMode.Normal, GameMode.Operator, GameMode.Overload)] GameMode mode)
+        {
+            RecordStore.Add(GameMode.Operator, 9, new ScoreEntry(100, true));
             yield return OpenStages(mode);
             Assert.That(Labels().Count(label => label.Contains("LOCKED")), Is.EqualTo(9));
             var (openFrame, openLabel) = Brightness("STAGE 1");

@@ -112,9 +112,9 @@ unity command font build
 - 訳の抜け、差し込みの数の違い、フォントにない文字は、`WordsTests` が見つける。枠からのはみ出しと折り返しは、`LanguageTests` が見つける。
 
 ## ブランチ運用 [決定]
-`main <- feature/two-key`
+`main <- feature/overload`
 
-- まとまった機能ごとに `main` からブランチを切る。いまは、2キーモードとキーの設定を `feature/two-key` で進める。ブラウザ版の対応は、後で別のブランチを切る。
+- まとまった機能ごとに `main` からブランチを切る。いまは、4つ目のモード OVERLOAD を `feature/overload` で進める。ブラウザ版の対応は、後で別のブランチを切る。
 - [作る範囲](01-overview.md#作る範囲-決定)がすべてできたら、ユーザーが遊んで確かめ、PR で `main` に取り込む。
 - Git LFS は使わない。大きな画像や音源を追加する段階で検討する。**[仮]**
 

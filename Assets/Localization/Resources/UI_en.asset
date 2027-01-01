@@ -71,9 +71,43 @@ MonoBehaviour:
   - rid: 2453867675601862758
   - rid: 2453867675601862760
   - rid: 2453867675601862762
+  - rid: 241472573287694419
+  - rid: 241472573287694421
+  - rid: 241472573287694423
+  - rid: 241472573287694425
   references:
     version: 2
     RefIds:
+    - rid: 241472573287694419
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 429507353841664
+        m_Metadata:
+          m_Items: []
+        m_Value: OVERLOAD
+    - rid: 241472573287694421
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 429508373057536
+        m_Metadata:
+          m_Items: []
+        m_Value: 'QRM...QRM...
+
+          BEYOND THE FINEST OPERATORS'
+    - rid: 241472573287694423
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 429509241278464
+        m_Metadata:
+          m_Items: []
+        m_Value: CLEAR OPERATOR STAGE 10 TO UNLOCK
+    - rid: 241472573287694425
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 429510013030400
+        m_Metadata:
+          m_Items: []
+        m_Value: OVERLOAD UNLOCKED
     - rid: 2453867655434862679
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:

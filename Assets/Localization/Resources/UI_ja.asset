@@ -71,9 +71,41 @@ MonoBehaviour:
   - rid: 2453867675601862759
   - rid: 2453867675601862761
   - rid: 2453867675601862763
+  - rid: 241472573287694420
+  - rid: 241472573287694422
+  - rid: 241472573287694424
+  - rid: 241472573287694426
   references:
     version: 2
     RefIds:
+    - rid: 241472573287694420
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 429507353841664
+        m_Metadata:
+          m_Items: []
+        m_Value: OVERLOAD
+    - rid: 241472573287694422
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 429508373057536
+        m_Metadata:
+          m_Items: []
+        m_Value: "QRM...QRM...\n\u4E00\u6D41\u306E\u901A\u4FE1\u58EB\u306E\u305D\u306E\u5148\u3078"
+    - rid: 241472573287694424
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 429509241278464
+        m_Metadata:
+          m_Items: []
+        m_Value: "OPERATOR \u306E STAGE 10 \u3092\u30AF\u30EA\u30A2\u3067\u89E3\u7981"
+    - rid: 241472573287694426
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 429510013030400
+        m_Metadata:
+          m_Items: []
+        m_Value: "OVERLOAD \u304C\u89E3\u7981\u3055\u308C\u307E\u3057\u305F"
     - rid: 2453867655434862719
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:

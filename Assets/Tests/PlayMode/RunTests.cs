@@ -37,7 +37,7 @@ namespace Morshoot.Tests
         }
 
         [UnityTest]
-        public IEnumerator NORMALとOPERATORは結果を出さずボーナスの文字が消えてから次へ進む([Values(GameMode.Normal, GameMode.Operator)] GameMode mode)
+        public IEnumerator NORMALとOPERATORは結果を出さずボーナスの文字が消えてから次へ進む([Values(GameMode.Normal, GameMode.Operator, GameMode.Overload)] GameMode mode)
         {
             yield return Play(mode, 2);
             var at = new Vector3(3, -2);
@@ -171,6 +171,19 @@ namespace Morshoot.Tests
             yield return Frames(4);
             Assert.That(_session.IsOver && _session.IsCleared, Is.True);
             Assert.That(Object.FindObjectsByType<MenuButton>().Select(button => button.Label), Is.EquivalentTo(new[] { "RETRY", "STAGE SELECT" }));
+        }
+
+        [UnityTest]
+        public IEnumerator OPERATORの最後を初めてクリアしたときだけOVERLOADの解禁を知らせる()
+        {
+            foreach (var isFirst in new[] { true, false })
+            {
+                yield return Play(GameMode.Operator, 9);
+                _spawner.Begin(StageScript.Parse(""));
+                yield return Frames(4);
+                var result = Object.FindObjectsByType<TMPro.TMP_Text>().Single(text => text.text.Contains("STAGE CLEAR")).text;
+                Assert.That(result.Contains("OVERLOAD UNLOCKED"), Is.EqualTo(isFirst));
+            }
         }
 
         [UnityTest]

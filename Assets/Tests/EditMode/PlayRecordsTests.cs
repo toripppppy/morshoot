@@ -30,6 +30,27 @@ namespace Morshoot.Tests
         }
 
         [Test]
+        public void OVERLOADはOPERATORのSTAGE10をクリアしたときだけ開く()
+        {
+            var records = new PlayRecords();
+            foreach (var mode in new[] { GameMode.Learn, GameMode.Normal })
+            {
+                records.Add(mode, 9, new ScoreEntry(100, true));
+            }
+
+            records.Add(GameMode.Operator, 8, new ScoreEntry(100, true));
+            records.Add(GameMode.Operator, 9, new ScoreEntry(100, false));
+            Assert.That(records.IsOpen(GameMode.Overload) || records.IsOpen(GameMode.Overload, 0), Is.False, "早く開いた");
+            Assert.That(new[] { GameMode.Learn, GameMode.Normal, GameMode.Operator }.All(records.IsOpen), Is.True);
+
+            records.Add(GameMode.Operator, 9, new ScoreEntry(100, true));
+            Assert.That(records.IsOpen(GameMode.Overload), Is.True);
+            Assert.That(Enumerable.Range(0, 10).Where(stage => records.IsOpen(GameMode.Overload, stage)), Is.EqualTo(new[] { 0 }));
+            records.Add(GameMode.Overload, 0, new ScoreEntry(100, true));
+            Assert.That(records.IsOpen(GameMode.Overload, 1), Is.True);
+        }
+
+        [Test]
         public void ゲームオーバーでは開かずクリアした後に負けても閉じない()
         {
             var records = new PlayRecords();
