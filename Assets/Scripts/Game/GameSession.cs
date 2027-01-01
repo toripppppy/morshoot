@@ -203,6 +203,12 @@ namespace Morshoot.Game
         // 入ってきた画面へ戻る
         private void OnLeave(InputAction.CallbackContext context)
         {
+            if (_isLeaving)
+            {
+                return;
+            }
+
+            SoundPlayer.Play(Sound.MenuBack);
             if (StageChoice.IsTutorial)
             {
                 LeaveToTitle();

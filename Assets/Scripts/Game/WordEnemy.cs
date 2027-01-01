@@ -87,7 +87,7 @@ namespace Morshoot.Game
             return !IsChanging && !IsGuarded && (!_isInOrder || OpenPart == part);
         }
 
-        /// <summary>部品に最後の弾が着くたびに呼ぶ。すべてに着いたら、まとめて散る。</summary>
+        /// <summary>部品に最後の弾が着くたびに呼ぶ。すべてに着いたらまとめて散り、まだなら途中の音を鳴らす。</summary>
         public void OnPartFallen()
         {
             if (_parts.All(part => part == null || part.IsFallen))
@@ -106,6 +106,10 @@ namespace Morshoot.Game
                 SoundPlayer.Play(BreakSound);
                 Scattered?.Invoke();
                 Destroy(gameObject);
+            }
+            else
+            {
+                SoundPlayer.PlayWordCombo(_parts.Count(part => part != null && part.IsFallen));
             }
         }
 

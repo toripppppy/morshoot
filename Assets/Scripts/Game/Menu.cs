@@ -102,6 +102,7 @@ namespace Morshoot.Game
             _closeSettings.Chosen += CloseSettings;
             _toTitle.Chosen += () => Show(Screen.Title);
             _toModes.Chosen += () => Show(Screen.Modes);
+            _closeSettings.Sound = _toTitle.Sound = _toModes.Sound = Sound.MenuBack;
             for (var i = 0; i < _modeButtons.Length; i++)
             {
                 var mode = (GameMode)i;
@@ -267,6 +268,12 @@ namespace Morshoot.Game
             {
                 CloseSettings();
             }
+            else
+            {
+                return;
+            }
+
+            SoundPlayer.Play(Sound.MenuBack);
         }
     }
 }

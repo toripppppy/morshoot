@@ -145,15 +145,18 @@
 |---|---|
 | 文字レベルの敵を倒す | `morshoot_chr_break` |
 | 単語レベルの敵か、ボスの途中の[段階](03-enemies-and-boss.md#段階の変化)を、すべて倒す(段階は **[仮]**) | `morshoot_word_break` |
+| 単語レベルの敵とボスの、途中の文字を倒す | `morshoot_word_combos/` の `_1`〜`_7` |
 | ボスを倒す | `morshoot_boss_break` |
 | 壁を壊す | `morshoot_wall_break` |
 | 正しい弾が敵に着く | `morshoot_player_attack_correct` |
 | 誤った弾が敵に着く、壁のブロックに弾かれる、鍵のかかったボタン(ステージ、OVERLOAD)を押す | `morshoot_player_attack_miss` |
 | 被弾する | `morshoot_player_damaged` |
 | ゲームを始めるボタン(ステージ、TUTORIAL、NEXT STAGE、RETRY)、NORMAL、OPERATOR、OVERLOAD で次のステージへ進む | `morshoot_menu_start` |
+| メニューで前の画面へ戻る(ボタンでも Esc でも)、ゲームと結果画面を Esc で離れる | `morshoot_menu_back` |
 | ほかのボタン | `morshoot_menu_click` |
 
-- 撃破の音は、弾が当たって散る瞬間に鳴らす。単語の途中の文字では鳴らさない。倒した1打では、正解の音も重ねて鳴らす。
+- 撃破の音は、弾が当たって散る瞬間に鳴らす。倒した1打では、正解の音も重ねて鳴らす。
+- 単語の途中の文字は、その単語で倒した数の順に `_1` から高くしていく。最後の1文字では鳴らさず、全体の撃破の音だけにする。ボスが次の単語に組み変わったら、`_1` に戻る。**[決定]**
 - 何にも当たらず上へ抜けた弾と、無敵の間の接触では鳴らさない。
 - 音楽は、ステージとチュートリアルの間、`Assets/Sounds/BGM/morshoot_game` を繰り返す **[決定]**。メニューの曲は未定で、いまは無音にする **[未決]**。次のステージや再挑戦では、曲を頭に戻さない。
 - 曲は、終わった瞬間に頭へつなぎ、途切れを感じさせない **[決定]**。MP3 は前後にわずかな無音が付くため、2つの音源を交互に使い、決めた間隔ちょうどで次の周の頭を重ねる(`LoopingMusic`)。

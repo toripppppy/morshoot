@@ -26,7 +26,7 @@
 
 ## 次にやること
 
-1. GitHub の issue #12〜#15、#17(遊んで見つけた直し)を `feature/play-feedback` で直し終えた。ユーザーに遊んで確かめてもらい、PR で `main` に取り込む。#14 は、OVERLOAD 以外の3モード共通の STAGE 4、5 のこととして直した。
+1. GitHub の issue #12〜#15、#17(遊んで見つけた直し)を `feature/play-feedback` で直し終えた。続けて、戻る音と、単語の途中の文字を倒すたびに高くなる音(7つ)を足した。ユーザーに遊んで確かめてもらい、PR で `main` に取り込む。#14 は、OVERLOAD 以外の3モード共通の STAGE 4、5 のこととして直した。
 2. メニューの曲を決める。
 3. ブラウザ版の対応は、後で別のブランチを切る。曲のつなぎ目(`LoopingMusic` の `PlayScheduled`)と、設定画面の音量も確かめる。
 
@@ -44,7 +44,7 @@
 2. Unity 6000.7.1f1(ブラウザ版も作るなら WebGL モジュールも)、Unity CLI、.NET SDK(元の PC は 10.0)、Python 3 を入れる。Claude Code には Unity プラグイン(`unity@claude-plugins-official`)を入れる。
 3. リポジトリで `git config core.hooksPath .githooks` を実行する。
 4. エディタでプロジェクトを開き、`Assets/Scenes/Game.unity` を開く。
-5. `unity status` が ready になったら、`python3 tools/check.py --force` で環境を確かめる。元の PC では、テスト787件が合格、Linter の指摘は0件。
+5. `unity status` が ready になったら、`python3 tools/check.py --force` で環境を確かめる。元の PC では、テスト792件が合格、Linter の指摘は0件。
 
 `tools/check.py` は macOS で作った。`fcntl` を使うため、Windows の Python では動かず、フックも失敗する。Windows で作業するなら、先に対応が要る。検査の基準の変更なので、ユーザーの確認を得る。
 
