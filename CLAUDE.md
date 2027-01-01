@@ -104,4 +104,4 @@ unity command build run --target WebGL --output-path Builds/WebGL --confirm true
 
 ## ブランチ
 
-`main <- feature/overload`。4つ目のモード OVERLOAD は `feature/overload` で進め、PR で `main` に取り込む。ブラウザ版の対応は、後で別のブランチを切る。
+`main <- feature/play-feedback`。遊んで見つけた直し(GitHub の issue)は `feature/play-feedback` で進め、PR で `main` に取り込む。ブラウザ版の対応は、後で別のブランチを切る。

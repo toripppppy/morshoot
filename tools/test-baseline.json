@@ -309,7 +309,7 @@
   "Morshoot.Tests.SidetoneTests.画面から離れると止まる": 1,
   "Morshoot.Tests.SidetoneTests.設定した高さの音がつなぎ目なく繰り返す": 2,
   "Morshoot.Tests.SidetoneTests.音声の出力先が変わっても鳴り続ける": 1,
-  "Morshoot.Tests.SoundTests.ゲームを始めるボタンとほかのボタンで音が違い鍵のかかったステージでは鳴らない": 1,
+  "Morshoot.Tests.SoundTests.ゲームを始めるボタンとほかのボタンで音が違い鍵のかかったボタンでは外れの音が鳴る": 1,
   "Morshoot.Tests.SoundTests.ステージの曲が決まっていてメニューは無音にする": 1,
   "Morshoot.Tests.SoundTests.ステージの曲は240拍ちょうどで繰り返し余分な無音が付いていない": 1,
   "Morshoot.Tests.SoundTests.効果音は仕様の表のとおりに決まっていて遅れずに鳴らせる": 1,

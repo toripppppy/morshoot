@@ -148,14 +148,13 @@
 | ボスを倒す | `morshoot_boss_break` |
 | 壁を壊す | `morshoot_wall_break` |
 | 正しい弾が敵に着く | `morshoot_player_attack_correct` |
-| 誤った弾が敵に着く、壁のブロックに弾かれる | `morshoot_player_attack_miss` |
+| 誤った弾が敵に着く、壁のブロックに弾かれる、鍵のかかったボタン(ステージ、OVERLOAD)を押す | `morshoot_player_attack_miss` |
 | 被弾する | `morshoot_player_damaged` |
 | ゲームを始めるボタン(ステージ、TUTORIAL、NEXT STAGE、RETRY)、NORMAL、OPERATOR、OVERLOAD で次のステージへ進む | `morshoot_menu_start` |
 | ほかのボタン | `morshoot_menu_click` |
 
 - 撃破の音は、弾が当たって散る瞬間に鳴らす。単語の途中の文字では鳴らさない。倒した1打では、正解の音も重ねて鳴らす。
 - 何にも当たらず上へ抜けた弾と、無敵の間の接触では鳴らさない。
-- 鍵のかかったステージでは鳴らさない。
 - 音楽は、ステージとチュートリアルの間、`Assets/Sounds/BGM/morshoot_game` を繰り返す **[決定]**。メニューの曲は未定で、いまは無音にする **[未決]**。次のステージや再挑戦では、曲を頭に戻さない。
 - 曲は、終わった瞬間に頭へつなぎ、途切れを感じさせない **[決定]**。MP3 は前後にわずかな無音が付くため、2つの音源を交互に使い、決めた間隔ちょうどで次の周の頭を重ねる(`LoopingMusic`)。
 - 繰り返す間隔は、`Sound Player.prefab` の Loop Samples にサンプル数で入れる。ステージの曲は、135BPM の240拍で 5,120,000(48kHz)。曲を差し替えて長さが変わったら、この値も変える。0なら、ファイルの長さで繰り返す。

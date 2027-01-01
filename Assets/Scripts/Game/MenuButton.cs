@@ -15,7 +15,7 @@ namespace Morshoot.Game
         /// <summary>決定したとき</summary>
         public event Action Chosen;
 
-        /// <summary>true の間は暗くし、決定しても何も起こさない。</summary>
+        /// <summary>true の間は暗くし、決定しても外れの音を鳴らすだけにする。</summary>
         public bool IsLocked
         {
             get => _isLocked;
@@ -36,11 +36,14 @@ namespace Morshoot.Game
 
         private void Choose()
         {
-            if (!IsLocked)
+            if (IsLocked)
             {
-                SoundPlayer.Play(Sound);
-                Chosen?.Invoke();
+                SoundPlayer.Play(Sound.AttackMiss);
+                return;
             }
+
+            SoundPlayer.Play(Sound);
+            Chosen?.Invoke();
         }
     }
 }

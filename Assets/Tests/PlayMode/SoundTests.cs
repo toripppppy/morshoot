@@ -47,15 +47,16 @@ namespace Morshoot.Tests
         }
 
         [UnityTest]
-        public IEnumerator ゲームを始めるボタンとほかのボタンで音が違い鍵のかかったステージでは鳴らない()
+        public IEnumerator ゲームを始めるボタンとほかのボタンで音が違い鍵のかかったボタンでは外れの音が鳴る()
         {
             yield return Load("Menu");
             Assert.That(_played, Is.Empty, "開いただけで鳴っている");
             yield return Choose("START", Sound.MenuClick);
             yield return Choose("TITLE", Sound.MenuClick);
             yield return Choose("START", Sound.MenuClick);
+            yield return Choose("OVERLOAD", Sound.AttackMiss);
             yield return Choose("NORMAL", Sound.MenuClick);
-            yield return Choose("STAGE 2", null);
+            yield return Choose("STAGE 2", Sound.AttackMiss);
             yield return Choose("STAGE 1", Sound.MenuStart);
             Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("Game"));
 
