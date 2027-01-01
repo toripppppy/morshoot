@@ -9,6 +9,11 @@ namespace Morshoot.Tests
     }
 
     [SetUpFixture]
+    public sealed class QuickDuelLoads : QuickSceneLoads
+    {
+    }
+
+    [SetUpFixture]
     public sealed class SeparateDuelRecords : SeparateRecords
     {
     }

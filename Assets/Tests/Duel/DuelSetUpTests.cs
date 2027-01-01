@@ -8,6 +8,12 @@ namespace Morshoot.Tests
     public class DuelSetUpTests
     {
         [Test]
+        public void 対戦の間もシーンを読むたびの片づけを省く()
+        {
+            Assert.That(EditorSettings.forceAssetUnloadAndGCOnSceneLoad, Is.False);
+        }
+
+        [Test]
         public void 対戦の間も音を消し遊ぶ人の記録と選択から保存先を分ける()
         {
             Assert.That(EditorUtility.audioMasterMute, Is.True, "音が消えていない");

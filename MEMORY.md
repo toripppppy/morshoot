@@ -19,7 +19,8 @@
 
 1. `feature/faster-checks` で検査を速くしている。PR はまだ作っていない。
    - 済み: ボスとの対戦(`Assets/Tests/Duel/`)を、関係する変更のときだけ走らせる。シーンとプレハブの参照切れと設定し忘れを調べる(`AssetReferenceTests`)。
-   - 遅さの原因は、シーンを読むたびの片づけ(`EditorSettings.forceAssetUnloadAndGCOnSceneLoad`)だった。切ると PlayMode 403件が107.6秒から49.9秒になる。テストの間だけ切ってよいか、ユーザーの返事を待つ。入れたら、対戦を省く仕組みを外して毎回全部に戻すかを相談する。
+   - 済み: 遅さの原因だった、シーンを読むたびの片づけを、テストの間だけ切った(`QuickSceneLoads`)。PlayMode 403件が107.6秒から約50秒になった。途中のメモリは増えず、わざと壊した9か所も同じテストで見つかった。
+   - 次: 対戦を省く仕組みを外して、毎回全部に戻すかをユーザーと相談する。
    - 既存のテストの全面的な書き換えはしない。
 2. メニューの曲、バディの音と名前を決める。
 3. ブラウザ版の対応は、後で別のブランチを切る。曲のつなぎ目(`LoopingMusic` の `PlayScheduled`)と、設定画面の音量も確かめる。
@@ -38,7 +39,7 @@
 2. Unity 6000.7.1f1(ブラウザ版も作るなら WebGL モジュールも)、Unity CLI、.NET SDK(元の PC は 10.0)、Python 3 を入れる。Claude Code には Unity プラグイン(`unity@claude-plugins-official`)を入れる。
 3. リポジトリで `git config core.hooksPath .githooks` を実行する。
 4. エディタでプロジェクトを開き、`Assets/Scenes/Game.unity` を開く。
-5. `unity status` が ready になったら、`python3 tools/check.py --force` で環境を確かめる。元の PC では、テスト702件が合格、Linter の指摘は0件。
+5. `unity status` が ready になったら、`python3 tools/check.py --force` で環境を確かめる。元の PC では、テスト703件が合格、Linter の指摘は0件。
 
 `tools/check.py` は macOS で作った。`fcntl` を使うため、Windows の Python では動かず、フックも失敗する。Windows で作業するなら、先に対応が要る。検査の基準の変更なので、ユーザーの確認を得る。
 
