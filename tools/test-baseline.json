@@ -1,4 +1,7 @@
 {
+  "Morshoot.Tests.AssetReferenceTests.シーンとプレハブと設定を読めている": 1,
+  "Morshoot.Tests.AssetReferenceTests.消えたスクリプトやアセットを指す参照がない": 1,
+  "Morshoot.Tests.AssetReferenceTests.自作のスクリプトの欄とボタンの呼ぶ相手に設定し忘れがない": 1,
   "Morshoot.Tests.BattleTests.お手本なしで倒しても符号のすべてが黄色く浮かぶ": 1,
   "Morshoot.Tests.BattleTests.ゲームパッドの南ボタンでも打てる": 1,
   "Morshoot.Tests.BattleTests.伸びている途中でフォーカスを失うと弾は自機から離れる": 1,
