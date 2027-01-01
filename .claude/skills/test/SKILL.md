@@ -8,6 +8,7 @@ description: Morshoot のテストの書き方と実行方法。テストを追�
 ## 実行
 ```bash
 python3 tools/check.py           # すべての検査。コミットの判断にはこれを使う
+python3 tools/check.py --all     # ボスとの対戦も省かない。PR の前に使う
 python3 tools/check.py --force   # 合格済みの内容でも、もう一度実行する
 
 # 作業中に1件だけ試す
@@ -22,8 +23,15 @@ PlayMode を `--wait` 付きで実行すると、失敗したときに結果が�
 |---|---|---|
 | EditMode | `Assets/Tests/EditMode/` | 判定のロジック。大半をここで確かめる |
 | PlayMode | `Assets/Tests/PlayMode/` | 入力から撃破までの通し、シーンの起動、当たり判定 |
+| 対戦 | `Assets/Tests/Duel/` | ボスとの自動の対戦。関係する変更のときだけ走る |
 
 判定のロジックは `Morshoot.Core`(Unity に依存しないアセンブリ)に置く。時刻は引数で渡し、実際の時間を待たずに試せるようにする。
+
+検査の時間のほとんどは PlayMode が占め、1件あたり EditMode の数十倍かかる。検査が重くならないよう、次を守る。
+- 場合分けや境界の値は、ロジックを `Core` に切り出して EditMode で確かめる。PlayMode は、入力から結果までがつながっているかに絞る。
+- 1件が1秒を超えそうなら、書く前に、軽く確かめる方法がないか考える。`check.py` は、合格したときに遅いテストを出す。
+- 軽くするために、確かめる内容を減らさない。
+- `PlayMode` に `[SetUpFixture]` を足したら、`Assets/Tests/Duel/DuelSetUp.cs` にも足す。準備はアセンブリごとに働くため。
 
 ## 書き方
 - 期待値は仕様書から決める。実装を動かして出た値を写さない。
