@@ -42,6 +42,9 @@ namespace Morshoot.Game
 
         public bool IsCleared { get; private set; }
 
+        /// <summary>この挑戦で、初めて OVERLOAD が選べるようになったなら true</summary>
+        public bool HasOpenedOverload { get; private set; }
+
         /// <summary>クリアして、次のステージへ進めるなら true</summary>
         public bool CanPlayNext => IsCleared && !StageChoice.IsTutorial && Stage + 1 < _stages.Count;
 
@@ -176,7 +179,9 @@ namespace Morshoot.Game
             {
                 _isRecorded = true;
                 var entry = _score.Entry(isCleared);
+                var wasOpen = RecordStore.Records.IsOpen(GameMode.Overload);
                 RecordStore.Add(StageChoice.Mode, Stage, entry);
+                HasOpenedOverload = !wasOpen && RecordStore.Records.IsOpen(GameMode.Overload);
                 if (isCleared)
                 {
                     RunLog.Record(Stage, entry);

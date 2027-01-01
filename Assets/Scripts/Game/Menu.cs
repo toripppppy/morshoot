@@ -37,8 +37,10 @@ namespace Morshoot.Game
 
         [Header("難易度選択")]
         [SerializeField] private GameObject _modes;
-        [Tooltip("LEARN、NORMAL、OPERATOR の順に並べる")]
+        [Tooltip("LEARN、NORMAL、OPERATOR、OVERLOAD の順に並べる")]
         [SerializeField] private MenuButton[] _modeButtons;
+        [Tooltip("OVERLOAD の説明。選べるようになるまでは、条件を出す")]
+        [SerializeField] private TMP_Text _overloadAbout;
         [SerializeField] private MenuButton _toTitle;
 
         [Header("ステージ選択")]
@@ -196,12 +198,26 @@ namespace Morshoot.Game
                     _language.Select();
                     break;
                 case Screen.Modes:
+                    ShowOverload();
                     _modeButtons[(int)(StageChoice.ChosenMode ?? GameMode.Learn)].Select();
                     break;
                 case Screen.Selection:
                     ShowStages();
                     break;
             }
+        }
+
+        private void ShowOverload()
+        {
+            var button = _modeButtons[(int)GameMode.Overload];
+            button.IsLocked = !RecordStore.Records.IsOpen(GameMode.Overload);
+            button.Label = WithLock(Words.Of(GameMode.Overload), button.IsLocked);
+            _overloadAbout.text = Words.Get(button.IsLocked ? "mode.overload.locked" : "mode.overload.about");
+        }
+
+        private static string WithLock(string label, bool isLocked)
+        {
+            return label + (isLocked ? $"\n<size=28>{Words.Get("stage.locked")}</size>" : "");
         }
 
         private void SwitchLanguage()
@@ -225,11 +241,11 @@ namespace Morshoot.Game
             {
                 var isLocked = !RecordStore.Records.IsOpen(mode, i);
                 _stageButtons[i].IsLocked = isLocked;
-                _stageButtons[i].Label = Words.Get("stage.name", i + 1) + (isLocked ? $"\n<size=28>{Words.Get("stage.locked")}</size>" : "");
+                _stageButtons[i].Label = WithLock(Words.Get("stage.name", i + 1), isLocked);
             }
 
             var index = StageChoice.Index;
-            while (_stageButtons[index].IsLocked)
+            while (index > 0 && _stageButtons[index].IsLocked)
             {
                 index--;
             }

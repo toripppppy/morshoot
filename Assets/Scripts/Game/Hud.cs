@@ -53,10 +53,10 @@ namespace Morshoot.Game
             _backdrop.enabled = color.a > 0;
         }
 
-        // OPERATOR では、結果でもお手本を見せない
+        // お手本を出さないモードでは、結果でも見せない
         private static string Notation(char letter)
         {
-            return StageChoice.Mode == GameMode.Operator ? "" : MorseCode.Notation(letter) + "  ";
+            return StageChoice.Mode.NeverShowsCode() ? "" : MorseCode.Notation(letter) + "  ";
         }
 
         private string Status()
@@ -80,6 +80,7 @@ namespace Morshoot.Game
             var accuracy = _score.Keying.AccuracyPercent is { } percent ? $"{percent}%" : "-";
             var mistakes = _score.Keying.Mistakes.Take(ShownMistakes).Select(mistake => $"{mistake.Letter}  {Notation(mistake.Letter)}x{mistake.Count}");
             return $"<size=64>{Words.Get(_session.IsCleared ? "result.stage_clear" : "result.game_over")}</size>"
+                + (_session.HasOpenedOverload ? $"\n{Words.Get("result.overload_open")}" : "")
                 + $"\n\n{Words.Get("hud.score")}  {_score.Score.Points}\n{Words.Get("result.max_combo")}  {_score.Score.MaxCombo}\n{Words.Get("result.accuracy")}  {accuracy}"
                 + $"\n\n{Words.Get("result.mistakes")}\n{string.Join("\n", mistakes.DefaultIfEmpty(Words.Get("result.none")))}";
         }

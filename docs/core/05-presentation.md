@@ -51,13 +51,15 @@
 - 一番下の CLOSE か、前の画面へ戻るキーで閉じる。
 
 ## 難易度選択 [決定]
-上から LEARN、NORMAL、OPERATOR のボタンを並べ、それぞれに短い説明を添える。以下は **[仮]**。
+上から LEARN、NORMAL、OPERATOR、OVERLOAD のボタンを並べ、それぞれに短い説明を添える。OVERLOAD は、[解禁](04-stage-and-progression.md#解禁-決定)するまで暗くして LOCKED と出し、説明の代わりに条件を見せる。選べるが、決定しても進まない。以下は **[仮]**。
 
 | ボタン | 説明 |
 |---|---|
 | LEARN | THE CODE IS ALWAYS SHOWN / ALL STAGES ARE OPEN |
 | NORMAL | THE CODE DISAPPEARS AS YOU LEARN / CLEAR A STAGE TO OPEN THE NEXT |
 | OPERATOR | THE CODE IS NEVER SHOWN / CLEAR A STAGE TO OPEN THE NEXT |
+| OVERLOAD | QRM...QRM... / BEYOND THE FINEST OPERATORS。日本語は「QRM...QRM... / 一流の通信士のその先へ」**[決定]** |
+| OVERLOAD(解禁前) | CLEAR OPERATOR STAGE 10 TO UNLOCK |
 
 - 最後に遊んだモードを選んだ状態で開く。起動して最初は LEARN。
 - タイトルへ戻るボタンを置く。
@@ -100,7 +102,7 @@
 | 対象 | 表示 |
 |---|---|
 | ステージの始まり | 枠の中央に「--- STAGE 1 ---」がフェードインし、字の間を広げながら左右へ消える。全部で約1.5秒 **[決定]**。この間も動けて、敵も出現表のとおりに出る。チュートリアルでは出さない |
-| 次のステージへの移り変わり | なるべく途切れずにつなぐ **[決定]**。自機は同じ位置から続ける。NORMAL と OPERATOR では、ボスが散り、ボーナスの文字が消えてから、約0.5秒おいて次のステージ名を出す。LEARN の NEXT STAGE では、結果の暗い幕を約0.4秒で上げながら出す |
+| 次のステージへの移り変わり | なるべく途切れずにつなぐ **[決定]**。自機は同じ位置から続ける。NORMAL、OPERATOR、OVERLOAD では、ボスが散り、ボーナスの文字が消えてから、約0.5秒おいて次のステージ名を出す。LEARN の NEXT STAGE では、結果の暗い幕を約0.4秒で上げながら出す |
 | 照準 | [出さない](02-morse-combat.md#狙い方-決定) **[決定]** |
 | 発砲 | つまみの丸の周りから、電鍵の火花のように四角い粒が左右へ散る。粒はバディの絵の1ドットと同じ大きさで、2コマ(1コマ約0.06秒)だけ切り替えて消し、動きをなめらかに補わない。長点を伸ばしている間は繰り返す。弾の通り道と当たり判定の丸には重ねず、敵や弾より奥に描く |
 | 正しい1打 | 弾が命中し、文字の一部が光る |
@@ -148,7 +150,7 @@
 | 正しい弾が敵に着く | `morshoot_player_attack_correct` |
 | 誤った弾が敵に着く、壁のブロックに弾かれる | `morshoot_player_attack_miss` |
 | 被弾する | `morshoot_player_damaged` |
-| ゲームを始めるボタン(ステージ、TUTORIAL、NEXT STAGE、RETRY)、NORMAL と OPERATOR で次のステージへ進む | `morshoot_menu_start` |
+| ゲームを始めるボタン(ステージ、TUTORIAL、NEXT STAGE、RETRY)、NORMAL、OPERATOR、OVERLOAD で次のステージへ進む | `morshoot_menu_start` |
 | ほかのボタン | `morshoot_menu_click` |
 
 - 撃破の音は、弾が当たって散る瞬間に鳴らす。単語の途中の文字では鳴らさない。倒した1打では、正解の音も重ねて鳴らす。

@@ -107,10 +107,10 @@ namespace Morshoot.Game
             switch (attack.Kind)
             {
                 case BossAttackKind.Fan:
-                    Fan(attack.Amount);
+                    _shots.FireFan(Muzzle(), attack.Amount, _tuning.BossFanAngle);
                     break;
                 case BossAttackKind.Ring:
-                    Ring(attack.Amount, number);
+                    _shots.FireRing(_center.position, attack.Amount, number);
                     break;
                 case BossAttackKind.Rain:
                     Rain(attack.Amount, number);
@@ -138,25 +138,6 @@ namespace Morshoot.Game
                     break;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(attack), attack.Kind, "動きが決まっていない攻撃");
-            }
-        }
-
-        /// <summary>狙える文字から、自機へ扇の形に撃つ。1発なら狙い撃ち</summary>
-        private void Fan(float count)
-        {
-            var from = Muzzle();
-            for (var i = 0; i < count; i++)
-            {
-                _shots.Fire(from, Quaternion.Euler(0, 0, (i - ((count - 1) / 2)) * _tuning.BossFanAngle) * _shots.ToPlayer(from));
-            }
-        }
-
-        /// <summary>中心から円の形に撃つ。1回ごとに、間を埋めるように半分ずらす</summary>
-        private void Ring(float count, int number)
-        {
-            for (var i = 0; i < count; i++)
-            {
-                _shots.Fire(_center.position, Down((i + (number % 2 * 0.5f)) * 360 / count));
             }
         }
 

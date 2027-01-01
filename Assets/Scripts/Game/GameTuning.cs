@@ -96,6 +96,10 @@ namespace Morshoot.Game
         [SerializeField, Min(0)] private float _shooterStay = 6;
         [Tooltip("射手が撃つ間隔(秒)。止まってから1発目までの時間でもある")]
         [SerializeField, Min(0.1f)] private float _shotInterval = 1.8f;
+        [Tooltip("直進と蛇行の敵が撃つモードで、出てから1発目までの時間(秒)")]
+        [SerializeField, Min(0)] private float _enemyFirstShot = 0.8f;
+        [Tooltip("直進と蛇行の敵は、自機がこれより近いと撃たない")]
+        [SerializeField, Min(0)] private float _enemyHoldDistance = 3.5f;
         [Tooltip("敵弾が1秒に進む距離")]
         [SerializeField, Min(0.1f)] private float _shotSpeed = 3;
         [SerializeField, Min(0.01f)] private float _shotRadius = 0.15f;
@@ -290,6 +294,10 @@ namespace Morshoot.Game
         public float ShooterStay => _shooterStay;
 
         public float ShotInterval => _shotInterval;
+
+        public float EnemyFirstShot => _enemyFirstShot;
+
+        public float EnemyHoldDistance => _enemyHoldDistance;
 
         public float ShotSpeed => _shotSpeed;
 

@@ -1,0 +1,19 @@
+# OVERLOAD の STAGE 3 の弾幕。書き方は Overload1.txt と同じ。
+shotspeed 1.2
+shooter fan  0.9 5
+shooter ring 1.2 14
+enemy   fan  2.4 1
+enemy   fan  2.4 1
+enemy   fan  2.8 3
+
+GOLEM
+  fan   1   5
+  ring  1.4 20
+GARAGE
+  wall  4 **G***** *****L** ***R**** ******W*
+  ring  2   14
+  fan   1.5 3
+STORAGE
+  wall  3.2 *F***___ ___***H* **D**___ ___**U**
+  fan   1.2 5
+  ring  2.2 12

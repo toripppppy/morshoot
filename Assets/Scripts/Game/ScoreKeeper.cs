@@ -38,12 +38,8 @@ namespace Morshoot.Game
         /// <summary>標的の符号の表示を消すなら true</summary>
         public bool HidesCode(CodedTarget target)
         {
-            return StageChoice.Mode switch
-            {
-                GameMode.Learn => false,
-                GameMode.Operator => true,
-                _ => _study.HidesCode(target, _tuning.DefeatsToMaster),
-            };
+            var mode = StageChoice.Mode;
+            return mode.NeverShowsCode() || (mode == GameMode.Normal && _study.HidesCode(target, _tuning.DefeatsToMaster));
         }
 
         /// <summary>ゲームのシーンを離れる直前に呼び、文字の慣れを次の挑戦へ引き継ぐ。ほかは引き継がない。</summary>

@@ -1,0 +1,15 @@
+# OVERLOAD の STAGE 5 の弾幕。書き方は Overload1.txt と同じ。
+shotspeed 1.25
+shooter ring 1.1 16
+shooter fan  0.9 5
+enemy   fan  2.2 1
+enemy   fan  2.2 1
+enemy   fan  2.5 3
+
+BLITZ
+  bolt  1.2 5
+  fan   0.7 3
+BLAZE
+  spiral 0.14 4
+  bolt  1.4 3
+  fan   0.9 3

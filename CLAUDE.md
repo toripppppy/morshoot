@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Morshoot は、文字の姿をした敵を、その文字のモールス符号を打って倒す縦スクロールシューティング。Unity 6000.7.1f1(URP 2D、Input System)で、対象は PC と WebGL。
 
-タイトル、3つのモード、ステージ選択、全10ステージ、チュートリアル、解禁とスコアの記録まで実装した。いまはユーザーが遊んで確かめる段階。起動すると `Assets/Scenes/Menu.unity`(タイトル、難易度選択、ステージ選択)が開き、選んだステージを `Assets/Scenes/Game.unity` で遊ぶ。コードを追加したら、このファイルの構成も更新する。
+タイトル、4つのモード、ステージ選択、全10ステージ、チュートリアル、解禁とスコアの記録まで実装した。いまはユーザーが遊んで確かめる段階。起動すると `Assets/Scenes/Menu.unity`(タイトル、難易度選択、ステージ選択)が開き、選んだステージを `Assets/Scenes/Game.unity` で遊ぶ。コードを追加したら、このファイルの構成も更新する。
 
 ## 引き継ぎメモ
 
@@ -74,13 +74,14 @@ unity command build run --target WebGL --output-path Builds/WebGL --confirm true
 |---|---|
 | `Assets/Scripts/Core/`(`Morshoot.Core`) | 判定のロジック。Unity に依存しない |
 | `Assets/Scripts/Game/`(`Morshoot.Game`) | 入力、表示、動き。判定は Core に任せる |
-| `Assets/Scripts/Editor/`(`Morshoot.Editor`) | 開発用コマンド。Unity CLI から `unity command tune`、`unity command morse play` として使う |
+| `Assets/Scripts/Editor/`(`Morshoot.Editor`) | 開発用コマンド。Unity CLI から `unity command tune`、`unity command morse play`、`unity command stage open` として使う |
 | `Assets/Fonts/` | 画面の文字のフォント。`unity command font build` で作り直す |
 | `Assets/Sprites/Buddy/` | 相棒のバディの絵。1コマ1枚。動きは `Buddy.cs` |
 | `Assets/Sounds/` | 効果音と音楽。どの音を使うかは `Resources/Sound Player.prefab` で決め、`SoundPlayer.cs` が鳴らす |
 | `Assets/Localization/` | 画面の言葉の表と、言語の設定。コードからは `Words.Get` で引く |
 | `Assets/Settings/GameTuning.asset` | 遊びながら調整する数値 |
 | `Assets/Settings/Stage1.txt`〜`Stage10.txt` | ステージの出現表、倍率、ボスの段階と攻撃 |
+| `Assets/Settings/Overload1.txt`〜 | OVERLOAD で重ねる弾幕。もとの出現表との違いだけを書く |
 | `Assets/Settings/StageList.asset` | 遊べるステージの一覧。出現表を STAGE 1 から順に並べる |
 | `Assets/Tests/EditMode/`、`Assets/Tests/PlayMode/` | テスト |
 | `Assets/Tests/Duel/` | ボスと自動で戦う重いテスト。アセンブリを分けてあり、`Assets/Tests/PlayMode/` とは別に走らせられる |
@@ -103,4 +104,4 @@ unity command build run --target WebGL --output-path Builds/WebGL --confirm true
 
 ## ブランチ
 
-`main <- feature/title`。Demo 版に向けたタイトルの改修と、STAGE 10 の最終形態は `feature/title` で進め、PR で `main` に取り込む。ブラウザ版の対応は、後で別のブランチを切る。
+`main <- feature/overload`。4つ目のモード OVERLOAD は `feature/overload` で進め、PR で `main` に取り込む。ブラウザ版の対応は、後で別のブランチを切る。

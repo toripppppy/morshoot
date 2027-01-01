@@ -30,6 +30,9 @@ namespace Morshoot.Core
         /// <summary>スコア表に残す数</summary>
         public const int TableSize = 5;
 
+        // OPERATOR でここ(STAGE 10)をクリアすると、OVERLOAD が選べる
+        private const int OverloadKey = 9;
+
         private readonly HashSet<(GameMode Mode, int Stage)> _cleared = new();
         private readonly Dictionary<(GameMode Mode, int Stage), List<ScoreEntry>> _scores = new();
 
@@ -49,10 +52,16 @@ namespace Morshoot.Core
             return _cleared.Contains((mode, stage));
         }
 
+        /// <summary>選べるモードなら true</summary>
+        public bool IsOpen(GameMode mode)
+        {
+            return mode != GameMode.Overload || IsCleared(GameMode.Operator, OverloadKey);
+        }
+
         /// <summary>選べるステージなら true</summary>
         public bool IsOpen(GameMode mode, int stage)
         {
-            return mode == GameMode.Learn || stage == 0 || IsCleared(mode, stage - 1);
+            return mode == GameMode.Learn || (stage == 0 ? IsOpen(mode) : IsCleared(mode, stage - 1));
         }
 
         /// <summary>得点の高い順に並んだスコア表。記録がなければ空</summary>

@@ -14,8 +14,10 @@ namespace Morshoot.Tests
     {
         // 仕様の「文字を打つ時間」と同じ
         private const double StrokeTime = 0.35;
+        private const double FastStrokeTime = 0.26;
         private const double DotTime = 0.08;
         private const double DashTime = 0.22;
+        private const double FastDashTime = 0.18;
 
         /// <summary>周りを見て、行き先を決め直す間隔(秒)</summary>
         private const float ThinkTime = 0.1f;
@@ -32,6 +34,8 @@ namespace Morshoot.Tests
         private readonly GameTuning _tuning;
         private readonly bool _dodges;
         private readonly double _readTime;
+        private readonly double _strokeTime;
+        private readonly double _dashTime;
         private readonly float _home;
         private readonly Dictionary<Enemy, float> _lastHeights = new();
 
@@ -41,9 +45,11 @@ namespace Morshoot.Tests
         private double _nextPress;
         private double? _release;
 
-        /// <summary>readTime は、次の文字を読むのにかける時間(秒)</summary>
-        public BossPlayer(PlayerGun gun, EnemySpawner spawner, EnemyShots shots, GameTuning tuning, bool dodges, double readTime)
+        /// <summary>readTime は、次の文字を読むのにかける時間(秒)。isFast なら、熟練した通信士の速さで打つ</summary>
+        public BossPlayer(PlayerGun gun, EnemySpawner spawner, EnemyShots shots, GameTuning tuning, bool dodges, double readTime, bool isFast = false)
         {
+            _strokeTime = isFast ? FastStrokeTime : StrokeTime;
+            _dashTime = isFast ? FastDashTime : DashTime;
             _readTime = readTime;
             _gun = gun;
             _key = gun.GetComponent<KeyInput>();
@@ -102,8 +108,8 @@ namespace Morshoot.Tests
             if (now >= _nextPress)
             {
                 _key.Press(now);
-                _release = now + (target.Target.Code[target.Target.Progress] == MorseSymbol.Dot ? DotTime : DashTime);
-                _nextPress = now + StrokeTime;
+                _release = now + (target.Target.Code[target.Target.Progress] == MorseSymbol.Dot ? DotTime : _dashTime);
+                _nextPress = now + _strokeTime;
             }
         }
 

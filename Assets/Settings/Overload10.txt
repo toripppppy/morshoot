@@ -1,0 +1,21 @@
+# OVERLOAD の STAGE 10 の弾幕。書き方は Overload1.txt と同じ。
+shotspeed 1.5
+shooter ring 0.9 18
+shooter fan  0.8 7
+enemy   fan  1.8 1
+enemy   fan  2   3
+enemy   fan  2   3
+
+PHOENIX
+  fan   1.1 7
+  ring  1.7 20
+  rain  2.4 2.2
+ASHES
+  rain  1.3 2
+  fan   1.3 3
+  ring  2.2 16
+MORSHOOT
+  spiral 0.16 4
+  ring  2.6 18
+  fan   1.6 3
+  wall  5 ***Q**__ __**J*** *Z****__

@@ -71,7 +71,7 @@ namespace Morshoot.Tests
         public void 言葉を引くと値が入りモードの名前も出る()
         {
             Assert.That(Words.Get("stage.name", 7), Does.Contain("7").And.Not.Contain("{"));
-            foreach (var mode in new[] { GameMode.Learn, GameMode.Normal, GameMode.Operator })
+            foreach (var mode in new[] { GameMode.Learn, GameMode.Normal, GameMode.Operator, GameMode.Overload })
             {
                 Assert.That(Words.Of(mode), Is.Not.Empty.And.Not.Contain("mode."));
             }
