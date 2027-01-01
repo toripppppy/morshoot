@@ -19,6 +19,8 @@ namespace Morshoot.Tests
         // 戦いは、わずかな違いで結果が変わる。次の文字を読む時間(秒)を変えて、続けて挑む
         private static readonly double[] _readTimes = { 0.5, 0.4, 0.6 };
 
+        private static readonly double[] _fastReadTimes = { 0.3, 0.25, 0.35, 0.28, 0.32 };
+
         private bool _won;
         private bool _lost;
         private string _report;
@@ -56,9 +58,29 @@ namespace Morshoot.Tests
             Assert.That(_lost, Is.True, _report);
         }
 
-        private IEnumerator Fight(int stage, bool dodges, double readTime)
+        // クリアできるのはごく一部の人だけにするが、絶対に勝てないものにはしない
+        [UnityTest]
+        public IEnumerator OVERLOADのボスにも熟練した速さで避けながら打てば勝てる([NUnit.Framework.Range(1, 3)] int stage)
         {
-            StageChoice.ChosenMode = GameMode.Learn;
+            _won = false;
+            for (var i = 0; i < _fastReadTimes.Length && !_won; i++)
+            {
+                yield return Fight(stage, true, _fastReadTimes[i], GameMode.Overload, true);
+            }
+
+            Assert.That(_won, Is.True, _report);
+        }
+
+        [UnityTest]
+        public IEnumerator OVERLOADのボスには避けずに打つだけでは勝てない([NUnit.Framework.Range(1, 3)] int stage)
+        {
+            yield return Fight(stage, false, _readTimes[0], GameMode.Overload);
+            Assert.That(_lost, Is.True, _report);
+        }
+
+        private IEnumerator Fight(int stage, bool dodges, double readTime, GameMode mode = GameMode.Learn, bool isFast = false)
+        {
+            StageChoice.ChosenMode = mode;
             yield return SceneManager.LoadSceneAsync("Game");
             yield return null;
 
@@ -67,8 +89,10 @@ namespace Morshoot.Tests
             var spawner = Object.FindAnyObjectByType<EnemySpawner>();
             var body = Object.FindAnyObjectByType<PlayerBody>();
             var tuning = Resources.FindObjectsOfTypeAll<GameTuning>().Single();
-            spawner.Begin(StageScript.Parse(BossOnly(File.ReadAllText($"Assets/Settings/Stage{stage}.txt"))));
-            var player = new BossPlayer(Object.FindAnyObjectByType<PlayerGun>(), spawner, Object.FindAnyObjectByType<EnemyShots>(), tuning, dodges, readTime);
+            var script = StageScript.Parse(BossOnly(File.ReadAllText($"Assets/Settings/Stage{stage}.txt")));
+            var isOverload = mode == GameMode.Overload;
+            spawner.Begin(isOverload ? script.WithBarrage(File.ReadAllText($"Assets/Settings/Overload{stage}.txt")) : script);
+            var player = new BossPlayer(Object.FindAnyObjectByType<PlayerGun>(), spawner, Object.FindAnyObjectByType<EnemyShots>(), tuning, dodges, readTime, isFast);
             var start = Time.time;
             var life = body.Life.Remaining;
             var events = new List<string>();
@@ -87,7 +111,7 @@ namespace Morshoot.Tests
             _won = spawner.IsWon;
             _lost = body.Life.IsGone;
             var boss = Object.FindAnyObjectByType<Boss>();
-            _report = $"STAGE {stage} {(dodges ? "避ける" : "避けない")}: {(_won ? "勝ち" : "負け")} {Time.time - start:0.0}秒 残り体力{life} 段階{(boss == null ? 0 : boss.Phase + 1)} [{string.Join("、", events)}]";
+            _report = $"{mode} STAGE {stage} {(dodges ? "避ける" : "避けない")}: {(_won ? "勝ち" : "負け")} {Time.time - start:0.0}秒 残り体力{life} 段階{(boss == null ? 0 : boss.Phase + 1)} [{string.Join("、", events)}]";
             Debug.Log(_report);
         }
 

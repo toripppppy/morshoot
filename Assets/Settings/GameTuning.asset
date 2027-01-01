@@ -49,6 +49,8 @@ MonoBehaviour:
   _shooterDepth: 2
   _shooterStay: 6
   _shotInterval: 1.8
+  _enemyFirstShot: 0.8
+  _enemyHoldDistance: 3.5
   _shotSpeed: 3
   _shotRadius: 0.15
   _bossDepth: 2.5

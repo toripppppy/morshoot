@@ -24,6 +24,8 @@ namespace Morshoot.Game
         private char[] _earlierLetters;
         private double _elapsed;
         private int _next;
+        private int _shooters;
+        private int _others;
         private bool _bossAppeared;
         private WordEnemy _boss;
 
@@ -65,7 +67,7 @@ namespace Morshoot.Game
             }
 
             _earlierLetters = _stages.LettersBefore(StageChoice.Index).ToArray();
-            Begin(_stages.Load(StageChoice.Index));
+            Begin(_stages.Load(StageChoice.Index, StageChoice.Mode));
         }
 
         /// <summary>この出現表の理論値を獲得したなら true</summary>
@@ -86,8 +88,17 @@ namespace Morshoot.Game
             _script = script;
             _elapsed = 0;
             _next = 0;
+            _shooters = 0;
+            _others = 0;
             _bossAppeared = false;
             _shots.SpeedRate = script.Pace.ShotSpeed;
+        }
+
+        /// <summary>試遊のために、道中を飛ばし、少し後にボスを出す。</summary>
+        public void SkipToBoss()
+        {
+            _next = _script.Spawns.Count;
+            _elapsed = (_script.Boss?.Time ?? 0) - 2;
         }
 
         private void Update()
@@ -107,7 +118,17 @@ namespace Morshoot.Game
 
                 _next++;
                 var position = new Vector2(HorizontalPosition(spawn), _tuning.Field.yMax + Enemy.HalfHeight);
-                (spawn.IsWall ? SpawnWall(spawn, position) : Spawn(spawn.Letter, position, spawn.Motion, spawn.Spacing)).Enter();
+                var enemy = spawn.IsWall ? SpawnWall(spawn, position) : Spawn(spawn.Letter, position, spawn.Motion, spawn.Spacing);
+                if (spawn.Motion == EnemyMotion.Shooter)
+                {
+                    enemy.Attack = Next(_script.ShooterAttacks, ref _shooters);
+                }
+                else if (!spawn.IsWall)
+                {
+                    enemy.Attack = Next(_script.EnemyAttacks, ref _others);
+                }
+
+                enemy.Enter();
             }
 
             if (!_bossAppeared && _script.Boss is { } boss && _elapsed >= boss.Time && _next == _script.Spawns.Count && Enemies.Count == 0)
@@ -115,6 +136,12 @@ namespace Morshoot.Game
                 _bossAppeared = true;
                 SpawnBoss(boss.Phases);
             }
+        }
+
+        /// <summary>撃ち方を、書いた順に使い回す。なければ null</summary>
+        private static BossAttack Next(IReadOnlyList<BossAttack> attacks, ref int count)
+        {
+            return attacks.Count > 0 ? attacks[count++ % attacks.Count] : null;
         }
 
         /// <summary>段階が1つだけのボスを出す。</summary>

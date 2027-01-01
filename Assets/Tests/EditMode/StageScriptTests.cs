@@ -178,6 +178,62 @@ namespace Morshoot.Tests
             }
         }
 
+        // 弾幕を作り終えたステージの数
+        private const int OverloadStages = 3;
+
+        private const string Base = "speed 1.5\nshotspeed 1.1\nshotinterval 0.9\n1 E straight 0.5\n2 T shooter 1\n3 TITAN boss circle\nfan 2 3\nNATION next reverse\nrain 2 3";
+
+        [Test]
+        public void 弾幕だけを替え敵の出方とボスの並びは変えない()
+        {
+            var old = StageScript.Parse(Base);
+            var script = old.WithBarrage("# 説明\nshotspeed 2\nshooter ring 1.4 12 # 射手\nshooter fan 1.2 5\nenemy fan 2 1\n\nTITAN\n  fan 0.8 5\n  ring 1 20\nNATION\n  wall 4 ****X***");
+            Assert.That(script.Spawns, Is.EqualTo(old.Spawns));
+            Assert.That(script.Pace, Is.EqualTo(new StagePace(1.5f, 2, 0.9f)));
+            Assert.That(script.ShooterAttacks.Select(a => (a.Kind, a.Interval, a.Amount)), Is.EqualTo(new[] { (BossAttackKind.Ring, 1.4f, 12f), (BossAttackKind.Fan, 1.2f, 5f) }));
+            Assert.That(script.EnemyAttacks.Select(a => (a.Kind, a.Interval, a.Amount)), Is.EqualTo(new[] { (BossAttackKind.Fan, 2f, 1f) }));
+            var phases = script.Boss.Value.Phases;
+            Assert.That(phases.Select(p => (p.Letters, p.IsCircle, p.IsReversed)), Is.EqualTo(old.Boss.Value.Phases.Select(p => (p.Letters, p.IsCircle, p.IsReversed))));
+            Assert.That(phases[0].Attacks.Select(a => a.Kind), Is.EqualTo(new[] { BossAttackKind.Fan, BossAttackKind.Ring }));
+            Assert.That(phases[1].Attacks.Single().Letters, Is.EqualTo(new[] { "****X***" }));
+            Assert.That(old.WithBarrage("TITAN\nfan 1 1\nNATION\nfan 1 1").Pace, Is.EqualTo(old.Pace), "省いた弾の速さが変わった");
+            Assert.That(old.ShooterAttacks.Concat(old.EnemyAttacks), Is.Empty);
+        }
+
+        [TestCase("shooter rain 1 2\nTITAN\nfan 1 1\nNATION\nfan 1 1", 1)]
+        [TestCase("enemy snake 1 2\nTITAN\nfan 1 1\nNATION\nfan 1 1", 1)]
+        [TestCase("speed 2\nTITAN\nfan 1 1\nNATION\nfan 1 1", 1)]
+        [TestCase("NATION\nfan 1 1\nTITAN\nfan 1 1", 1)]
+        [TestCase("TITAN\nNATION\nfan 1 1", 2)]
+        [TestCase("TITAN\nfan 1 1\nshooter fan 1 1\nNATION\nfan 1 1", 3)]
+        [TestCase("TITAN\nfan 1 1", 2)]
+        [TestCase("TITAN\nfan 1 1\nNATION\nfan 1 1\nTITAN\nfan 1 1", 5)]
+        public void 弾幕の書き方の誤りは行番号で分かる(string text, int line)
+        {
+            Assert.That(() => StageScript.Parse(Base).WithBarrage(text), Throws.TypeOf<FormatException>().With.Message.Contains($"{line}行目"));
+        }
+
+        [Test]
+        public void OVERLOADはほかのモードと敵も理論値も同じで弾幕だけが違う()
+        {
+            var stages = AssetDatabase.LoadAssetAtPath<StageList>("Assets/Settings/StageList.asset");
+            var tuning = AssetDatabase.LoadAssetAtPath<GameTuning>("Assets/Settings/GameTuning.asset");
+            for (var i = 0; i < OverloadStages; i++)
+            {
+                var (usual, overload) = (stages.Load(i, GameMode.Operator), stages.Load(i, GameMode.Overload));
+                Assert.That(usual.ShooterAttacks.Concat(usual.EnemyAttacks), Is.Empty, $"STAGE {i + 1}");
+                Assert.That(overload.ShooterAttacks, Is.Not.Empty, $"STAGE {i + 1}");
+                Assert.That(overload.EnemyAttacks, Is.Not.Empty, $"STAGE {i + 1}");
+                Assert.That(overload.Spawns, Is.EqualTo(usual.Spawns), $"STAGE {i + 1}");
+                Assert.That(overload.Boss.Value.Letters, Is.EqualTo(usual.Boss.Value.Letters), $"STAGE {i + 1}");
+                Assert.That(overload.BestScore(tuning.ScoreRules), Is.EqualTo(usual.BestScore(tuning.ScoreRules)), $"STAGE {i + 1}");
+                Assert.That(overload.Boss.Value.Phases.Select(p => p.Attacks), Is.Not.EqualTo(usual.Boss.Value.Phases.Select(p => p.Attacks)), $"STAGE {i + 1}");
+                Assert.That(StageScript.Parse(AssetDatabase.LoadAssetAtPath<TextAsset>($"Assets/Settings/Stage{i + 1}.txt").text)
+                    .WithBarrage(AssetDatabase.LoadAssetAtPath<TextAsset>($"Assets/Settings/Overload{i + 1}.txt").text).Boss.Value.Phases.Select(p => p.Attacks.Count),
+                    Is.EqualTo(overload.Boss.Value.Phases.Select(p => p.Attacks.Count)), $"STAGE {i + 1} の並びが違う");
+            }
+        }
+
         [Test]
         public void 最後の行にボスを書ける()
         {
@@ -283,6 +339,27 @@ namespace Morshoot.Tests
                     walls++;
                     var longest = attack.Letters.Max(slots => MorseCode.Notation(slots.Single(char.IsLetter)).Length);
                     Assert.That(attack.Interval, Is.GreaterThan((0.35 * longest) + 0.5), $"STAGE {number} の壁");
+                }
+            }
+
+            Assert.That(walls, Is.GreaterThan(0));
+        }
+
+        [Test]
+        public void OVERLOADのボスが出す壁と文字も練習した文字だけで打てる間隔が空く()
+        {
+            var stages = AssetDatabase.LoadAssetAtPath<StageList>("Assets/Settings/StageList.asset");
+            var walls = 0;
+            for (var i = 0; i < OverloadStages; i++)
+            {
+                var script = stages.Load(i, GameMode.Overload);
+                var practiced = script.Spawns.Select(s => s.Letter).Union(stages.LettersBefore(i)).ToArray();
+                foreach (var attack in script.Boss.Value.Phases.SelectMany(phase => phase.Attacks).Where(attack => attack.Letters != null))
+                {
+                    var letters = string.Concat(attack.Letters).Where(char.IsLetter).ToArray();
+                    Assert.That(letters, Is.SubsetOf(practiced), $"STAGE {i + 1}");
+                    Assert.That(attack.Interval, Is.GreaterThan((0.35 * letters.Max(letter => MorseCode.Notation(letter).Length)) + 0.5), $"STAGE {i + 1}");
+                    walls++;
                 }
             }
 

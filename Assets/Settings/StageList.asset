@@ -23,3 +23,7 @@ MonoBehaviour:
   - {fileID: 4900000, guid: d22942150292e404394038353396d4ad, type: 3}
   - {fileID: 4900000, guid: a173e6d24f7144fddb56907179b91016, type: 3}
   - {fileID: 4900000, guid: 2cc5cdd38d3394ff1bd2132a74c0b2b1, type: 3}
+  _barrages:
+  - {fileID: 4900000, guid: 94e14744943f746b1b3d3a97d3b5433c, type: 3}
+  - {fileID: 4900000, guid: 38069eb72336c4eba9053be845edf031, type: 3}
+  - {fileID: 4900000, guid: 3e39cf8ebf0e84721ace9efcae0f13b3, type: 3}

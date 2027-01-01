@@ -78,6 +78,21 @@ namespace Morshoot.Tests
         }
 
         [UnityTest]
+        public IEnumerator 弾幕が激しくなるのはOVERLOADを選んで始めたときだけ([Values] GameMode mode)
+        {
+            StageChoice.ChosenMode = mode;
+            yield return SceneManager.LoadSceneAsync("Game");
+            _spawner = Object.FindAnyObjectByType<EnemySpawner>();
+            for (var start = Time.time; _spawner.Enemies.Count == 0 && Time.time - start < 5;)
+            {
+                yield return null;
+            }
+
+            var expected = mode == GameMode.Overload ? Resources.FindObjectsOfTypeAll<StageList>().Single().Load(0, mode).EnemyAttacks[0].Interval : (float?)null;
+            Assert.That(_spawner.Enemies[0].Attack?.Interval, Is.EqualTo(expected));
+        }
+
+        [UnityTest]
         public IEnumerator 結果の誤りにはOPERATORだけ符号を添えない([Values] GameMode mode)
         {
             yield return LoadGame(mode);

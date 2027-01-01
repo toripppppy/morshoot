@@ -115,9 +115,13 @@ namespace Morshoot.Core
         private const string SpeedWord = "speed";
         private const string ShotSpeedWord = "shotspeed";
         private const string ShotIntervalWord = "shotinterval";
+        private const string ShooterWord = "shooter";
+        private const string EnemyWord = "enemy";
 
-        private StageScript(IReadOnlyList<EnemySpawn> spawns, BossSpawn? boss, StagePace pace)
+        private StageScript(IReadOnlyList<EnemySpawn> spawns, BossSpawn? boss, StagePace pace, IReadOnlyList<BossAttack> shooterAttacks = null, IReadOnlyList<BossAttack> enemyAttacks = null)
         {
+            EnemyAttacks = enemyAttacks ?? Array.Empty<BossAttack>();
+            ShooterAttacks = shooterAttacks ?? Array.Empty<BossAttack>();
             Spawns = spawns;
             Boss = boss;
             Pace = pace;
@@ -130,6 +134,12 @@ namespace Morshoot.Core
         public BossSpawn? Boss { get; }
 
         public StagePace Pace { get; }
+
+        /// <summary>射手の撃ち方。出た順に使い回す。空なら、自機へ1発ずつ撃つ</summary>
+        public IReadOnlyList<BossAttack> ShooterAttacks { get; }
+
+        /// <summary>直進と蛇行の、文字レベルの敵の撃ち方。出た順に使い回す。空なら撃たない。壁と単語は、いつも撃たない</summary>
+        public IReadOnlyList<BossAttack> EnemyAttacks { get; }
 
         /// <summary>ボスを含めて、このステージに出る文字</summary>
         public IEnumerable<char> Letters => Spawns.Select(spawn => spawn.Letter).Concat(Boss?.Letters ?? "").Distinct();
@@ -247,6 +257,56 @@ namespace Morshoot.Core
 
             var pace = new StagePace(rates.GetValueOrDefault(SpeedWord, 1), rates.GetValueOrDefault(ShotSpeedWord, 1), rates.GetValueOrDefault(ShotIntervalWord, 1));
             return new StageScript(spawns, phases.Count > 0 ? new BossSpawn(bossTime, phases) : null, pace);
+        }
+
+        /// <summary>
+        /// 敵の出方はそのままで、弾幕だけを text のものに替えた出現表を返す。「#」から行末まではコメント。
+        /// 初めに「shotspeed 倍率」と、射手の撃ち方の「shooter fan 間隔 数」「shooter ring 間隔 数」と、直進と蛇行の敵の撃ち方の「enemy fan 間隔 数」などを書ける。
+        /// 続けて、ボスの段階ごとに、単語だけの行と、その下に攻撃を書く。単語は、もとの出現表と同じ順にすべて書く。
+        /// </summary>
+        public StageScript WithBarrage(string text)
+        {
+            var old = Boss?.Phases ?? Array.Empty<BossPhase>();
+            var rates = new Dictionary<string, float>();
+            var shooters = new List<BossAttack>();
+            var enemies = new List<BossAttack>();
+            var attacks = new List<List<BossAttack>>();
+            var lines = text.Split('\n');
+            for (var i = 0; i < lines.Length; i++)
+            {
+                var words = lines[i].Split('#')[0].Split((char[])null, StringSplitOptions.RemoveEmptyEntries);
+                if (words.Length == 0)
+                {
+                    continue;
+                }
+
+                if (words.Length == 1)
+                {
+                    Require(attacks.Count == 0 || attacks[^1].Count > 0, i + 1, "前の段階に攻撃がない");
+                    Require(attacks.Count < old.Count && words[0] == old[attacks.Count].Letters, i + 1, $"もとの出現表の段階と合わない: {words[0]}");
+                    attacks.Add(new List<BossAttack>());
+                }
+                else if (attacks.Count > 0)
+                {
+                    attacks[^1].Add(ParseAttack(words, i + 1));
+                }
+                else if (words[0] is ShooterWord or EnemyWord)
+                {
+                    var attack = ParseAttack(words[1..], i + 1);
+                    Require(attack.Kind is BossAttackKind.Fan or BossAttackKind.Ring, i + 1, $"道中の敵の撃ち方は fan か ring にする: {words[1]}");
+                    (words[0] == ShooterWord ? shooters : enemies).Add(attack);
+                }
+                else
+                {
+                    Require(words[0] == ShotSpeedWord, i + 1, $"段階より前に書けるのは {ShotSpeedWord}、{ShooterWord}、{EnemyWord}: {words[0]}");
+                    AddRate(words, i + 1, rates);
+                }
+            }
+
+            Require(attacks.Count == old.Count && attacks.All(phase => phase.Count > 0), lines.Length, "すべての段階の攻撃を書く");
+            var phases = old.Select((phase, i) => new BossPhase(phase.Letters, phase.IsCircle, phase.IsReversed, attacks[i])).ToArray();
+            var pace = new StagePace(Pace.EnemySpeed, rates.GetValueOrDefault(ShotSpeedWord, Pace.ShotSpeed), Pace.ShotInterval);
+            return new StageScript(Spawns, Boss is { } boss ? new BossSpawn(boss.Time, phases) : null, pace, shooters, enemies);
         }
 
         private static bool IsRate(string word)

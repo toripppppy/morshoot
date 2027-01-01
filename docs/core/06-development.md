@@ -87,7 +87,18 @@ unity command tune reset                                    # 保存されてい
 - 体力の最大値(`maxLife`)だけは、次の挑戦から効く。
 - 保存した値は、仕様書にも反映する。
 
-どちらもエディタ専用のアセンブリに置き、ゲーム本体は Pipeline に依存させない。**[仮]**
+開発用のコマンドはエディタ専用のアセンブリに置き、ゲーム本体は Pipeline に依存させない。**[仮]**
+
+### ステージの試遊: `stage open`
+再生中に、解禁していないステージやモードを始める。弾幕を試すときに使う。
+
+```bash
+unity command stage open --stage 3                  # OVERLOAD の STAGE 3 を最初から
+unity command stage open --stage 3 --boss true      # ボスから。再挑戦と次のステージでも道中を飛ばす
+unity command stage open --stage 3 --mode Operator  # ほかのモード
+```
+
+- 再生を止めるまで、すべてのステージを選べる。その間の記録は別の場所に残し、止めると消す。本物の記録には触れない。
 
 ### フォントの作り直し: `font build`
 `Assets/Fonts/DotGothic16-Regular.ttf` から、画面で使う文字だけを入れた TMP のフォント(`DotGothic16-Regular SDF.asset`)を作り直す。全部の漢字を入れると37MBになり、ブラウザ版の読み込みが重くなるため。

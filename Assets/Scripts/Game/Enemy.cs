@@ -30,6 +30,7 @@ namespace Morshoot.Game
         private float _age;
         private float _stayed;
         private float _sinceShot;
+        private int _volleys;
 
         // 縮み始めたときの線と、もとの太さ
         private SizedLines _lines;
@@ -61,6 +62,9 @@ namespace Morshoot.Game
 
         /// <summary>ボスが出したものなら true。倒した数と得点には入れない。</summary>
         public bool IsSummoned { get; private set; }
+
+        /// <summary>道中での撃ち方。null なら、射手は自機へ1発ずつ撃ち、ほかは撃たない</summary>
+        public BossAttack Attack { get; set; }
 
         /// <summary>倒したときに入った得点。ボスが出したものなら0</summary>
         public long Points { get; set; }
@@ -251,6 +255,11 @@ namespace Morshoot.Game
 
             transform.position += new Vector3(Sway(_motion, _age, _tuning) - before, -fall);
 
+            if (Attack != null && _motion != EnemyMotion.Shooter)
+            {
+                ShootFalling();
+            }
+
             // 撃破が確定した敵は、弾が届くまで残す
             if (!Target.IsDefeated && transform.position.y < _tuning.Field.yMin - 1)
             {
@@ -298,11 +307,41 @@ namespace Morshoot.Game
             _sinceShot += Time.deltaTime;
 
             // 撃破が確定した敵は、弾が届くまで残るが、もう撃たない
-            var interval = _tuning.ShotInterval * _pace.ShotInterval;
+            var interval = Attack?.Interval ?? (_tuning.ShotInterval * _pace.ShotInterval);
             if (_sinceShot >= interval && !Target.IsDefeated)
             {
                 _sinceShot -= interval;
-                _shots.Fire(transform.position);
+                Shoot();
+                _volleys++;
+            }
+        }
+
+        /// <summary>下りながら撃つ。避けられない弾を撃たないよう、自機に近づいたらやめる。</summary>
+        private void ShootFalling()
+        {
+            if (_age < _tuning.EnemyFirstShot + (_volleys * Attack.Interval))
+            {
+                return;
+            }
+
+            if (!Target.IsDefeated && _shots.ToPlayer(transform.position).magnitude >= _tuning.EnemyHoldDistance)
+            {
+                Shoot();
+            }
+
+            // 撃たなかった回も数え、離れたとたんにまとめて撃たないようにする
+            _volleys++;
+        }
+
+        private void Shoot()
+        {
+            if (Attack?.Kind == BossAttackKind.Ring)
+            {
+                _shots.FireRing(transform.position, Attack.Amount, _volleys);
+            }
+            else
+            {
+                _shots.FireFan(transform.position, Attack?.Amount ?? 1, _tuning.BossFanAngle);
             }
         }
 

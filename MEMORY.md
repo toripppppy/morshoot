@@ -18,14 +18,15 @@
   - STAGE 10 の最後は MORSHOOT。現れる間に枠と左右の表示が広がる(`FieldWidening`)。
 - 最高難度のモード OVERLOAD を `feature/overload` で作っている。3つに分け、(1) モードと解禁、(2) 弾幕を重ねる仕組みと STAGE 1〜3、(3) STAGE 4〜10 の順に進める。
   - OPERATOR の STAGE 10 のクリアで解禁される。お手本なしで、道中もボスも弾幕を激しくする。クリアできるのは、ごく一部の人だけにする(ユーザーの方針)。
-  - (1) は作り終え、ユーザーが見て了承した。弾幕は、まだ OPERATOR と同じ。
+  - (1) は作り終えた。(2) は作り終えた。STAGE 1〜3 をユーザーが遊び、激しさはこの温度感でよいと決めた(STAGE 2 のボスだけ少し易しくした)。直進と蛇行の敵にも撃たせる。STAGE 4〜10 の弾幕は、まだ OPERATOR と同じ。
+  - 解禁していなくても、再生中に `unity command stage open --stage 1 --boss true` で遊べる。
 - ブラウザ版は、壁を作り替える前の版で、エラーなし、約60fpsを確かめた。いまの壁では、まだ確かめていない。
 - 壁は、全部倒すことを現実的に目指せるよう、文字の並びから「窓が1つある白いブロック」に作り替えた。敵の速さは、ユーザーの調整で2から1.2にし、重ならないように出る間隔を広げた。
 - 長短の境界、弾速、得点の数値は、ユーザーの判断で [仮] のままにしている。
 
 ## 次にやること
 
-1. OVERLOAD の (2) と (3) を作る。出現表は複製せず、`Overload1.txt`〜`Overload10.txt` に弾幕の違いだけを書いて重ねる。STAGE 1〜3 を遊んでもらい、激しさを決めてから残りを作る。
+1. OVERLOAD の (3) を、STAGE 1〜3 と同じ温度感で作る。出現表は複製せず、`Overload1.txt`〜`Overload10.txt` に弾幕の違いだけを書いて重ねる。
 2. メニューの曲を決める。
 3. ブラウザ版の対応は、後で別のブランチを切る。曲のつなぎ目(`LoopingMusic` の `PlayScheduled`)と、設定画面の音量も確かめる。
 
@@ -43,7 +44,7 @@
 2. Unity 6000.7.1f1(ブラウザ版も作るなら WebGL モジュールも)、Unity CLI、.NET SDK(元の PC は 10.0)、Python 3 を入れる。Claude Code には Unity プラグイン(`unity@claude-plugins-official`)を入れる。
 3. リポジトリで `git config core.hooksPath .githooks` を実行する。
 4. エディタでプロジェクトを開き、`Assets/Scenes/Game.unity` を開く。
-5. `unity status` が ready になったら、`python3 tools/check.py --force` で環境を確かめる。元の PC では、テスト738件が合格、Linter の指摘は0件。
+5. `unity status` が ready になったら、`python3 tools/check.py --force` で環境を確かめる。元の PC では、テスト761件が合格、Linter の指摘は0件。
 
 `tools/check.py` は macOS で作った。`fcntl` を使うため、Windows の Python では動かず、フックも失敗する。Windows で作業するなら、先に対応が要る。検査の基準の変更なので、ユーザーの確認を得る。
 

@@ -52,6 +52,24 @@ namespace Morshoot.Game
             _shots.Add(shot);
         }
 
+        /// <summary>自機へ、count 発を angle 度ずつ開いた扇の形に撃つ。1発なら狙い撃ち</summary>
+        public void FireFan(Vector2 from, float count, float angle)
+        {
+            for (var i = 0; i < count; i++)
+            {
+                Fire(from, Quaternion.Euler(0, 0, (i - ((count - 1) / 2)) * angle) * ToPlayer(from));
+            }
+        }
+
+        /// <summary>count 発を円の形に撃つ。number 回目ごとに、間を埋めるように半分ずらす</summary>
+        public void FireRing(Vector2 from, float count, int number)
+        {
+            for (var i = 0; i < count; i++)
+            {
+                Fire(from, Quaternion.Euler(0, 0, (i + (number % 2 * 0.5f)) * 360 / count) * Vector2.down);
+            }
+        }
+
         public void Clear()
         {
             foreach (var shot in Shots)

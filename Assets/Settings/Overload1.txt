@@ -1,0 +1,15 @@
+# OVERLOAD の STAGE 1 の弾幕。敵の出方とボスの単語は Stage1.txt のまま、弾だけを替える。
+# 「shooter 攻撃」は射手、「enemy 攻撃」は直進と蛇行の敵の撃ち方で、それぞれ出た順に使い回す。ボスは、単語の行の下に、その段階の攻撃を書く。
+# 攻撃の書き方: docs/core/03-enemies-and-boss.md「攻撃」
+shotspeed 1.4
+shooter ring 1.4 12
+shooter fan  1.2 5
+enemy   fan  2.6 1
+
+TITAN
+  fan   0.8 5
+  ring  1.1 24
+NATION
+  rain  0.9 1.7
+  fan   0.9 3
+  ring  1.7 14
