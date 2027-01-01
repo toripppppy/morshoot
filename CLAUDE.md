@@ -103,4 +103,4 @@ unity command build run --target WebGL --output-path Builds/WebGL --confirm true
 
 ## ブランチ
 
-`main <- feature/faster-checks`。検査を速くする作業は `feature/faster-checks` で進め、PR で `main` に取り込む。ブラウザ版の対応は、後で別のブランチを切る。
+`main <- feature/title`。Demo 版に向けたタイトルの改修と、STAGE 10 の最終形態は `feature/title` で進め、PR で `main` に取り込む。ブラウザ版の対応は、後で別のブランチを切る。

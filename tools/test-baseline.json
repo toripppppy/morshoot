@@ -363,6 +363,7 @@
   "Morshoot.Tests.TargetingTests.撃破すると着弾を待たずに次の標的を狙う": 1,
   "Morshoot.Tests.TargetingTests.標的がなければ何も打たない": 1,
   "Morshoot.Tests.TargetingTests.標的を離れても撃つまでは打ちかけの入力が残る": 1,
+  "Morshoot.Tests.TitleTests.バージョンは右下に出てボタンと重ならない": 1,
   "Morshoot.Tests.TuningStoreTests.ない名前を指定すると使える名前を伝える": 1,
   "Morshoot.Tests.TuningStoreTests.使えない値は断り元の値を保つ": 9,
   "Morshoot.Tests.TuningStoreTests.変えた値はすぐ読めるがファイルには書かれない": 1,
