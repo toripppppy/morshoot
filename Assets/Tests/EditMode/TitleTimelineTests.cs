@@ -45,6 +45,22 @@ namespace Morshoot.Tests
         }
 
         [Test]
+        public void 短点と長点と文字の間がモールス符号の決まりの長さになる()
+        {
+            // 撃つのは音の出だし。次までは、短点なら1+1、長点なら3+1、文字が変わるなら音の長さ+3
+            var shots = _timeline.Shots;
+            var beat = shots[3].FiredAt - shots[2].FiredAt;
+            Assert.That(shots[2].Letter, Is.EqualTo(1), "O の1打目から測る");
+            beat /= 4;
+            for (var i = 1; i < shots.Count; i++)
+            {
+                var tone = shots[i - 1].Symbol == MorseSymbol.Dot ? 1 : 3;
+                var gap = shots[i - 1].IsLast ? 3 : 1;
+                Assert.That(shots[i].FiredAt - shots[i - 1].FiredAt, Is.EqualTo((tone + gap) * beat).Within(0.001f), $"{i} 発目");
+            }
+        }
+
+        [Test]
         public void 並び終わってから撃ち決めた時間で倒し終え決めた時間で復活する()
         {
             Assert.That(_timeline.Shots[0].FiredAt, Is.GreaterThan(_timeline.FormedAt));

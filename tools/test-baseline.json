@@ -388,6 +388,7 @@
   "Morshoot.Tests.TitleTimelineTests.左の文字から順に符号どおりに撃つ": 1,
   "Morshoot.Tests.TitleTimelineTests.撃つときは狙う文字の真下にいて途中で飛ばない": 1,
   "Morshoot.Tests.TitleTimelineTests.現れる動きは始まりと終わりの時刻に合う": 1,
+  "Morshoot.Tests.TitleTimelineTests.短点と長点と文字の間がモールス符号の決まりの長さになる": 1,
   "Morshoot.Tests.TuningStoreTests.ない名前を指定すると使える名前を伝える": 1,
   "Morshoot.Tests.TuningStoreTests.使えない値は断り元の値を保つ": 9,
   "Morshoot.Tests.TuningStoreTests.変えた値はすぐ読めるがファイルには書かれない": 1,
