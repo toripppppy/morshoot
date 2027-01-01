@@ -66,6 +66,7 @@ namespace Morshoot.Game
             _spawner = spawner;
             word.HasNext = phases.Count > 1;
             word.Emptied += ChangePhase;
+            word.Scattered += () => _attacks.Stop();
             _pointer = spawner.DrawLine(transform, LineShapes.Pointer());
             _pointer.name = "Pointer";
             _pointer.SetColor(_pointerColor);
@@ -118,10 +119,15 @@ namespace Morshoot.Game
                     Line();
                 }
 
-                if (_word.OpenPart == null || !_shots.enabled)
+                if (!_shots.enabled)
                 {
-                    // 最後の1打を撃った時点か、自機の体力が尽きた時点で、攻撃をやめる
+                    // 自機の体力が尽きた
                     _attacks.Stop();
+                }
+                else if (_word.OpenPart == null)
+                {
+                    // 最後の1打を撃った時点で、新しい攻撃をやめる。出したものは、着弾まで残す
+                    _attacks.Cease();
                 }
                 else
                 {

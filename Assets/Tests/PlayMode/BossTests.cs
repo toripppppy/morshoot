@@ -307,7 +307,7 @@ namespace Morshoot.Tests
 
             // 全段階の6打に、ボーナスが掛かる
             Assert.That(word.Bonus, Is.EqualTo(1200));
-            Assert.That(_spawner.IsWon, Is.True);
+            yield return Until(() => _spawner.IsWon, 1);
             yield return Until(() => Object.FindAnyObjectByType<Finale>().IsPlaying, 2);
             yield return Until(() => _session.IsOver, 5);
             Assert.That(_session.IsCleared, Is.True);
@@ -344,8 +344,8 @@ namespace Morshoot.Tests
             }
 
             // T、E、A の4打
-            Assert.That(_spawner.IsWon, Is.True);
             Assert.That(word.Bonus, Is.EqualTo(800));
+            yield return Until(() => _spawner.IsWon, 1);
         }
 
         [UnityTest]
@@ -444,7 +444,7 @@ namespace Morshoot.Tests
         }
 
         [UnityTest]
-        public IEnumerator 最後の1打を撃てば着弾の前に弾に当たっても負けない()
+        public IEnumerator 最後の1打を撃っても着弾の前に体力が尽きれば負け着弾した後は負けない([Values] bool isHitBefore)
         {
             StageChoice.ChosenMode = GameMode.Learn;
             yield return LoadGame();
@@ -456,58 +456,105 @@ namespace Morshoot.Tests
                 _player.Life.TakeHit(Time.time - 1000 + (i * 100));
             }
 
-            // まだ1文字残っている間は、勝ちにならず弾も残る
+            // 最後の1打を撃っても、飛んでいる弾は残り、まだ勝ちにならない
             var boss = Object.FindAnyObjectByType<Boss>();
-            var last = _spawner.Enemies[1];
+            var parts = _spawner.Enemies.ToArray();
             yield return UntilOpen(boss);
-            Defeat(boss, 1);
             _shots.Fire(new Vector2(-3, 4));
-            yield return null;
-            yield return null;
-            Assert.That(_shots.Shots.Count, Is.EqualTo(1));
-
-            // 最後の1打と同じフレームに当たる弾と、後から届く弾
-            _shots.Fire(_player.transform.position);
-            Defeat(boss, 1);
+            Defeat(boss, 2);
             for (var i = 0; i < 5; i++)
             {
                 yield return null;
-                Assert.That(_session.IsOver, Is.False, "着弾の前に終わった");
+                Assert.That(_shots.Shots.Count, Is.EqualTo(1), "着弾の前に弾が消えた");
+                Assert.That(_session.IsOver || _spawner.IsWon, Is.False, "着弾の前に終わった");
             }
 
-            Assert.That(_shots.Shots, Is.Empty);
-            Assert.That(_player.gameObject.activeSelf, Is.True);
+            if (isHitBefore)
+            {
+                _shots.Fire(_player.transform.position);
+                yield return Until(() => _session.IsOver, 1);
+                Assert.That(_session.IsCleared, Is.False);
+            }
 
-            foreach (var part in _spawner.Enemies)
+            foreach (var part in parts)
             {
                 part.Shatter();
             }
 
-            Assert.That(last != null, Is.True);
-            yield return Until(() => _session.IsOver, 1);
-            Assert.That(_session.IsCleared, Is.True);
+            // 着弾と同じフレームに当たる弾では、負けない
+            if (!isHitBefore)
+            {
+                _shots.Fire(_player.transform.position);
+                yield return null;
+                yield return null;
+                Assert.That(_shots.Shots, Is.Empty);
+                Assert.That(_player.gameObject.activeSelf, Is.True);
+                yield return Until(() => _session.IsOver, 5);
+            }
+
+            yield return null;
+            yield return null;
+            Assert.That(_session.IsCleared, Is.EqualTo(!isHitBefore));
+            Assert.That(_player.Life.IsGone, Is.EqualTo(isHitBefore));
         }
 
         [UnityTest]
-        public IEnumerator 最後の1打と同時に弾や敵に触れても体力は減らない()
+        public IEnumerator 体力が尽きた直後に最後の弾が着いても負けになる()
+        {
+            StageChoice.ChosenMode = GameMode.Learn;
+            yield return LoadGame();
+            _spawner.Begin(StageScript.Parse("0 T boss"));
+            _spawner.enabled = true;
+            yield return Until(() => _spawner.Enemies.Count == 1, 1);
+            var part = _spawner.Enemies.Single();
+            yield return UntilOpen(Object.FindAnyObjectByType<Boss>());
+            Defeat(Object.FindAnyObjectByType<Boss>(), 1);
+            for (var i = 0; !_player.Life.IsGone; i++)
+            {
+                _player.Life.TakeHit(Time.time - 1000 + (i * 100));
+            }
+
+            // 負けと着弾を、同じフレームで見せる
+            part.Shatter();
+            Assert.That(_spawner.IsWon, Is.True);
+            yield return null;
+            yield return null;
+            Assert.That(_session.IsOver, Is.True);
+            Assert.That(_session.IsCleared, Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator 最後の1打を撃っても着弾までは弾や敵に触れると体力が減る([Values] bool isShot, [Values] bool isLanded)
         {
             yield return LoadGame();
             _spawner.Begin(StageScript.Parse("0 T boss"));
             _spawner.enabled = true;
             yield return Until(() => _spawner.Enemies.Count == 1, 1);
             var boss = Object.FindAnyObjectByType<Boss>();
+            var part = _spawner.Enemies.Single();
             yield return UntilOpen(boss);
 
-            _shots.Fire(_player.transform.position);
-            boss.transform.position = _player.transform.position;
             Defeat(boss, 1);
+            if (isShot)
+            {
+                _shots.Fire(_player.transform.position);
+            }
+            else
+            {
+                boss.transform.position = _player.transform.position;
+            }
+
+            if (isLanded)
+            {
+                part.Shatter();
+            }
+
             for (var i = 0; i < 5; i++)
             {
                 yield return null;
-                Assert.That(_player.Life.Remaining, Is.EqualTo(_tuning.MaxLife));
             }
 
-            Assert.That(_shots.Shots, Is.Empty);
+            Assert.That(_player.Life.Remaining, Is.EqualTo(_tuning.MaxLife - (isLanded ? 0 : 1)));
         }
 
         [UnityTest]

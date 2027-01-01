@@ -77,8 +77,11 @@ namespace Morshoot.Tests
             yield return Frames(3);
             Assert.That(RecordStore.Records.Played, Is.Empty, "敵が残っているのに記録した");
 
-            // 最後の1打で勝ちが決まる。敵はまだ画面に残っている
+            // 最後の1打を撃っただけでは決まらず、弾が着くと決まる
             last.Target.Strike(MorseSymbol.Dot);
+            yield return Frames(3);
+            Assert.That(RecordStore.Records.Played, Is.Empty, "着弾の前に記録した");
+            last.Shatter();
             yield return null;
             yield return null;
             Assert.That(_session.IsOver, Is.False, "結果画面が先に出た");

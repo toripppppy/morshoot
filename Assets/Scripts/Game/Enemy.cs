@@ -75,10 +75,10 @@ namespace Morshoot.Game
         /// <summary>壁でない敵に、最後の弾が着いたときに知らせる。</summary>
         public event System.Action Shattered;
 
-        /// <summary>単語の部品として倒され、縮んでいれば true</summary>
+        /// <summary>最後の弾が着いていれば true。単語の部品なら、縮んで残っている</summary>
         public bool IsFallen { get; private set; }
 
-        /// <summary>自機の当たり判定の円に触れていれば true。撃破が確定した敵には触れない。</summary>
+        /// <summary>自機の当たり判定の円に触れていれば true。撃破が確定しても、最後の弾が着くまでは触れる。</summary>
         public bool Touches(Vector2 center, float radius)
         {
             if (Time.time < _harmlessUntil)
@@ -88,7 +88,7 @@ namespace Morshoot.Game
 
             if (_wall != null)
             {
-                return !Target.IsDefeated && _wall.Touches(center, radius);
+                return !IsFallen && _wall.Touches(center, radius);
             }
 
             if (_word != null && _word.IsChanging)
@@ -99,7 +99,7 @@ namespace Morshoot.Game
             var offset = center - (Vector2)transform.position;
             var half = new Vector2(HalfWidth, HalfHeight);
             var nearest = Vector2.Max(-half, Vector2.Min(half, offset));
-            return !Target.IsDefeated && (offset - nearest).sqrMagnitude <= radius * radius;
+            return !IsFallen && (offset - nearest).sqrMagnitude <= radius * radius;
         }
 
         /// <summary>生成の直後に、1回だけ呼ぶ。隣に文字が並ぶなら、その間隔を spacing に渡す。</summary>
@@ -183,6 +183,12 @@ namespace Morshoot.Game
         /// <summary>最後の弾が着弾したとき、弾から呼ばれる。</summary>
         public void Shatter()
         {
+            if (IsFallen)
+            {
+                return;
+            }
+
+            IsFallen = true;
             if (_wall != null)
             {
                 PlayEffect(null);
@@ -198,10 +204,9 @@ namespace Morshoot.Game
                 Shattered?.Invoke();
                 Destroy(gameObject);
             }
-            else if (!IsFallen)
+            else
             {
                 // 単語の部品は、すべて倒すまで縮んで残る
-                IsFallen = true;
                 _label.ShowAll();
                 RememberLines();
                 Shattered?.Invoke();

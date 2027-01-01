@@ -86,8 +86,8 @@ namespace Morshoot.Game
             _queue.RemoveAll(entry => entry.Time <= _age);
         }
 
-        /// <summary>途中の攻撃をやめ、予告と、ボスが出した壁や文字を消す。</summary>
-        public void Stop()
+        /// <summary>途中の攻撃をやめ、予告を消す。撃った弾と、出した壁や文字は残す。</summary>
+        public void Cease()
         {
             _queue.Clear();
             foreach (var warning in _warnings.Where(warning => warning != null))
@@ -96,6 +96,12 @@ namespace Morshoot.Game
             }
 
             _warnings.Clear();
+        }
+
+        /// <summary>攻撃をやめ、ボスが出した壁や文字も消す。</summary>
+        public void Stop()
+        {
+            Cease();
             _spawner.DismissSummoned();
         }
 

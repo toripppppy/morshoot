@@ -45,8 +45,8 @@ namespace Morshoot.Game
         /// <summary>出現表の敵がボスまですべて出て、画面からいなくなったら true</summary>
         public bool IsFinished => HasAllAppeared && Enemies.Count == 0;
 
-        /// <summary>出現表の敵がボスの最後の段階まですべて出て、残りの撃破もすべて確定したら true。弾の着弾を待たない。</summary>
-        public bool IsWon => HasAllAppeared && !(_boss != null && _boss.HasNext) && Enemies.All(enemy => enemy.IsSummoned || enemy.Target.IsDefeated);
+        /// <summary>出現表の敵がボスの最後の段階まですべて出て、残りのすべてに最後の弾が着いたら true。散る演出は待たない。</summary>
+        public bool IsWon => HasAllAppeared && !(_boss != null && _boss.HasNext) && Enemies.All(enemy => enemy.IsSummoned || enemy.IsFallen);
 
         /// <summary>出現表の最後にボスがいれば true</summary>
         public bool HasBoss => _script.Boss != null;
