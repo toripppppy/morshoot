@@ -179,7 +179,7 @@ namespace Morshoot.Tests
         }
 
         // 弾幕を作り終えたステージの数
-        private const int OverloadStages = 3;
+        private const int OverloadStages = 10;
 
         private const string Base = "speed 1.5\nshotspeed 1.1\nshotinterval 0.9\n1 E straight 0.5\n2 T shooter 1\n3 TITAN boss circle\nfan 2 3\nNATION next reverse\nrain 2 3";
 

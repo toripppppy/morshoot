@@ -1,0 +1,14 @@
+# OVERLOAD の STAGE 8 の弾幕。書き方は Overload1.txt と同じ。
+shotspeed 1.35
+shooter fan  0.9 5
+shooter ring 1   16
+enemy   fan  2   1
+enemy   fan  2.3 3
+
+PROXY
+  wall  4.2 *P***___ ___***R* ***O**__ ___X****
+  fan   1.4 5
+  ring  2.2 14
+PARADOX
+  ring  1.5 22
+  fan   1.2 5

@@ -60,7 +60,7 @@ namespace Morshoot.Tests
 
         // クリアできるのはごく一部の人だけにするが、絶対に勝てないものにはしない
         [UnityTest]
-        public IEnumerator OVERLOADのボスにも熟練した速さで避けながら打てば勝てる([NUnit.Framework.Range(1, 3)] int stage)
+        public IEnumerator OVERLOADのボスにも熟練した速さで避けながら打てば勝てる([NUnit.Framework.Range(1, 10)] int stage)
         {
             _won = false;
             for (var i = 0; i < _fastReadTimes.Length && !_won; i++)
@@ -72,7 +72,7 @@ namespace Morshoot.Tests
         }
 
         [UnityTest]
-        public IEnumerator OVERLOADのボスには避けずに打つだけでは勝てない([NUnit.Framework.Range(1, 3)] int stage)
+        public IEnumerator OVERLOADのボスには避けずに打つだけでは勝てない([NUnit.Framework.Range(1, 10)] int stage)
         {
             yield return Fight(stage, false, _readTimes[0], GameMode.Overload);
             Assert.That(_lost, Is.True, _report);

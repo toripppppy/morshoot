@@ -1,0 +1,20 @@
+# OVERLOAD の STAGE 9 の弾幕。書き方は Overload1.txt と同じ。
+shotspeed 1.4
+shooter ring 1   18
+shooter fan  0.8 5
+enemy   fan  1.9 1
+enemy   fan  2.2 3
+enemy   fan  2.2 3
+
+GLYPH
+  spike 2.6 GLYPH
+  fan   1.4 5
+  ring  2.4 16
+SPHINX
+  wall  5 ***Q**** ******Z* *J****** ****X***
+  snake 1.8 9
+  ring  2.6 14
+PHARAOH
+  wall  5.5 **C**___ ___***V* ***F*___ ___*Y***
+  ring  2   18
+  fan   1.8 3

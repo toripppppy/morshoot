@@ -52,7 +52,7 @@ MonoBehaviour:
   _enemyFirstShot: 0.8
   _enemyHoldDistance: 3.5
   _shotSpeed: 3
-  _shotRadius: 0.15
+  _shotRadius: 0.1
   _bossDepth: 2.5
   _bossSwayWidth: 1.2
   _bossWideSwayWidth: 0.7

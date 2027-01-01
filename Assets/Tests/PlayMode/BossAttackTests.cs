@@ -82,7 +82,7 @@ namespace Morshoot.Tests
         }
 
         [UnityTest]
-        public IEnumerator 雨の弾と弾の間は正確に合わせれば通れて少しずれると当たる([Values(0, 0.1f, 0.15f)] float slip)
+        public IEnumerator 雨の弾と弾の間は正確に合わせれば通れて少しずれると当たる([Values(0, 0.1f, 0.15f, 0.2f)] float slip)
         {
             yield return Fight("TTT boss\nrain 9 2.2");
             yield return Until(() => _shots.Shots.Count > 0);
@@ -92,7 +92,7 @@ namespace Morshoot.Tests
             _player.transform.position = new Vector3(((xs[0] + xs[1]) / 2) + slip, _player.transform.position.y);
             var bottom = _player.transform.position.y - 1;
             yield return Until(() => _shots.Shots.Count == 0 || _shots.Shots.Min(shot => shot.transform.position.y) < bottom);
-            Assert.That(_player.Life.Remaining, Is.EqualTo(slip < 0.12f ? _tuning.MaxLife : _tuning.MaxLife - 1));
+            Assert.That(_player.Life.Remaining, Is.EqualTo(slip < 0.17f ? _tuning.MaxLife : _tuning.MaxLife - 1));
         }
 
         [UnityTest]

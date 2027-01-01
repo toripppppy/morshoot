@@ -10,6 +10,5 @@ TITAN
   fan   0.8 5
   ring  1.1 24
 NATION
-  rain  0.9 1.7
-  fan   0.9 3
-  ring  1.7 14
+  ring  0.5 24
+  fan   0.5 3
