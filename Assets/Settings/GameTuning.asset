@@ -53,6 +53,7 @@ MonoBehaviour:
   _shotRadius: 0.15
   _bossDepth: 2.5
   _bossSwayWidth: 1.2
+  _bossWideSwayWidth: 0.7
   _bossSwayPeriod: 8
   _bossShotInterval: 2.4
   _bossAngryShotInterval: 1.4

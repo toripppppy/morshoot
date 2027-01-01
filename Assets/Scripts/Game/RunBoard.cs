@@ -47,8 +47,9 @@ namespace Morshoot.Game
 
             rect.localScale = scale < SmallestScale ? Vector3.zero : Vector3.one * scale;
 
-            // 横に狭い画面では、枠に重ならないところまで左へ寄せる
-            rect.anchoredPosition = new Vector2(Mathf.Min(_home.x, space - Margin - (rect.rect.width * scale)), _home.y);
+            // 枠が広がったら、同じだけ左へ動かす。横に狭い画面では、枠に重ならないところまで左へ寄せる
+            var home = Mathf.Max(Margin, _home.x - FieldCamera.OutwardOnCanvas(_tuning, _camera, _canvas));
+            rect.anchoredPosition = new Vector2(Mathf.Min(home, space - Margin - (rect.rect.width * scale)), _home.y);
         }
 
         private static string Points(int stage)

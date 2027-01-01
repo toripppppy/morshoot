@@ -1514,6 +1514,7 @@ GameObject:
   - component: {fileID: 952455494}
   - component: {fileID: 952455493}
   - component: {fileID: 952455495}
+  - component: {fileID: 952455496}
   m_Layer: 0
   m_Name: Field Frame
   m_TagString: Untagged
@@ -1665,6 +1666,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8b08ae8a95fcc48cda49f09222fc1f76, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Morshoot.Game::Morshoot.Game.FieldFrame
+  _tuning: {fileID: 11400000, guid: 4824415b8ac834a8e9e526eeeff3b457, type: 2}
+--- !u!114 &952455496
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 952455492}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7abb9d6eb13a94bfd970105e368116c3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Morshoot.Game::Morshoot.Game.FieldWidening
   _tuning: {fileID: 11400000, guid: 4824415b8ac834a8e9e526eeeff3b457, type: 2}
 --- !u!1 &961104338
 GameObject:
@@ -2937,6 +2951,7 @@ MonoBehaviour:
   _bonus: {fileID: 1795329339}
   _drops: {fileID: 1795329340}
   _linePrefab: {fileID: 3540689424127966893, guid: 5387306a5ed8c4d36b698a448f86ebc0, type: 3}
+  _widening: {fileID: 952455496}
 --- !u!4 &1743099105
 Transform:
   m_ObjectHideFlags: 0

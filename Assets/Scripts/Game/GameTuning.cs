@@ -105,6 +105,8 @@ namespace Morshoot.Game
         [SerializeField, Range(0.5f, 6)] private float _bossDepth = 2.5f;
         [Tooltip("中心から左右に揺れる距離")]
         [SerializeField, Range(0, 3)] private float _bossSwayWidth = 1.2f;
+        [Tooltip("単語が長く、プレイ領域を広げるときに、左右に揺れる距離")]
+        [SerializeField, Range(0, 3)] private float _bossWideSwayWidth = 0.7f;
         [Tooltip("1往復する時間(秒)")]
         [SerializeField, Min(0.5f)] private float _bossSwayPeriod = 8;
         [Tooltip("撃つ間隔(秒)")]
@@ -211,8 +213,18 @@ namespace Morshoot.Game
         [Tooltip("全部倒してから、また現れ始めるまでの時間(秒)")]
         [SerializeField, Range(1, 10)] private float _titleRestTime = 3;
 
-        /// <summary>原点を中心とするプレイ領域</summary>
-        public Rect Field => new(-_fieldSize / 2, _fieldSize);
+        /// <summary>原点を中心とするプレイ領域。広げていれば、その分も含む。</summary>
+        public Rect Field
+        {
+            get
+            {
+                var size = _fieldSize + new Vector2(Widening, 0);
+                return new Rect(-size / 2, size);
+            }
+        }
+
+        /// <summary>いま、プレイ領域をもとの幅より広げている長さ。アセットには保存せず、FieldWidening が動かす。</summary>
+        public float Widening { get; set; }
 
         /// <summary>1秒に進む距離</summary>
         public float PlayerSpeed => _playerSpeed;
@@ -287,6 +299,8 @@ namespace Morshoot.Game
         public float BossStop => Field.yMax - _bossDepth;
 
         public float BossSwayWidth => _bossSwayWidth;
+
+        public float BossWideSwayWidth => _bossWideSwayWidth;
 
         public float BossSwayPeriod => _bossSwayPeriod;
 

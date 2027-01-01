@@ -63,6 +63,7 @@ namespace Morshoot.Game
             _pointer = spawner.DrawLine(transform, LineShapes.Pointer());
             _pointer.name = "Pointer";
             _pointer.SetColor(_pointerColor);
+            MakeRoom();
             BeginPhase();
         }
 
@@ -71,6 +72,14 @@ namespace Morshoot.Game
         {
             var reach = StageScript.FormationOffset(letters - 1, letters) + Enemy.HalfHeight;
             return Mathf.Clamp(tuning.Field.xMax - reach, 0, tuning.BossSwayWidth);
+        }
+
+        /// <summary>もとのプレイ領域に収まらない長い単語のために、領域を広げる長さ。収まるなら0</summary>
+        public static float Widening(int letters, GameTuning tuning)
+        {
+            var reach = StageScript.FormationOffset(letters - 1, letters) + Enemy.HalfHeight;
+            var width = tuning.Field.width - tuning.Widening;
+            return 2 * reach <= width ? 0 : (2 * (reach + tuning.BossWideSwayWidth)) - width;
         }
 
         private BossPhase Current => _phases[Phase];
@@ -124,6 +133,11 @@ namespace Morshoot.Game
             }
         }
 
+        private void MakeRoom()
+        {
+            _spawner.WidenField(Current.IsCircle ? 0 : Widening(Current.Letters.Length, _tuning));
+        }
+
         /// <summary>並びと打つ順と攻撃を、いまの段階のものにする。</summary>
         private void BeginPhase()
         {
@@ -173,6 +187,7 @@ namespace Morshoot.Game
             _attacks.Stop();
             _shots.Clear();
             _circleTime = 0;
+            MakeRoom();
             SoundPlayer.Play(Sound.WordBreak);
 
             // 残る文字も、符号を最初から打ち直せるよう、同じ場所に作り直す
