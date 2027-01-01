@@ -184,18 +184,19 @@ namespace Morshoot.Tests
             yield return null;
             Assert.That(wall.transform.position.y, Is.LessThan(y));
 
-            // 壁が残っていても、ボスを倒せば勝ちが決まり、壁は消える
+            // 最後の1打を撃っても、着弾までは壁が残る。着弾すれば、壁が残っていても勝ちが決まり、壁は消える
             Assert.That(_spawner.IsWon, Is.False);
             var part = _boss.OpenPart;
             Strike(part);
+            yield return null;
+            yield return null;
+            Assert.That(_spawner.IsWon, Is.False);
+            Assert.That(wall != null && wall.Touches(wall.transform.position, 0.2f), Is.True, "着弾の前に壁が消えた");
+            part.Shatter();
             Assert.That(_spawner.IsWon, Is.True);
             yield return null;
             yield return null;
             Assert.That(wall == null, Is.True);
-            Assert.That(_spawner.Enemies.Count, Is.EqualTo(1));
-            part.Shatter();
-            yield return null;
-            yield return null;
             Assert.That(_spawner.IsFinished, Is.True);
         }
 
@@ -302,6 +303,7 @@ namespace Morshoot.Tests
         {
             yield return Fight("TEI boss reverse\nfan 60 1");
             var pointer = _boss.GetComponentsInChildren<LineRenderer>().Single(line => line.name == "Pointer");
+            yield return Until(() => _boss.OpenPart != null);
             foreach (var part in _word.Parts.Reverse().ToArray())
             {
                 yield return null;

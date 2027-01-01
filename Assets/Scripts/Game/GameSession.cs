@@ -80,11 +80,12 @@ namespace Morshoot.Game
                 return;
             }
 
-            if (_spawner.IsWon)
+            // 最後の弾が着く前に体力が尽きていれば、その後に着いても負け
+            if (_spawner.IsWon && !_player.Life.IsGone)
             {
                 Record(true);
 
-                // 最後の1打を撃った時点で勝ちが決まる。着弾を待つ間に弾に当たって負けないよう、残りの弾を消す
+                // 最後の弾が着いた時点で勝ちが決まる。演出の間に弾が残らないようにする
                 _shots.Clear();
                 if (!_spawner.IsFinished)
                 {
@@ -203,6 +204,12 @@ namespace Morshoot.Game
         // 入ってきた画面へ戻る
         private void OnLeave(InputAction.CallbackContext context)
         {
+            if (_isLeaving)
+            {
+                return;
+            }
+
+            SoundPlayer.Play(Sound.MenuBack);
             if (StageChoice.IsTutorial)
             {
                 LeaveToTitle();

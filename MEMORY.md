@@ -16,9 +16,9 @@
   - タイトルの右下に、バージョン(ver.demo.1.0)を出す。番号は Project Settings の Version で変える。「ver.demo.」で始まることを `TitleTests` が確かめているため、正式版にするときはテストも直す。
   - 題名の MORSHOOT が回って現れ、自動の自機に倒され、復活して繰り返す(`TitleShow`、時間割は `TitleTimeline`)。
   - STAGE 10 の最後は MORSHOOT。現れる間に枠と左右の表示が広がる(`FieldWidening`)。
-- 最高難度のモード OVERLOAD を `feature/overload` で作っている。3つに分け、(1) モードと解禁、(2) 弾幕を重ねる仕組みと STAGE 1〜3、(3) STAGE 4〜10 の順に進める。
+- 最高難度のモード OVERLOAD を作り終え、`main` に入った(PR #16)。
   - OPERATOR の STAGE 10 のクリアで解禁される。お手本なしで、道中もボスも弾幕を激しくする。クリアできるのは、ごく一部の人だけにする(ユーザーの方針)。
-  - (1) は作り終えた。(2) は作り終えた。STAGE 1〜3 をユーザーが遊び、激しさはこの温度感でよいと決めた(STAGE 2 のボスだけ少し易しくした)。直進と蛇行の敵にも撃たせる。(3) も作り終え、ユーザーの了承を得た。STAGE 4〜10 の道中の激しさだけは、まだ感想をもらっていない。敵弾の半径は、ユーザーが全モードで0.15から0.1に小さくした。それに合わせ、OVERLOAD の STAGE 1、2、4、10 と、ほかの3モードの STAGE 6、7 のボスを強め直した。
+  - (1) は作り終えた。(2) は作り終えた。STAGE 1〜3 をユーザーが遊び、激しさはこの温度感でよいと決めた(STAGE 2 のボスだけ少し易しくした)。直進と蛇行の敵にも撃たせる。(3) も作り終え、ユーザーの了承を得た。STAGE 4〜10 の道中の激しさだけは、まだ感想をもらっていない。敵弾の半径は、ユーザーが全モードで0.15から0.1に小さくした。それに合わせ、OVERLOAD の STAGE 2、4 と、ほかの3モードの STAGE 6、7 のボスを強め直した。その後、撃ち始めるまで無敵にしたのに合わせ(#15)、OVERLOAD の STAGE 1 のボスを強め直す前に戻し、4 を調整し、10 をゆるめ、ほかの3モードの STAGE 10 を強めた。
   - 解禁していなくても、再生中に `unity command stage open --stage 1 --boss true` で遊べる。
 - ブラウザ版は、壁を作り替える前の版で、エラーなし、約60fpsを確かめた。いまの壁では、まだ確かめていない。
 - 壁は、全部倒すことを現実的に目指せるよう、文字の並びから「窓が1つある白いブロック」に作り替えた。敵の速さは、ユーザーの調整で2から1.2にし、重ならないように出る間隔を広げた。
@@ -26,7 +26,7 @@
 
 ## 次にやること
 
-1. `feature/overload` を PR で `main` に取り込む。
+1. GitHub の issue #12〜#15、#17(遊んで見つけた直し)を `feature/play-feedback` で直し終えた。続けて、戻る音と、単語の途中の文字を倒すたびに高くなる音(7つ)を足した。最後の1打を撃っても、着弾までは敵と敵弾に当たるようにした。ユーザーに遊んで確かめてもらい、PR で `main` に取り込む。#14 は、OVERLOAD 以外の3モード共通の STAGE 4、5 のこととして直した。
 2. メニューの曲を決める。
 3. ブラウザ版の対応は、後で別のブランチを切る。曲のつなぎ目(`LoopingMusic` の `PlayScheduled`)と、設定画面の音量も確かめる。
 
@@ -40,11 +40,11 @@
 
 ## 新しい PC での準備
 
-1. `feature/overload` を取得する。なければ `main` を使う。
+1. `feature/play-feedback` を取得する。なければ `main` を使う。
 2. Unity 6000.7.1f1(ブラウザ版も作るなら WebGL モジュールも)、Unity CLI、.NET SDK(元の PC は 10.0)、Python 3 を入れる。Claude Code には Unity プラグイン(`unity@claude-plugins-official`)を入れる。
 3. リポジトリで `git config core.hooksPath .githooks` を実行する。
 4. エディタでプロジェクトを開き、`Assets/Scenes/Game.unity` を開く。
-5. `unity status` が ready になったら、`python3 tools/check.py --force` で環境を確かめる。元の PC では、テスト776件が合格、Linter の指摘は0件。
+5. `unity status` が ready になったら、`python3 tools/check.py --force` で環境を確かめる。元の PC では、テスト799件が合格、Linter の指摘は0件。
 
 `tools/check.py` は macOS で作った。`fcntl` を使うため、Windows の Python では動かず、フックも失敗する。Windows で作業するなら、先に対応が要る。検査の基準の変更なので、ユーザーの確認を得る。
 

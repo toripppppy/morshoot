@@ -278,16 +278,21 @@ namespace Morshoot.Tests
         }
 
         [UnityTest]
-        public IEnumerator 撃破が確定した敵に触れても減らない()
+        public IEnumerator 撃破が確定した敵に触れると着弾までは減り着弾した後は減らない([Values] bool isLanded)
         {
             yield return LoadGame();
             var enemy = SpawnOnPlayer();
             enemy.Target.Strike(MorseSymbol.Dot);
             Assert.That(enemy.Target.IsDefeated, Is.True);
+            if (isLanded)
+            {
+                enemy.Shatter();
+            }
+
             yield return null;
             yield return null;
 
-            Assert.That(_player.Life.Remaining, Is.EqualTo(_tuning.MaxLife));
+            Assert.That(_player.Life.Remaining, Is.EqualTo(_tuning.MaxLife - (isLanded ? 0 : 1)));
         }
 
         [UnityTest]

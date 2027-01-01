@@ -32,6 +32,8 @@ namespace Morshoot.Tests
                 wall[0].Target.Strike(symbol);
             }
 
+            Assert.That(OpenWidth(wall), Is.Zero, "弾が着く前に通れる");
+            wall[0].Shatter();
             Assert.That(OpenWidth(wall), Is.GreaterThan(8), "倒しても通れない");
         }
 

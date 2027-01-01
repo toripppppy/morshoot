@@ -254,6 +254,15 @@ MonoBehaviour:
   _playerDamaged: {fileID: 8300000, guid: 57db0568cf32d41dca93e095d4b1dbb8, type: 3}
   _menuStart: {fileID: 8300000, guid: 656a4a2232d1b46db9caeeaee574b399, type: 3}
   _menuClick: {fileID: 8300000, guid: bfc06af60b778473a8d307300d3a7395, type: 3}
+  _menuBack: {fileID: 8300000, guid: 6bcf90e80e8284b15bb304303319c9d6, type: 3}
+  _wordCombos:
+  - {fileID: 8300000, guid: 16e82961f90f24fd983bf9ea7702f53d, type: 3}
+  - {fileID: 8300000, guid: 072fed8a220c141d7921abe99e1beb41, type: 3}
+  - {fileID: 8300000, guid: 8cd572408a13847c8a5bec89165af731, type: 3}
+  - {fileID: 8300000, guid: 3616741932e15458db93bcd2e34c6f9d, type: 3}
+  - {fileID: 8300000, guid: fbe27d124e3ca49e5b048e9b9def36e2, type: 3}
+  - {fileID: 8300000, guid: ff5dc565cc134466ab8a68f2b62048e6, type: 3}
+  - {fileID: 8300000, guid: bb0af55dc2d5b4140a3cbfde5466111a, type: 3}
   _menuMusic: {fileID: 0}
   _menuLoopSamples: 0
   _stageMusic: {fileID: 8300000, guid: b69a92a7eeeca42baa8a058488aa5ea8, type: 3}

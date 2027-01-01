@@ -29,5 +29,17 @@ namespace Morshoot.Game
 
         /// <summary>ほかのボタンを決定した</summary>
         MenuClick,
+
+        /// <summary>メニューで前の画面へ戻ったか、ゲームを Esc で離れた</summary>
+        MenuBack,
+
+        /// <summary>単語の途中の文字を倒した。倒した数が増えるほど高い音になる</summary>
+        WordCombo1,
+        WordCombo2,
+        WordCombo3,
+        WordCombo4,
+        WordCombo5,
+        WordCombo6,
+        WordCombo7,
     }
 }

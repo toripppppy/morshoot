@@ -42,7 +42,7 @@ namespace Morshoot.Tests
             yield return Until(() => boss.transform.position.y <= _tuning.BossStop);
             Assert.That(FrameWidth(), Is.EqualTo(width).Within(0.001f), "短い単語では広がらない");
 
-            boss.OpenPart.Target.Strike(MorseSymbol.Dash);
+            _spawner.Enemies.Single().Target.Strike(MorseSymbol.Dash);
             _spawner.Enemies.Single().Shatter();
             var word = boss.GetComponent<WordEnemy>();
             var last = width;

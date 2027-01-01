@@ -32,6 +32,9 @@ namespace Morshoot.Game
         [SerializeField] private AudioClip _playerDamaged;
         [SerializeField] private AudioClip _menuStart;
         [SerializeField] private AudioClip _menuClick;
+        [SerializeField] private AudioClip _menuBack;
+        [Tooltip("単語の途中の文字を倒した音。1文字目から順に並べる")]
+        [SerializeField] private AudioClip[] _wordCombos;
 
         [Header("音楽(空なら無音)")]
         [Tooltip("タイトル、難易度選択、ステージ選択で繰り返す曲")]
@@ -53,6 +56,12 @@ namespace Morshoot.Game
             {
                 _instance.PlayEffect(sound);
             }
+        }
+
+        /// <summary>単語の途中の文字を倒した音を鳴らす。count は、その単語で倒した文字の数。用意した音より多ければ、一番高い音にする。</summary>
+        public static void PlayWordCombo(int count)
+        {
+            Play((Sound)Mathf.Min((int)Sound.WordCombo1 + count - 1, (int)Sound.WordCombo7));
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -99,6 +108,8 @@ namespace Morshoot.Game
                 Sound.PlayerDamaged => _playerDamaged,
                 Sound.MenuStart => _menuStart,
                 Sound.MenuClick => _menuClick,
+                Sound.MenuBack => _menuBack,
+                >= Sound.WordCombo1 and <= Sound.WordCombo7 => _wordCombos[sound - Sound.WordCombo1],
                 _ => throw new ArgumentOutOfRangeException(nameof(sound), sound, "音が決まっていない"),
             };
         }

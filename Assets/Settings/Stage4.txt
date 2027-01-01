@@ -87,9 +87,9 @@ shotinterval  0.95
 
 # ボス
 126   VIPER   boss
-      snake   1.2 9
+      snake   1.6 6
       fan     1.6 3
       VAMPIRE next
-      ring    1.6 22
-      snake   1.4 9
-      fan     1.2 5
+      ring    2.4 16
+      snake   2   6
+      fan     1.3 3

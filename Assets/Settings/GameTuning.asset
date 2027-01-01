@@ -22,6 +22,7 @@ MonoBehaviour:
   _dashThreshold: 0.15
   _errorLockout: 0
   _bulletFlightTime: 0.5
+  _bulletGap: 0.5
   _keyedCodeLinger: 0.4
   _aimReach: 0.7
   _toneFrequency: 600

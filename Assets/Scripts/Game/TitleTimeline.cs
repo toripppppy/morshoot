@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Morshoot.Core;
@@ -11,8 +12,13 @@ namespace Morshoot.Game
     /// </summary>
     public sealed class TitleTimeline
     {
-        /// <summary>次の文字の下へ動く時間。1打の間隔の何倍か</summary>
-        private const float MoveBeats = 1.6f;
+        // モールス符号の決まりの長さ。短点1つ分を1とする
+        private const float DotBeats = 1;
+        private const float DashBeats = 3;
+        private const float SymbolGapBeats = 1;
+
+        /// <summary>文字と文字の間。この間に、次の文字の下へ動く</summary>
+        private const float LetterGapBeats = 3;
 
         // 数値を極端にしても、撃つ順番が入れ替わらないようにする
         private const float ShortestBeat = 0.01f;
@@ -26,21 +32,23 @@ namespace Morshoot.Game
         {
             AppearsAt = tuning.TitlePause;
             FormedAt = AppearsAt + tuning.BossChangeTime;
-            var codes = word.Select(MorseCode.Notation).ToArray();
-            var beats = codes.Sum(code => code.Length - 1 + MoveBeats);
+            var codes = word.Select(letter => MorseCode.TryGet(letter, out var code) ? code : throw new ArgumentOutOfRangeException(nameof(word), letter, "符号表にない文字")).ToArray();
+
+            // 弾は音の出だしで撃つため、最後の1打の長さは入れない
+            var beats = codes.Sum(code => LetterGapBeats + code.Sum(Beats) + (SymbolGapBeats * (code.Count - 1))) - Beats(codes[^1][^1]);
             var beat = Mathf.Max(ShortestBeat, (tuning.TitleDefeatTime - FormedAt - flightTime) / beats);
-            _moveTime = MoveBeats * beat;
+            _moveTime = LetterGapBeats * beat;
             var time = FormedAt;
             for (var i = 0; i < word.Length; i++)
             {
-                MorseCode.TryGet(word[i], out var code);
+                var code = codes[i];
                 _leavesAt.Add(time);
                 time += _moveTime;
                 for (var j = 0; j < code.Count; j++)
                 {
                     var isLast = j == code.Count - 1;
                     _shots.Add(new TitleShot(i, code[j], time, time + flightTime, isLast));
-                    time += isLast ? 0 : beat;
+                    time += (Beats(code[j]) + (isLast ? 0 : SymbolGapBeats)) * beat;
                 }
             }
 
@@ -64,6 +72,11 @@ namespace Morshoot.Game
 
         /// <summary>撃つ順に並んだ弾</summary>
         public IReadOnlyList<TitleShot> Shots => _shots;
+
+        private static float Beats(MorseSymbol symbol)
+        {
+            return symbol == MorseSymbol.Dot ? DotBeats : DashBeats;
+        }
 
         /// <summary>題名が現れる動きの進み具合(0〜1)</summary>
         public float Formation(float time)

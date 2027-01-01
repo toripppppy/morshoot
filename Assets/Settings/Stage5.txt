@@ -79,9 +79,9 @@ shotinterval  0.9
 
 # ボス
 106   BLITZ   boss
-      bolt    1.2 3
-      fan     1.4 3
+      bolt    1.4 3
+      fan     1.5 3
       BLAZE   next
-      spiral  0.12 3
-      bolt    1.4 1
+      spiral  0.18 2
+      bolt    1.6 1
       fan     1.5 3

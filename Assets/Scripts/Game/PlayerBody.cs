@@ -45,7 +45,7 @@ namespace Morshoot.Game
             Life.InvincibleTime = _tuning.InvincibleTime;
             _ship.FitCircle(_tuning.HitRadius);
 
-            // 勝ちが決まった後と練習では、被弾しない
+            // 最後の弾が着いて勝ちが決まった後と、練習では、被弾しない
             if (!_spawner.IsWon && !StageChoice.IsTutorial)
             {
                 TakeHits();

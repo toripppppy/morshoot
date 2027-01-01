@@ -51,6 +51,9 @@ namespace Morshoot.Game
             _start = attacks.Select((_, i) => rest + (tuning.BossStagger * i)).ToArray();
         }
 
+        /// <summary>最初の攻撃を始めていれば true</summary>
+        public bool HasBegun => _count.Any(count => count > 0);
+
         /// <summary>時間を進める。isAngry なら、弾の間隔を短くする。</summary>
         public void Advance(float deltaTime, bool isAngry)
         {
@@ -83,8 +86,8 @@ namespace Morshoot.Game
             _queue.RemoveAll(entry => entry.Time <= _age);
         }
 
-        /// <summary>途中の攻撃をやめ、予告と、ボスが出した壁や文字を消す。</summary>
-        public void Stop()
+        /// <summary>途中の攻撃をやめ、予告を消す。撃った弾と、出した壁や文字は残す。</summary>
+        public void Cease()
         {
             _queue.Clear();
             foreach (var warning in _warnings.Where(warning => warning != null))
@@ -93,6 +96,12 @@ namespace Morshoot.Game
             }
 
             _warnings.Clear();
+        }
+
+        /// <summary>攻撃をやめ、ボスが出した壁や文字も消す。</summary>
+        public void Stop()
+        {
+            Cease();
             _spawner.DismissSummoned();
         }
 

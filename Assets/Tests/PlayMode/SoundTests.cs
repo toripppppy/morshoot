@@ -47,21 +47,59 @@ namespace Morshoot.Tests
         }
 
         [UnityTest]
-        public IEnumerator ゲームを始めるボタンとほかのボタンで音が違い鍵のかかったステージでは鳴らない()
+        public IEnumerator ゲームを始めるボタンとほかのボタンで音が違い鍵のかかったボタンでは外れの音が鳴る()
         {
             yield return Load("Menu");
             Assert.That(_played, Is.Empty, "開いただけで鳴っている");
             yield return Choose("START", Sound.MenuClick);
-            yield return Choose("TITLE", Sound.MenuClick);
+            yield return Choose("TITLE", Sound.MenuBack);
             yield return Choose("START", Sound.MenuClick);
+            yield return Choose("OVERLOAD", Sound.AttackMiss);
             yield return Choose("NORMAL", Sound.MenuClick);
-            yield return Choose("STAGE 2", null);
+            yield return Choose("STAGE 2", Sound.AttackMiss);
             yield return Choose("STAGE 1", Sound.MenuStart);
             Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("Game"));
 
             yield return Load("Menu");
             yield return Choose("TUTORIAL", Sound.MenuStart);
             Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("Game"));
+        }
+
+        [UnityTest]
+        public IEnumerator メニューで戻るとボタンでもEscでも戻る音が1回鳴る()
+        {
+            _keyboard = InputSystem.AddDevice<Keyboard>();
+            yield return Load("Menu");
+            yield return Escape(false);
+            yield return Choose("SETTINGS", Sound.MenuClick);
+            yield return Escape(true);
+            yield return Choose("SETTINGS", Sound.MenuClick);
+            yield return Choose("CLOSE", Sound.MenuBack);
+            yield return Choose("START", Sound.MenuClick);
+            yield return Choose("NORMAL", Sound.MenuClick);
+            yield return Escape(true);
+            yield return Choose("NORMAL", Sound.MenuClick);
+            yield return Choose("MODE SELECT", Sound.MenuBack);
+            yield return Escape(true);
+            yield return Escape(false);
+        }
+
+        [UnityTest]
+        public IEnumerator ゲームをEscで離れると戻る音が1回だけ鳴る([Values("play", "tutorial", "result")] string scene)
+        {
+            _keyboard = InputSystem.AddDevice<Keyboard>();
+            StageChoice.ChosenMode = GameMode.Learn;
+            StageChoice.Index = scene == "tutorial" ? StageChoice.Tutorial : 0;
+            yield return Load("Game");
+            if (scene == "result")
+            {
+                Object.FindAnyObjectByType<EnemySpawner>().Begin(StageScript.Parse(""));
+                yield return Frames(4);
+                Assert.That(Object.FindAnyObjectByType<GameSession>().IsOver, Is.True);
+            }
+
+            yield return Escape(true);
+            Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("Menu"));
         }
 
         [UnityTest]
@@ -214,7 +252,7 @@ namespace Morshoot.Tests
             Assert.That(enemies, Is.Not.Empty);
             foreach (var enemy in enemies)
             {
-                Assert.That(_played, Is.Empty, "すべて倒す前に鳴っている");
+                Assert.That(_played, Is.EqualTo(enemy == enemies[0] ? new Sound[0] : new[] { Sound.WordCombo1 }), "途中の文字の音のほかが鳴っている");
                 foreach (var symbol in enemy.Target.Code)
                 {
                     enemy.Target.Strike(symbol);
@@ -224,7 +262,34 @@ namespace Morshoot.Tests
             }
 
             var expected = line.Contains("wall") ? Sound.WallBreak : line.Contains("boss") ? Sound.BossBreak : enemies.Length > 1 ? Sound.WordBreak : Sound.LetterBreak;
-            Assert.That(_played, Is.EqualTo(new[] { expected }));
+            Assert.That(_played, Is.EqualTo(enemies.Length > 1 ? new[] { Sound.WordCombo1, expected } : new[] { expected }));
+        }
+
+        [UnityTest]
+        public IEnumerator 単語の文字を倒すたびに高い音になり最後は撃破の音だけで次の単語では最初の音に戻る()
+        {
+            yield return Load("Game");
+            _spawner = Object.FindAnyObjectByType<EnemySpawner>();
+            _spawner.Begin(StageScript.Parse("0 [WAVE] straight 0.5\n1 MORSHOOT boss\nTEA next"));
+            yield return Until(() => _spawner.Enemies.Count == 4);
+
+            // 端から順でなくても、倒した数で決まる
+            Break(_spawner.Enemies.Reverse());
+            Assert.That(_played, Is.EqualTo(new[] { Sound.WordCombo1, Sound.WordCombo2, Sound.WordCombo3, Sound.WordBreak }));
+
+            _played.Clear();
+            yield return Until(() => _spawner.Enemies.Count == 8);
+            Break(_spawner.Enemies);
+            Assert.That(_played, Is.EqualTo(new[]
+            {
+                Sound.WordCombo1, Sound.WordCombo2, Sound.WordCombo3, Sound.WordCombo4,
+                Sound.WordCombo5, Sound.WordCombo6, Sound.WordCombo7, Sound.WordBreak,
+            }));
+
+            _played.Clear();
+            yield return Until(() => _spawner.Enemies.Count == 3);
+            Break(_spawner.Enemies);
+            Assert.That(_played, Is.EqualTo(new[] { Sound.WordCombo1, Sound.WordCombo2, Sound.BossBreak }));
         }
 
         [UnityTest]
@@ -326,7 +391,13 @@ namespace Morshoot.Tests
                 [Sound.PlayerDamaged] = "morshoot_player_damaged",
                 [Sound.MenuStart] = "morshoot_menu_start",
                 [Sound.MenuClick] = "morshoot_menu_click",
+                [Sound.MenuBack] = "morshoot_menu_back",
             };
+            for (var i = 0; i < 7; i++)
+            {
+                names[Sound.WordCombo1 + i] = $"morshoot_word_combos_{i + 1}";
+            }
+
             var clipOf = typeof(SoundPlayer).GetMethod("ClipOf", BindingFlags.Instance | BindingFlags.NonPublic);
             foreach (Sound sound in Enum.GetValues(typeof(Sound)))
             {
@@ -356,6 +427,28 @@ namespace Morshoot.Tests
             yield return Frames(3);
         }
 
+        private static IEnumerator Until(Func<bool> condition)
+        {
+            for (var start = Time.time; !condition();)
+            {
+                Assert.That(Time.time - start, Is.LessThan(5), "時間内に起きなかった");
+                yield return null;
+            }
+        }
+
+        private static void Break(IEnumerable<Enemy> parts)
+        {
+            foreach (var part in parts.ToArray())
+            {
+                foreach (var symbol in part.Target.Code)
+                {
+                    part.Target.Strike(symbol);
+                }
+
+                part.Shatter();
+            }
+        }
+
         private static IEnumerator Frames(int count)
         {
             for (var i = 0; i < count; i++)
@@ -374,6 +467,16 @@ namespace Morshoot.Tests
             _body = Object.FindAnyObjectByType<PlayerBody>().transform;
             _body.position = new Vector3(0, -4);
             yield return Frames(2);
+        }
+
+        private IEnumerator Escape(bool goesBack)
+        {
+            _played.Clear();
+            Press(_keyboard.escapeKey);
+            yield return Frames(3);
+            Release(_keyboard.escapeKey);
+            yield return Frames(3);
+            Assert.That(_played, Is.EqualTo(goesBack ? new[] { Sound.MenuBack } : new Sound[0]));
         }
 
         private IEnumerator Tap()
