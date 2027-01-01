@@ -2,7 +2,7 @@
 
 別の PC や新しいセッションで作業を続けるための引き継ぎ。仕様は [docs/core/](docs/core/README.md)、手順は [CLAUDE.md](CLAUDE.md) にあり、ここには書かない。
 
-## 現在地(2026-12-31)
+## 現在地(2027-01-01)
 
 - タイトル、全10ステージ、26文字、チュートリアル、単語レベルの敵、壁は完成し、`main` に入った(PR #2、#3)。
 - 3つのモード(LEARN、NORMAL、OPERATOR)、ステージの解禁、スコアの記録、難易度選択、ステージ選択の改修と、ステージの始まりの表示、次のステージへのつなぎ、理論値の黄色表示、通しの得点表を作り終え、`main` に入った(PR #4)。
@@ -17,7 +17,10 @@
 
 ## 次にやること
 
-1. `feature/faster-checks` で、ボスとの対戦のテスト(`Assets/Tests/Duel/`)を、関係する変更のときだけ走らせるようにした。PR の了承を得る。次に、検査の結果に出る遅いテストを見て、EditMode へ移すものと重複の棚卸しをユーザーと相談する。
+1. `feature/faster-checks` で検査を速くしている。PR はまだ作っていない。
+   - 済み: ボスとの対戦(`Assets/Tests/Duel/`)を、関係する変更のときだけ走らせる。シーンとプレハブの参照切れと設定し忘れを調べる(`AssetReferenceTests`)。
+   - 遅さの原因は、シーンを読むたびの片づけ(`EditorSettings.forceAssetUnloadAndGCOnSceneLoad`)だった。切ると PlayMode 403件が107.6秒から49.9秒になる。テストの間だけ切ってよいか、ユーザーの返事を待つ。入れたら、対戦を省く仕組みを外して毎回全部に戻すかを相談する。
+   - 既存のテストの全面的な書き換えはしない。
 2. メニューの曲、バディの音と名前を決める。
 3. ブラウザ版の対応は、後で別のブランチを切る。曲のつなぎ目(`LoopingMusic` の `PlayScheduled`)と、設定画面の音量も確かめる。
 
@@ -35,7 +38,7 @@
 2. Unity 6000.7.1f1(ブラウザ版も作るなら WebGL モジュールも)、Unity CLI、.NET SDK(元の PC は 10.0)、Python 3 を入れる。Claude Code には Unity プラグイン(`unity@claude-plugins-official`)を入れる。
 3. リポジトリで `git config core.hooksPath .githooks` を実行する。
 4. エディタでプロジェクトを開き、`Assets/Scenes/Game.unity` を開く。
-5. `unity status` が ready になったら、`python3 tools/check.py --force` で環境を確かめる。元の PC では、テスト699件が合格、Linter の指摘は0件。
+5. `unity status` が ready になったら、`python3 tools/check.py --force` で環境を確かめる。元の PC では、テスト702件が合格、Linter の指摘は0件。
 
 `tools/check.py` は macOS で作った。`fcntl` を使うため、Windows の Python では動かず、フックも失敗する。Windows で作業するなら、先に対応が要る。検査の基準の変更なので、ユーザーの確認を得る。
 
