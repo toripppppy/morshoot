@@ -43,7 +43,7 @@
 | 甘くする変更の検出 | テストの削除や無効化、Linter の抑制がない |
 | コンパイル | エラー0 |
 | Linter | 警告も含めて0(Microsoft.Unity.Analyzers と `dotnet format`) |
-| テスト | EditMode と PlayMode が全件成功。スキップ0。ボスとの対戦(`Assets/Tests/Duel/`)だけは、関係するファイルが前の合格から変わっていなければ省く。PR の前には、`--all` で全部走らせる |
+| テスト | EditMode と PlayMode が全件成功。スキップ0 |
 
 打ち心地、見た目、音の遅れはテストで判定できないため、実際に遊んで確かめる。
 

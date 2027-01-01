@@ -25,7 +25,6 @@ Morshoot は、文字の姿をした敵を、その文字のモールス符号�
 - **1作業=1コミット**。
 - 新しい機能には、テストを並行して書く(`test` スキル)。
 - 実装が終わったら `python3 tools/check.py`(コンパイル、Linter、全テスト)を通してからコミットする。**ゲームの動きのコード、既存のテスト、検査の基準を変えたときは、`reviewer` エージェントの合格も得る**。数値の調整、新しいテストの追加、文書だけなら要らない。分け方は `work-loop` スキルにある。
-- PR を作る前に、`python3 tools/check.py --all` で、省いたテストも含めて全部を通す。
 - **テストを甘くしない、飛ばさない**。削除、無効化、期待値の書き換え、Linter の抑制で通すことを禁じる。必要なら、先にユーザーの許可を得る。
 - 応答の終わりに Stop フックが検査する。不合格なら、終わらずに原因の修正へ戻る。
 - 「未検証」は合格ではない。解消できなければ、そのままユーザーに伝える。
@@ -55,7 +54,6 @@ unity command script recompile --wait           # コンパイル。失敗する
 unity command console get --level error         # コンソールのエラー
 
 python3 tools/check.py                          # すべての検査。コミットの判断に使う
-python3 tools/check.py --all                    # 関係する変更がなくても、ボスとの対戦まで走らせる。PR の前に使う
 unity command test run --mode editor --filter MorseCodeTests   # 一部だけ実行
 
 unity command editor.playmode start             # 再生。止めるときは stop
@@ -85,7 +83,7 @@ unity command build run --target WebGL --output-path Builds/WebGL --confirm true
 | `Assets/Settings/Stage1.txt`〜`Stage10.txt` | ステージの出現表、倍率、ボスの段階と攻撃 |
 | `Assets/Settings/StageList.asset` | 遊べるステージの一覧。出現表を STAGE 1 から順に並べる |
 | `Assets/Tests/EditMode/`、`Assets/Tests/PlayMode/` | テスト |
-| `Assets/Tests/Duel/` | ボスと自動で戦う重いテスト。関係する変更のときだけ走らせるため、別のアセンブリにしている |
+| `Assets/Tests/Duel/` | ボスと自動で戦う重いテスト。アセンブリを分けてあり、`Assets/Tests/PlayMode/` とは別に走らせられる |
 | `tools/check.py` | 品質チェック。Claude、reviewer、フックが共通で使う |
 | `tools/test-baseline.json` | 実行されたテストの一覧。`check.py` が合格時に更新する。手で編集せず、コミットに含める |
 | `.claude/hooks/gate.py` | Stop、コミット、レビューのフック。コミットの検査は `.githooks/pre-commit` から呼ばれる |

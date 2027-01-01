@@ -1,11 +1,8 @@
 #!/usr/bin/env python3
 """品質チェック。Claude、reviewer、フックの全員が、同じこのスクリプトを使う。
 
-使い方: python3 tools/check.py [--all] [--force]
-  --all    ボスとの対戦も省かず、全部のテストに合格させる。PR の前に使う
+使い方: python3 tools/check.py [--force]
   --force  同じ内容で合格済みでも、もう一度すべて実行する
-
-ボスとの対戦(DUEL)は時間がかかるため、関係するファイルが前の合格から変わっていなければ省く。
 
 終了コード: 0 合格 / 1 不合格 / 3 未検証(エディタが使えないなど。合格ではない)
 """
@@ -39,17 +36,6 @@ CODE_PATHS = ["Assets", "Packages", "ProjectSettings", "tools", ".claude", ".git
 GUARDED = ("tools/", ".claude/hooks/", ".claude/agents/", ".claude/settings", APPROVED, ".githooks/",
            ".editorconfig", ".globalconfig", "Directory.Build.")
 
-# ボスとの対戦のテスト。1ファイルに、同じ名前のクラスを1つ置く
-DUEL = "Assets/Tests/Duel/"
-# 対戦の結果に関係しないと分かっているもの。ここにないものは、新しいファイルも含めて、すべて関係するとみなす。
-UNRELATED_TO_DUEL = re.compile(
-    r"Assets/(Fonts|Localization|Sounds|Sprites/Buddy|Tests/EditMode)/"
-    r"|Assets/Tests/PlayMode/(?!SilentTests)\w+Tests\.cs(\.meta)?$"
-    r"|Assets/Scenes/Menu\.unity(\.meta)?$"
-    r"|Assets/Scripts/Game/(Menu|KeyingSettings|VolumeSlider)\.cs(\.meta)?$"
-    r"|\.claude/|\.githooks/")
-# 対戦を除いて走らせるときに選ぶアセンブリ。CLI には「除く」指定がない
-EXCEPT_DUEL = ("--filter", "Morshoot.Tests.", "--filter-type", "Assembly")
 SLOWEST = 5  # 合格したときに出す、遅いテストの数
 
 FORBIDDEN = [
@@ -113,27 +99,14 @@ def save_state(state):
     tmp.replace(STATE_FILE)
 
 
-def fingerprint(ignored=None):
-    """検査対象の、いまの内容を表す値。1文字でも変われば変わる。ignored に合う名前のファイルは数えない。"""
+def fingerprint():
+    """検査対象の、いまの内容を表す値。1文字でも変われば変わる。"""
     digest = hashlib.sha256()
     for name in sorted(git_names("ls-files", "-co", "--exclude-standard") - {BASELINE}):
-        if ignored and ignored.match(name):
-            continue
         path = ROOT / name
         if path.is_file():
             digest.update(name.encode() + b"\0" + hashlib.sha256(path.read_bytes()).digest())
     return digest.hexdigest()
-
-
-def duel_fingerprint():
-    """ボスとの対戦の結果に関わる内容を表す値"""
-    return fingerprint(UNRELATED_TO_DUEL)
-
-
-def is_duel(test):
-    """名前が、対戦のテストのものか"""
-    parts = test.split(".")
-    return test.startswith("Morshoot.Tests.") and (ROOT / DUEL / f"{parts[2]}.cs").is_file()
 
 
 def unstaged_files():
@@ -270,10 +243,10 @@ def check_lint():
     return []
 
 
-def check_tests(duel):
-    """戻り値は (不合格の一覧, テスト名ごとの件数, 遅いテストの一覧)。duel は、対戦を省くときの、前の合格での件数"""
+def check_tests():
+    """戻り値は (不合格の一覧, 実行されたテスト名ごとの件数, 遅いテストの一覧)"""
     # --wait は、テストが失敗すると結果を捨てる(CLI 1.4.0)。番号を受け取り、自分で結果を取りに行く。
-    code, reply = unity("test", "run", "--mode", "all", "--async-tests", "true", *(EXCEPT_DUEL if duel else ()))
+    code, reply = unity("test", "run", "--mode", "all", "--async-tests", "true")
     none_found = [("テスト0件", "テストが1件も実行されていない。機能にはテストを付ける")]
     if "tests found" in error_text(reply):
         return none_found, {}, []
@@ -301,7 +274,6 @@ def check_tests(duel):
     if not problems and not summary["passed"] == summary["total"] == len(results):
         problems.append(("テスト集計", f"全件成功ではない: {summary}"))
     executed = Counter(test["fullName"].split("(")[0] for test in results)
-    executed.update(duel)
     slowest = sorted(results, key=lambda test: -(test.get("duration") or 0))[:SLOWEST]
     return problems + check_removed(executed), dict(sorted(executed.items())), \
         [f"{test.get('duration') or 0:.1f}秒 {test['fullName']}" for test in slowest]
@@ -322,11 +294,11 @@ def check_removed(executed):
     return problems
 
 
-def run_all(state, everything):
-    """戻り値は (不合格の一覧, 検査した内容の指紋, 合格したときに残す記録, 遅いテストの一覧)"""
+def run_all():
+    """戻り値は (不合格の一覧, 実行されたテスト, 検査した内容の指紋, 遅いテストの一覧)"""
     problems = check_weakening()
     if problems:
-        return problems, "", {}, []
+        return problems, {}, "", []
     # エディタが背面にあると更新が止まるため、検査の間だけ動かし続ける
     tick = editor_status().get("autoTick")
     if not tick:
@@ -337,11 +309,9 @@ def run_all(state, everything):
         checked = fingerprint()
         problems = problems or check_weakening()
         if problems:
-            return problems, checked, {}, []
-        related, last = duel_fingerprint(), state.get("duel") or {}
-        duel = last.get("tests") or {} if not everything and last.get("content") == related else {}
+            return problems, {}, checked, []
         with ThreadPoolExecutor() as pool:
-            lint, tests = pool.submit(check_lint), pool.submit(check_tests, duel)
+            lint, tests = pool.submit(check_lint), pool.submit(check_tests)
         # 片方が未検証でも、もう片方で見つかった不合格を優先して伝える
         found = [f.result() for f in (lint, tests) if not f.exception()]
         problems = [p for r in found for p in (r[0] if isinstance(r, tuple) else r)]
@@ -349,23 +319,15 @@ def run_all(state, everything):
         if error and not problems:
             raise error
         if error:
-            return problems, checked, {}, []
+            return problems, {}, checked, []
         _, executed, slowest = tests.result()
-        if not duel:
-            last = {"content": related, "tests": {name: count for name, count in executed.items() if is_duel(name)}}
-        record = {"passed": checked, "tests": executed, "duel": last, "skipped": sum(duel.values())}
-        return problems, checked, record, slowest
+        return problems, executed, checked, slowest
     finally:
         if not tick:
             unity("editor", "set_auto_tick", "--enabled", "false")
 
 
-def passed_everything(state, now):
-    """now の内容で、対戦も省かずに、すべてのテストに合格しているか"""
-    return state.get("everything") == now
-
-
-def main(force=False, everything=False):
+def main(force=False):
     STATE_DIR.mkdir(parents=True, exist_ok=True)
     with open(STATE_DIR / "check.lock", "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
@@ -373,11 +335,10 @@ def main(force=False, everything=False):
         try:
             before = fingerprint()
             state = load_state()
-            done = state.get("passed") == before and (not everything or passed_everything(state, before))
-            if not force and done and write_baseline(state.get("tests") or {}):
+            if not force and state.get("passed") == before and write_baseline(state.get("tests") or {}):
                 print("合格(同じ内容で検査済み)")
                 return 0
-            problems, checked, record, slowest = run_all(state, everything or force)
+            problems, executed, checked, slowest = run_all()
             if not problems and fingerprint() != checked:
                 raise Unverified("検査中にファイルが変わった。もう一度実行する")
         except Exception as error:  # 想定外の例外も、不合格と取り違えないように未検証とする
@@ -391,9 +352,6 @@ def main(force=False, everything=False):
         state = load_state()
         if problems:
             state.pop("passed", None)
-            state.pop("everything", None)
-            if any(is_duel(place) for place, _ in problems):
-                state.pop("duel", None)  # 同じ内容で前に合格していても、次は省かない
             record_failures(state, before, {place for place, _ in problems})
             save_state(state)
             print(f"不合格: {len(problems)}件")
@@ -404,16 +362,11 @@ def main(force=False, everything=False):
             return 1
         # reviewer の差し戻し回数は、検査に通っても消さない
         state["stuck"] = {p: e for p, e in state.get("stuck", {}).items() if p == "reviewer"}
-        skipped = record.pop("skipped")
-        state.update(record)
-        if not skipped:
-            state["everything"] = checked
+        state.update(passed=checked, tests=executed)
         save_state(state)
-        write_baseline(record["tests"])
-        total = sum(record["tests"].values()) - skipped
+        write_baseline(executed)
+        total = sum(executed.values())
         print(f"合格: テスト {total}/{total} 件、Linter 0件({time.time() - started:.0f}秒)")
-        if skipped:
-            print(f"ボスとの対戦 {skipped}件は、関係する変更がないため省いた。PR の前に --all で走らせる")
         print("遅いテスト: " + "、".join(slowest))
         return 0
 
@@ -431,4 +384,4 @@ def write_baseline(executed):
 if __name__ == "__main__":
     if not shutil.which("unity"):
         os.environ["PATH"] += f":{Path.home()}/.unity/bin"
-    sys.exit(main(force="--force" in sys.argv[1:], everything="--all" in sys.argv[1:]))
+    sys.exit(main(force="--force" in sys.argv[1:]))

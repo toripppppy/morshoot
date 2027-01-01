@@ -3,7 +3,7 @@
 
 .claude/settings.json から呼ばれるもの:
   stop          応答の終わりに検査し、不合格なら修正に戻す
-  pre-bash      コミットの検査を外す操作を止め、基準の変更はユーザーに確認する。PR の前に、全部のテストの合格を求める
+  pre-bash      コミットの検査を外す操作を止め、基準の変更はユーザーに確認する
   review-start  reviewer が見始めた内容を記録する
   review-stop   reviewer の判定を記録する
   prompt        ユーザーの返信で、詰まった回数を0に戻す
@@ -26,7 +26,6 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 
 COMMIT = re.compile(r"\bgit\b[^;&|\n]*\bcommit\b")
-PULL_REQUEST = re.compile(r"\bgh\b[^;&|\n]*\bpr\s+(create|new)\b")
 # メッセージに改行や記号があっても見落とさないよう、--no-verify はコマンド全体から探す
 BYPASS = re.compile(r"\bcommit\b.*\s--no-verify\b|core\.hooksPath"
                     r"|\bcommit\b[^;&|\n]*\s-[a-mo-zA-Z]*n[a-zA-Z]*(\s|$)", re.S)
@@ -106,9 +105,6 @@ def pre_bash(event):
 
     if BYPASS.search(command):
         decide("ask", "コミット時の検査を外す、または設定を変える操作です。")
-        return
-    if PULL_REQUEST.search(command) and not check.passed_everything(check.load_state(), check.fingerprint()):
-        decide("deny", "いまの内容は、ボスとの対戦も含めた全部のテストに合格していない。python3 tools/check.py --all を通してから PR を作る。")
         return
     if not COMMIT.search(command):
         return
