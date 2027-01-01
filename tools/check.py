@@ -36,6 +36,8 @@ CODE_PATHS = ["Assets", "Packages", "ProjectSettings", "tools", ".claude", ".git
 GUARDED = ("tools/", ".claude/hooks/", ".claude/agents/", ".claude/settings", APPROVED, ".githooks/",
            ".editorconfig", ".globalconfig", "Directory.Build.")
 
+SLOWEST = 5  # 合格したときに出す、遅いテストの数
+
 FORBIDDEN = [
     (r"\bIgnore(Attribute)?\s*\(|\bIgnore(Reason)?\s*=\s*\"", "テストの無効化 [Ignore]"),
     (r"\[[^\]]*(?<!LayoutKind\.)\bExplicit(Attribute)?\b\s*[\](,]|\bExplicit\s*=\s*true", "テストの除外 [Explicit]"),
@@ -242,12 +244,12 @@ def check_lint():
 
 
 def check_tests():
-    """戻り値は (不合格の一覧, 実行されたテスト名ごとの件数)"""
+    """戻り値は (不合格の一覧, 実行されたテスト名ごとの件数, 遅いテストの一覧)"""
     # --wait は、テストが失敗すると結果を捨てる(CLI 1.4.0)。番号を受け取り、自分で結果を取りに行く。
     code, reply = unity("test", "run", "--mode", "all", "--async-tests", "true")
     none_found = [("テスト0件", "テストが1件も実行されていない。機能にはテストを付ける")]
     if "tests found" in error_text(reply):
-        return none_found, {}
+        return none_found, {}, []
     operation = (find(reply, "operation") or {}).get("operation") or {}
     if not operation.get("id"):
         raise Unverified(f"テストを開始できなかった(終了コード {code})。{error_text(reply)}")
@@ -263,7 +265,7 @@ def check_tests():
         time.sleep(0.5)
     summary, results = report["summary"], report.get("results") or []
     if not summary.get("total"):
-        return none_found, {}
+        return none_found, {}, []
     problems = []
     for test in results:
         if test.get("status") != "Passed":
@@ -272,7 +274,9 @@ def check_tests():
     if not problems and not summary["passed"] == summary["total"] == len(results):
         problems.append(("テスト集計", f"全件成功ではない: {summary}"))
     executed = Counter(test["fullName"].split("(")[0] for test in results)
-    return problems + check_removed(executed), dict(sorted(executed.items()))
+    slowest = sorted(results, key=lambda test: -(test.get("duration") or 0))[:SLOWEST]
+    return problems + check_removed(executed), dict(sorted(executed.items())), \
+        [f"{test.get('duration') or 0:.1f}秒 {test['fullName']}" for test in slowest]
 
 
 def check_removed(executed):
@@ -291,10 +295,10 @@ def check_removed(executed):
 
 
 def run_all():
-    """戻り値は (不合格の一覧, 実行されたテスト, 検査した内容の指紋)"""
+    """戻り値は (不合格の一覧, 実行されたテスト, 検査した内容の指紋, 遅いテストの一覧)"""
     problems = check_weakening()
     if problems:
-        return problems, {}, ""
+        return problems, {}, "", []
     # エディタが背面にあると更新が止まるため、検査の間だけ動かし続ける
     tick = editor_status().get("autoTick")
     if not tick:
@@ -305,7 +309,7 @@ def run_all():
         checked = fingerprint()
         problems = problems or check_weakening()
         if problems:
-            return problems, {}, checked
+            return problems, {}, checked, []
         with ThreadPoolExecutor() as pool:
             lint, tests = pool.submit(check_lint), pool.submit(check_tests)
         # 片方が未検証でも、もう片方で見つかった不合格を優先して伝える
@@ -314,7 +318,10 @@ def run_all():
         error = lint.exception() or tests.exception()
         if error and not problems:
             raise error
-        return problems, {} if error else tests.result()[1], checked
+        if error:
+            return problems, {}, checked, []
+        _, executed, slowest = tests.result()
+        return problems, executed, checked, slowest
     finally:
         if not tick:
             unity("editor", "set_auto_tick", "--enabled", "false")
@@ -331,7 +338,7 @@ def main(force=False):
             if not force and state.get("passed") == before and write_baseline(state.get("tests") or {}):
                 print("合格(同じ内容で検査済み)")
                 return 0
-            problems, executed, checked = run_all()
+            problems, executed, checked, slowest = run_all()
             if not problems and fingerprint() != checked:
                 raise Unverified("検査中にファイルが変わった。もう一度実行する")
         except Exception as error:  # 想定外の例外も、不合格と取り違えないように未検証とする
@@ -360,6 +367,7 @@ def main(force=False):
         write_baseline(executed)
         total = sum(executed.values())
         print(f"合格: テスト {total}/{total} 件、Linter 0件({time.time() - started:.0f}秒)")
+        print("遅いテスト: " + "、".join(slowest))
         return 0
 
 

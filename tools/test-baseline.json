@@ -1,4 +1,7 @@
 {
+  "Morshoot.Tests.AssetReferenceTests.シーンとプレハブと設定を読めている": 1,
+  "Morshoot.Tests.AssetReferenceTests.消えたスクリプトやアセットを指す参照がない": 1,
+  "Morshoot.Tests.AssetReferenceTests.自作のスクリプトの欄とボタンの呼ぶ相手に設定し忘れがない": 1,
   "Morshoot.Tests.BattleTests.お手本なしで倒しても符号のすべてが黄色く浮かぶ": 1,
   "Morshoot.Tests.BattleTests.ゲームパッドの南ボタンでも打てる": 1,
   "Morshoot.Tests.BattleTests.伸びている途中でフォーカスを失うと弾は自機から離れる": 1,
@@ -103,6 +106,8 @@
   "Morshoot.Tests.CodedTargetTests.誤った1打は打ち直しの1打目に数えない": 1,
   "Morshoot.Tests.CodedTargetTests.誤ると弾かれて最初から打ち直しになる": 1,
   "Morshoot.Tests.CodedTargetTests.誤ると打った符号とそれまでに正しかった数を知らせる": 1,
+  "Morshoot.Tests.DuelSetUpTests.対戦の間もシーンを読むたびの片づけを省く": 1,
+  "Morshoot.Tests.DuelSetUpTests.対戦の間も音を消し遊ぶ人の記録と選択から保存先を分ける": 1,
   "Morshoot.Tests.FieldCameraTests.どの画面比でも領域がぴったり収まる": 4,
   "Morshoot.Tests.FieldCameraTests.シーンでは画面比が変わっても枠線の全体が映る": 1,
   "Morshoot.Tests.FontTests.どの場面の文字も選んだフォントで出す": 2,
