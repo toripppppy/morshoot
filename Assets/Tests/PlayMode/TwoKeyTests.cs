@@ -91,6 +91,38 @@ namespace Morshoot.Tests
         }
 
         [UnityTest]
+        public IEnumerator 長点のすぐ後に次を打っても弾は重ならず間が空いたまま飛ぶ([Values] bool isHeld, [Values] bool isMoving, [Values] MorseSymbol next)
+        {
+            yield return LoadGame();
+            _spawner.enabled = false;
+            Press(_keyboard.mKey);
+            for (var i = 0; i < 9; i++)
+            {
+                _gun.transform.position += Vector3.right * (isMoving ? 0.1f : 0);
+                yield return null;
+            }
+
+            var dash = Object.FindObjectsByType<Bullet>().Single();
+            if (!isHeld || next == MorseSymbol.Dash)
+            {
+                Release(_keyboard.mKey);
+                yield return null;
+            }
+
+            Press(next == MorseSymbol.Dot ? _keyboard.nKey : _keyboard.mKey);
+            yield return null;
+            var second = Object.FindObjectsByType<Bullet>().Single(bullet => bullet != dash);
+            for (var i = 0; i < 5; i++)
+            {
+                yield return new WaitForEndOfFrame();
+                var gap = Ends(dash).Bottom - Ends(second).Top;
+                Assert.That(gap, Is.InRange(_tuning.BulletGap - 0.05f, _tuning.BulletGap + 0.5f), $"{i}フレーム後");
+                Assert.That(Ends(dash).Top - Ends(dash).Bottom, Is.GreaterThan(2), "長点が短くなりすぎた");
+                yield return null;
+            }
+        }
+
+        [UnityTest]
         public IEnumerator 一度に届いた入力も押した順に1発ずつ出る()
         {
             yield return LoadGame();
@@ -292,6 +324,14 @@ namespace Morshoot.Tests
         private MorseSymbol[] Symbols()
         {
             return _shots.Select(shot => shot.Symbol).ToArray();
+        }
+
+        /// <summary>弾の線の、上下の端の高さ</summary>
+        private static (float Bottom, float Top) Ends(Bullet bullet)
+        {
+            var line = bullet.GetComponent<LineRenderer>();
+            var heights = Enumerable.Range(0, line.positionCount).Select(i => bullet.transform.TransformPoint(line.GetPosition(i)).y).ToArray();
+            return (heights.Min(), heights.Max());
         }
 
         /// <summary>1キーなら長点になる長さより、長く押し続ける。</summary>

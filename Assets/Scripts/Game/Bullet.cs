@@ -11,6 +11,9 @@ namespace Morshoot.Game
     [RequireComponent(typeof(LineRenderer))]
     public sealed class Bullet : MonoBehaviour
     {
+        /// <summary>後ろを縮めても、棒に見えるように残す長さ</summary>
+        private const float ShortestDash = 0.3f;
+
         [SerializeField] private GameTuning _tuning;
         [SerializeField] private Color _rejectedColor = Color.red;
         [SerializeField] private float _bounceTime = 0.4f;
@@ -79,6 +82,38 @@ namespace Morshoot.Game
             {
                 // もとの棒より短いうちに離したら、もとの棒にする
                 DropTrail();
+            }
+        }
+
+        /// <summary>次の弾と重ならないよう、bottom より下の部分を切り、自機から切り離す。</summary>
+        public void CutTail(float bottom)
+        {
+            _muzzle = null;
+            if (IsBouncing)
+            {
+                return;
+            }
+
+            bottom = Mathf.Min(bottom, transform.position.y + HalfLength - ShortestDash);
+            if (_trail.Count == 0)
+            {
+                if (transform.position.y - HalfLength >= bottom)
+                {
+                    return;
+                }
+
+                _trail.Add(new Vector3(transform.position.x, bottom));
+            }
+
+            while (_trail.Count >= 2 && _trail[^2].y <= bottom)
+            {
+                _trail.RemoveAt(_trail.Count - 1);
+            }
+
+            if (_trail[^1].y < bottom)
+            {
+                var x = _trail.Count < 2 ? _trail[^1].x : Mathf.Lerp(_trail[^1].x, _trail[^2].x, Mathf.InverseLerp(_trail[^1].y, _trail[^2].y, bottom));
+                _trail[^1] = new Vector3(x, bottom);
             }
         }
 

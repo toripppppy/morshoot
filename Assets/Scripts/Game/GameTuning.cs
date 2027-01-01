@@ -28,6 +28,8 @@ namespace Morshoot.Game
         [SerializeField, Range(0, 1)] private float _errorLockout = 0;
         [Tooltip("弾がプレイ領域の下から上まで飛ぶ時間(秒)")]
         [SerializeField, Range(0.05f, 2)] private float _bulletFlightTime = 0.5f;
+        [Tooltip("2キーで、長点のすぐ後に次を打ったとき、2つの弾の間に空ける長さ。長点の後ろを縮めて空ける")]
+        [SerializeField, Min(0)] private float _bulletGap = 0.5f;
         [Tooltip("自機と敵のそばの符号を、打ち終えるか誤った後に残す時間(秒)")]
         [SerializeField, Range(0, 2)] private float _keyedCodeLinger = 0.4f;
 
@@ -249,6 +251,8 @@ namespace Morshoot.Game
 
         /// <summary>弾が1秒に進む距離</summary>
         public float BulletSpeed => _fieldSize.y / _bulletFlightTime;
+
+        public float BulletGap => _bulletGap;
 
         public float KeyedCodeLinger => _keyedCodeLinger;
 

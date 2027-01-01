@@ -23,6 +23,9 @@ namespace Morshoot.Game
         private double _inputTime;
         private Bullet _heldBullet;
 
+        // 最後に伸ばした長点。離した後も、次の弾と重ならないよう覚えておく
+        private Bullet _lastDash;
+
         /// <summary>1打を撃つたびに、撃った順に知らせる。</summary>
         public event Action<Shot> Fired;
 
@@ -108,8 +111,13 @@ namespace Morshoot.Game
 
         private void StrikeOrLift(MorseSymbol symbol, bool pressed, double time)
         {
-            // 長点を伸ばしたまま次を打ったら、切り離す
-            if (pressed || symbol == MorseSymbol.Dash)
+            // 長点を伸ばしたまま次を打ったら、間を空けて切り離す
+            if (pressed && _lastDash != null)
+            {
+                _lastDash.CutTail(transform.position.y + LineShapes.Symbol(symbol)[1].x + _tuning.BulletGap);
+                _heldBullet = null;
+            }
+            else if (symbol == MorseSymbol.Dash)
             {
                 LetGoBullet();
             }
@@ -122,7 +130,7 @@ namespace Morshoot.Game
 
         private void Hold(Bullet bullet)
         {
-            _heldBullet = bullet;
+            _heldBullet = _lastDash = bullet;
             bullet.Hold(transform);
         }
 

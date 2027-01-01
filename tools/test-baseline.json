@@ -420,6 +420,7 @@
   "Morshoot.Tests.TwoKeyTests.続けて打つと音の間に切れ目が入る": 1,
   "Morshoot.Tests.TwoKeyTests.選んだキーで打てて元のキーは効かず打ち方を戻しても残る": 1,
   "Morshoot.Tests.TwoKeyTests.選んだ打ち方のキーだけが効く": 1,
+  "Morshoot.Tests.TwoKeyTests.長点のすぐ後に次を打っても弾は重ならず間が空いたまま飛ぶ": 8,
   "Morshoot.Tests.TwoKeyTests.長点の弾だけが押している間伸び離すか次を打つと切り離される": 1,
   "Morshoot.Tests.WallCodeTests.長い符号も窓の幅に収まる": 1,
   "Morshoot.Tests.WallTests.ブロックに当てても効かず打ちかけの符号が戻る": 2,
