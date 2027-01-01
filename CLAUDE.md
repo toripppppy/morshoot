@@ -78,6 +78,7 @@ unity command build run --target WebGL --output-path Builds/WebGL --confirm true
 | `Assets/Fonts/` | 画面の文字のフォント。`unity command font build` で作り直す |
 | `Assets/Sprites/Buddy/` | 相棒のバディの絵。1コマ1枚。動きは `Buddy.cs` |
 | `Assets/Sounds/` | 効果音と音楽。どの音を使うかは `Resources/Sound Player.prefab` で決め、`SoundPlayer.cs` が鳴らす |
+| `Assets/WebGLTemplates/Morshoot/` | ブラウザ版のページ |
 | `Assets/Localization/` | 画面の言葉の表と、言語の設定。コードからは `Words.Get` で引く |
 | `Assets/Settings/GameTuning.asset` | 遊びながら調整する数値 |
 | `Assets/Settings/Stage1.txt`〜`Stage10.txt` | ステージの出現表、倍率、ボスの段階と攻撃 |
@@ -104,4 +105,4 @@ unity command build run --target WebGL --output-path Builds/WebGL --confirm true
 
 ## ブランチ
 
-`main <- feature/play-feedback`。遊んで見つけた直し(GitHub の issue)は `feature/play-feedback` で進め、PR で `main` に取り込む。ブラウザ版の対応は、後で別のブランチを切る。
+`main <- release/demo.1.1`。ver.demo.1.1 のリリースは `release/demo.1.1` で進め、PR で `main` に取り込む。
