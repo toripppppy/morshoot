@@ -302,6 +302,7 @@ namespace Morshoot.Tests
         {
             yield return Fight("TEI boss reverse\nfan 60 1");
             var pointer = _boss.GetComponentsInChildren<LineRenderer>().Single(line => line.name == "Pointer");
+            yield return Until(() => _boss.OpenPart != null);
             foreach (var part in _word.Parts.Reverse().ToArray())
             {
                 yield return null;

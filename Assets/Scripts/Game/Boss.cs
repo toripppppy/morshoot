@@ -16,6 +16,9 @@ namespace Morshoot.Game
         /// <summary>次に打つ文字の印を出す、文字の中心からの高さ</summary>
         private const float PointerHeight = 0.85f;
 
+        /// <summary>画面の下の印を出す、枠の下端からの高さ</summary>
+        private const float GuideHeight = 0.2f;
+
         // 文字の一部に見えないよう、色を変える
         private static readonly Color _pointerColor = new(1, 0.85f, 0);
 
@@ -23,6 +26,9 @@ namespace Morshoot.Game
         private EnemyShots _shots;
         private BossAttacks _attacks;
         private LineRenderer _pointer;
+
+        // 自機から目を離さずに真下へ入れるよう、枠の下端に出す印
+        private LineRenderer _guide;
         private WordEnemy _word;
         private StagePace _pace;
         private Entrance _entrance;
@@ -43,8 +49,8 @@ namespace Morshoot.Game
         /// <summary>いまの段階。最初を0とする</summary>
         public int Phase { get; private set; }
 
-        /// <summary>いま狙える部位。残っている文字のうち、次に打つ1つ。すべて撃破が確定しているか、組み変わる途中なら null</summary>
-        public Enemy OpenPart => _word.OpenPart;
+        /// <summary>いま狙える部位。残っている文字のうち、次に打つ1つ。すべて撃破が確定しているか、組み変わる途中か、まだ撃ち始めていなければ null</summary>
+        public Enemy OpenPart => _word.IsGuarded ? null : _word.OpenPart;
 
         /// <summary>残りが少なくなり、弾の間隔が短くなっていれば true</summary>
         public bool IsAngry => _word.StandingCount <= _tuning.BossAngryParts;
@@ -63,6 +69,9 @@ namespace Morshoot.Game
             _pointer = spawner.DrawLine(transform, LineShapes.Pointer());
             _pointer.name = "Pointer";
             _pointer.SetColor(_pointerColor);
+            _guide = spawner.DrawLine(transform, LineShapes.Guide());
+            _guide.name = "Guide";
+            _guide.SetColor(_pointerColor);
             MakeRoom();
             BeginPhase();
         }
@@ -109,7 +118,7 @@ namespace Morshoot.Game
                     Line();
                 }
 
-                if (OpenPart == null || !_shots.enabled)
+                if (_word.OpenPart == null || !_shots.enabled)
                 {
                     // 最後の1打を撃った時点か、自機の体力が尽きた時点で、攻撃をやめる
                     _attacks.Stop();
@@ -117,6 +126,7 @@ namespace Morshoot.Game
                 else
                 {
                     _attacks.Advance(Time.deltaTime, IsAngry);
+                    _word.IsGuarded = !_attacks.HasBegun;
                 }
             }
 
@@ -126,10 +136,11 @@ namespace Morshoot.Game
         private void PointAtOpenPart()
         {
             var open = OpenPart;
-            _pointer.enabled = open != null;
+            _pointer.enabled = _guide.enabled = open != null;
             if (open != null)
             {
                 _pointer.transform.position = open.transform.position + (Vector3.up * PointerHeight);
+                _guide.transform.position = new Vector3(open.transform.position.x, _tuning.Field.yMin + GuideHeight);
             }
         }
 
@@ -138,10 +149,11 @@ namespace Morshoot.Game
             _spawner.WidenField(Current.IsCircle ? 0 : Widening(Current.Letters.Length, _tuning));
         }
 
-        /// <summary>並びと打つ順と攻撃を、いまの段階のものにする。</summary>
+        /// <summary>並びと打つ順と攻撃を、いまの段階のものにする。撃ち始めるまでは狙わせない。</summary>
         private void BeginPhase()
         {
             _word.IsReversed = Current.IsReversed;
+            _word.IsGuarded = true;
             _circleTime = 0;
             Line();
             _attacks = new BossAttacks(_tuning, _shots, _spawner, _word, Current.Attacks, _pace);

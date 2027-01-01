@@ -259,6 +259,7 @@ namespace Morshoot.Tests
             yield return Open("0 TE boss");
             var parts = _spawner.Enemies.ToArray();
             var yellow = Object.FindObjectsByType<TMP_Text>(FindObjectsInactive.Include).Single(text => text.name == "Word Bonus Template").color;
+            yield return Until(() => parts[0].IsTargetable);
             yield return Shoot(parts[0]);
             yield return Shoot(parts[1]);
             Assert.That(_score.Score.Points, Is.EqualTo(200 + 400));

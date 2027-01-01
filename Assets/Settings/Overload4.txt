@@ -8,7 +8,7 @@ enemy   fan  2.6 3
 
 VIPER
   snake 0.9 11
-  rain  1.2 2
+  ring  1.4 20
   fan   1.1 3
 VAMPIRE
   ring  1.1 22

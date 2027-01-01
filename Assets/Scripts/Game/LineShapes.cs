@@ -153,6 +153,12 @@ namespace Morshoot.Game
             return Points(-0.18f, 0.12f, 0, -0.06f, 0.18f, 0.12f);
         }
 
+        /// <summary>次に打つ文字の真下を示す、上向きの小さな三角</summary>
+        public static Vector3[] Guide()
+        {
+            return Points(0, -0.08f, -0.18f, -0.08f, 0, 0.2f, 0.18f, -0.08f, 0, -0.08f);
+        }
+
         private static Vector3[] Points(params float[] xy)
         {
             var points = new Vector3[xy.Length / 2];

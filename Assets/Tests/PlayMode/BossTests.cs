@@ -23,6 +23,7 @@ namespace Morshoot.Tests
         private GameTuning _tuning;
         private MorsePerformer _performer;
         private float _interval;
+        private Enemy _aimed;
         private GameTuning _trialTuning;
 
         public override void TearDown()
@@ -50,6 +51,7 @@ namespace Morshoot.Tests
             Assert.That(parts.Select(part => part.transform.position.x), Is.Ordered);
 
             var boss = Object.FindAnyObjectByType<Boss>();
+            yield return UntilOpen(boss);
             for (var i = 0; i < parts.Length; i++)
             {
                 Assert.That(boss.OpenPart, Is.SameAs(parts[i]));
@@ -68,6 +70,78 @@ namespace Morshoot.Tests
         }
 
         [UnityTest]
+        public IEnumerator 現れるか組み変わってから撃ち始めるまでは狙えず印も出ない()
+        {
+            yield return LoadGame();
+            _player.enabled = false;
+            _spawner.Begin(StageScript.Parse("0 TI boss\nfan 9 1\nAT next\nfan 9 1"));
+            _spawner.enabled = true;
+            yield return Until(() => _spawner.Enemies.Count == 2, 1);
+            var boss = Object.FindAnyObjectByType<Boss>();
+            var word = boss.GetComponent<WordEnemy>();
+            var marks = boss.GetComponentsInChildren<LineRenderer>().Where(line => line.name is "Pointer" or "Guide").ToArray();
+            Assert.That(marks.Length, Is.EqualTo(2));
+            for (var phase = 0; phase < 2; phase++)
+            {
+                // 真下から撃ち続けても、通り抜ける
+                AimAt(word.Parts[0]);
+                _shots.Clear();
+                yield return Perform("TT");
+                while (_shots.Shots.Count == 0)
+                {
+                    Assert.That(boss.OpenPart, Is.Null);
+                    Assert.That(word.Parts.Any(part => part.IsTargetable || part.Target.Progress > 0), Is.False);
+                    Assert.That(marks.Any(mark => mark.enabled), Is.False, "撃つ前に印が出た");
+                    yield return null;
+                }
+
+                Assert.That(boss.OpenPart, Is.SameAs(word.Parts[0]), "撃ち始めても狙えない");
+                Assert.That(marks.All(mark => mark.enabled), Is.True);
+                var parts = word.Parts.ToArray();
+                Defeat(boss, 2);
+                foreach (var part in parts)
+                {
+                    part.Shatter();
+                }
+
+                if (phase == 0)
+                {
+                    yield return Until(() => !word.IsChanging, 5);
+                }
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator 枠の下端の内側の三角は次に打つ文字の真下に付いて動く()
+        {
+            yield return LoadGame();
+            _player.enabled = false;
+            var boss = _spawner.SpawnBoss("TITAN");
+            yield return UntilOpen(boss);
+            var guide = boss.GetComponentsInChildren<LineRenderer>().Single(line => line.name == "Guide");
+            var pointer = boss.GetComponentsInChildren<LineRenderer>().Single(line => line.name == "Pointer");
+            Assert.That(guide.startColor, Is.EqualTo(pointer.startColor));
+            for (var i = 0; i < 5; i++)
+            {
+                for (var start = Time.time; Time.time - start < 0.3f;)
+                {
+                    yield return null;
+                }
+
+                Assert.That(guide.transform.position.x, Is.EqualTo(boss.OpenPart.transform.position.x).Within(0.001f), $"{i} 文字目");
+                var edge = _tuning.Field.yMin;
+                var heights = Enumerable.Range(0, guide.positionCount).Select(n => guide.transform.TransformPoint(guide.GetPosition(n)).y).ToArray();
+                Assert.That(heights.Min(), Is.InRange(edge + 0.05f, edge + 0.3f), "枠の下端のすぐ内側にない");
+                Assert.That(heights.Max(), Is.LessThan(edge + 0.5f));
+                Defeat(boss, 1);
+            }
+
+            yield return null;
+            yield return null;
+            Assert.That(guide.enabled, Is.False);
+        }
+
+        [UnityTest]
         public IEnumerator 一度に何打も届いても続けて次の文字を打てる()
         {
             yield return LoadGame();
@@ -77,7 +151,7 @@ namespace Morshoot.Tests
             JsonUtility.FromJsonOverwrite("{\"_aimReach\":100}", _trialTuning);
             typeof(PlayerGun).GetField("_tuning", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(_gun, _trialTuning);
             var boss = _spawner.SpawnBoss("TITAN");
-            yield return null;
+            yield return UntilOpen(boss);
 
             _performer = new MorsePerformer(new MorseScore("TITAN", _gun.DashThreshold / 2), _gun);
             yield return null;
@@ -94,7 +168,7 @@ namespace Morshoot.Tests
         {
             yield return LoadGame();
             var boss = _spawner.SpawnBoss("TITAN");
-            yield return null;
+            yield return UntilOpen(boss);
             AimAt(boss.OpenPart);
             yield return Perform("T");
 
@@ -113,7 +187,7 @@ namespace Morshoot.Tests
             yield return LoadGame();
             _player.enabled = false;
             var boss = _spawner.SpawnBoss("TITAN");
-            yield return null;
+            yield return UntilOpen(boss);
             var parts = _spawner.Enemies.ToArray();
 
             // 順番が来ていない右端の文字に撃っても、通り抜ける
@@ -141,7 +215,7 @@ namespace Morshoot.Tests
             var word = boss.GetComponent<WordEnemy>();
             _player.Life.TakeHit(Time.time - 100);
             _shots.enabled = false;
-            yield return Until(() => boss.transform.position.y <= _tuning.BossStop, 10);
+            yield return UntilOpen(boss);
 
             // 最後の1打を撃っても、弾が着くまでは組み変わらず、勝ちにもならない
             var parts = _spawner.Enemies.ToArray();
@@ -187,6 +261,8 @@ namespace Morshoot.Tests
 
             Assert.That(Time.time - start, Is.EqualTo(_tuning.BossChangeTime).Within(0.1f));
             Assert.That(turned, Is.GreaterThan(360));
+            Assert.That(boss.OpenPart, Is.Null, "撃ち始める前に狙える");
+            yield return UntilOpen(boss);
             Assert.That(boss.OpenPart, Is.SameAs(word.Parts[0]));
             for (var i = 0; i < 6; i++)
             {
@@ -208,6 +284,7 @@ namespace Morshoot.Tests
             yield return Until(() => _spawner.Enemies.Count == 2, 1);
             var boss = Object.FindAnyObjectByType<Boss>();
             var word = boss.GetComponent<WordEnemy>();
+            yield return UntilOpen(boss);
             foreach (var letter in "TI")
             {
                 AimAt(boss.OpenPart);
@@ -221,6 +298,7 @@ namespace Morshoot.Tests
             Assert.That(keeper.Score.Points, Is.EqualTo(300));
             Assert.That(Object.FindAnyObjectByType<Finale>().IsPlaying, Is.False);
 
+            yield return UntilOpen(boss);
             foreach (var letter in "AT")
             {
                 AimAt(boss.OpenPart);
@@ -255,6 +333,7 @@ namespace Morshoot.Tests
                 Assert.That(_player.Life.Remaining, Is.EqualTo(_tuning.MaxLife - 2 + phase));
                 Assert.That(_spawner.IsWon, Is.False);
                 Assert.That(word.Bonus, Is.Null);
+                yield return UntilOpen(boss);
                 AimAt(boss.OpenPart);
                 yield return Perform("TEA"[phase].ToString());
                 if (phase < 2)
@@ -380,6 +459,7 @@ namespace Morshoot.Tests
             // まだ1文字残っている間は、勝ちにならず弾も残る
             var boss = Object.FindAnyObjectByType<Boss>();
             var last = _spawner.Enemies[1];
+            yield return UntilOpen(boss);
             Defeat(boss, 1);
             _shots.Fire(new Vector2(-3, 4));
             yield return null;
@@ -416,6 +496,7 @@ namespace Morshoot.Tests
             _spawner.enabled = true;
             yield return Until(() => _spawner.Enemies.Count == 1, 1);
             var boss = Object.FindAnyObjectByType<Boss>();
+            yield return UntilOpen(boss);
 
             _shots.Fire(_player.transform.position);
             boss.transform.position = _player.transform.position;
@@ -442,6 +523,8 @@ namespace Morshoot.Tests
             var gray = camera.backgroundColor;
             var boss = Object.FindAnyObjectByType<Boss>();
             var parts = _spawner.Enemies.ToArray();
+
+            yield return UntilOpen(boss);
 
             // 最後の1文字より前では、始まらない
             Defeat(boss, 1);
@@ -502,7 +585,9 @@ namespace Morshoot.Tests
             _spawner.enabled = true;
             yield return Until(() => _spawner.Enemies.Count == 1, 1);
             var part = _spawner.Enemies[0];
-            Defeat(Object.FindAnyObjectByType<Boss>(), 1);
+            var boss = Object.FindAnyObjectByType<Boss>();
+            yield return UntilOpen(boss);
+            Defeat(boss, 1);
             part.Shatter();
             yield return null;
             yield return null;
@@ -529,9 +614,20 @@ namespace Morshoot.Tests
             _interval = Time.time - first;
         }
 
-        /// <summary>自機を真下に合わせる。</summary>
+        /// <summary>ボスが撃ち始めて、狙えるようになるまで待つ。出た弾は消す。</summary>
+        private IEnumerator UntilOpen(Boss boss)
+        {
+            var wasEnabled = _shots.enabled;
+            _shots.enabled = true;
+            yield return Until(() => boss.OpenPart != null, 15);
+            _shots.Clear();
+            _shots.enabled = wasEnabled;
+        }
+
+        /// <summary>自機を真下に合わせる。ボスが揺れるため、打ち終わるまで合わせ続ける。</summary>
         private void AimAt(Enemy enemy)
         {
+            _aimed = enemy;
             _gun.transform.position = new Vector3(enemy.transform.position.x, _gun.transform.position.y);
         }
 
@@ -563,6 +659,11 @@ namespace Morshoot.Tests
             for (var i = 0; i < 1000 && !_performer.IsFinished; i++)
             {
                 currentTime += 0.01;
+                if (_aimed != null)
+                {
+                    AimAt(_aimed);
+                }
+
                 yield return null;
             }
 

@@ -32,6 +32,9 @@ namespace Morshoot.Game
         /// <summary>次の単語へ組み変わる途中なら true。狙えず、触れてもダメージを受けない。</summary>
         public bool IsChanging { get; set; }
 
+        /// <summary>現れてから撃ち始めるまでのボスなら true。どの文字も狙えないが、触れるとダメージを受ける。</summary>
+        public bool IsGuarded { get; set; }
+
         /// <summary>これまでの全部の文字の打数</summary>
         public int Strokes { get; private set; }
 
@@ -81,7 +84,7 @@ namespace Morshoot.Game
         /// <summary>この部品を狙える順番なら true</summary>
         public bool IsOpen(Enemy part)
         {
-            return !IsChanging && (!_isInOrder || OpenPart == part);
+            return !IsChanging && !IsGuarded && (!_isInOrder || OpenPart == part);
         }
 
         /// <summary>部品に最後の弾が着くたびに呼ぶ。すべてに着いたら、まとめて散る。</summary>

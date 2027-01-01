@@ -139,11 +139,11 @@ shotinterval  0.6
 # ボス
 130   PHOENIX boss
       fan     1.5 5
-      ring    3.2 14
+      ring    2.8 16
       ASHES   next
-      rain    1.8 2.4
+      rain    1.6 2.4
       fan     2.2 1
       MORSHOOT next
       spiral  0.17 2
-      fan     2.2 3
+      fan     1.8 3
       wall    6 ***Q**__ __**J*** *Z****__

@@ -51,6 +51,9 @@ namespace Morshoot.Game
             _start = attacks.Select((_, i) => rest + (tuning.BossStagger * i)).ToArray();
         }
 
+        /// <summary>最初の攻撃を始めていれば true</summary>
+        public bool HasBegun => _count.Any(count => count > 0);
+
         /// <summary>時間を進める。isAngry なら、弾の間隔を短くする。</summary>
         public void Advance(float deltaTime, bool isAngry)
         {
