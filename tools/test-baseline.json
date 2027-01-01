@@ -84,6 +84,7 @@
   "Morshoot.Tests.BossTests.決めた高さで止まり文字と一緒に左右へ揺れる": 1,
   "Morshoot.Tests.BossTests.狙える文字から撃ち残り2文字で間隔が短くなる": 1,
   "Morshoot.Tests.BossTests.現れるか組み変わってから撃ち始めるまでは狙えず印も出ない": 1,
+  "Morshoot.Tests.BossTests.誤りなしで全部撃っても着弾の前に倒れれば理論値にならない": 1,
   "Morshoot.Tests.BossTests.誤入力で戻るのはその文字だけで壊した文字は戻らない": 1,
   "Morshoot.Tests.BossTests.順番の来た文字にだけ当たり真下を回って全部壊せる": 1,
   "Morshoot.Tests.BuddyTests.ごく短い1打でも沈んだことが見える": 1,

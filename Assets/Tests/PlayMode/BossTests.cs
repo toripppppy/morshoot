@@ -524,6 +524,34 @@ namespace Morshoot.Tests
         }
 
         [UnityTest]
+        public IEnumerator 誤りなしで全部撃っても着弾の前に倒れれば理論値にならない()
+        {
+            SeparateRecords.Clear();
+            StageChoice.ChosenMode = GameMode.Learn;
+            yield return LoadGame();
+            _spawner.Begin(StageScript.Parse("0 T boss"));
+            _spawner.enabled = true;
+            yield return Until(() => _spawner.Enemies.Count == 1, 1);
+            var boss = Object.FindAnyObjectByType<Boss>();
+            yield return UntilOpen(boss);
+            AimAt(boss.OpenPart);
+            yield return Perform("T");
+            Assert.That(_spawner.IsWon, Is.False, "倒れる前に着弾した");
+            for (var i = 0; !_player.Life.IsGone; i++)
+            {
+                _player.Life.TakeHit(Time.time - 1000 + (i * 100));
+            }
+
+            yield return Until(() => _session.IsOver, 1);
+            var keeper = Object.FindAnyObjectByType<ScoreKeeper>();
+            Assert.That(_spawner.IsPerfect(keeper.Score, keeper.Keying), Is.True, "撃ち残しか誤りがある");
+            var entry = RecordStore.Records.Scores(GameMode.Learn, StageChoice.Index).Single();
+            Assert.That(entry.Points, Is.GreaterThan(0));
+            Assert.That(entry.IsCleared || entry.IsPerfect, Is.False);
+            SeparateRecords.Clear();
+        }
+
+        [UnityTest]
         public IEnumerator 最後の1打を撃っても着弾までは弾や敵に触れると体力が減る([Values] bool isShot, [Values] bool isLanded)
         {
             yield return LoadGame();

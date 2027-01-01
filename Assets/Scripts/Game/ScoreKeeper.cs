@@ -23,10 +23,10 @@ namespace Morshoot.Game
         /// <summary>次に倒したときの倍率</summary>
         public int Multiplier => Score.Multiplier(_tuning.ScoreRules);
 
-        /// <summary>いまの得点の記録。理論値かどうかも確かめる。</summary>
+        /// <summary>いまの得点の記録。クリアしていれば、理論値かどうかも確かめる。</summary>
         public ScoreEntry Entry(bool isCleared)
         {
-            return new ScoreEntry(Score.Points, isCleared, _spawner.IsPerfect(Score, Keying));
+            return new ScoreEntry(Score.Points, isCleared, isCleared && _spawner.IsPerfect(Score, Keying));
         }
 
         /// <summary>慣れた文字なら true</summary>
