@@ -28,6 +28,12 @@ namespace Morshoot.Game
             return field * (canvas.rect.height / (2 * camera.orthographicSize));
         }
 
+        /// <summary>広げた枠と一緒に、横の表示を外側へ動かす距離(Canvas の長さ)</summary>
+        public static float OutwardOnCanvas(GameTuning tuning, Camera camera, RectTransform canvas)
+        {
+            return SizeOnCanvas(new Vector2(tuning.Widening / 2, 0), camera, canvas).x;
+        }
+
         /// <summary>領域が収まる最小の表示範囲(高さの半分)</summary>
         public static float SizeToFit(Vector2 field, float aspect)
         {

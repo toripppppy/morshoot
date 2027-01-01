@@ -63,8 +63,8 @@ namespace Morshoot.Core
     /// <summary>ボスの1段階。文字をすべて倒すと、次の段階の単語へ組み変わる。</summary>
     public sealed class BossPhase
     {
-        /// <summary>1段階に並べられる文字数。これを超えると、端の文字がプレイ領域からはみ出す</summary>
-        public const int MaxLetters = 7;
+        /// <summary>1段階に並べられる文字数。もとのプレイ領域に収まるのは7文字までで、それより長ければ領域を広げる</summary>
+        public const int MaxLetters = 8;
 
         public BossPhase(string letters, bool isCircle = false, bool isReversed = false, IReadOnlyList<BossAttack> attacks = null)
         {

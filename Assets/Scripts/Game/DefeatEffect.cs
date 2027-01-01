@@ -25,8 +25,8 @@ namespace Morshoot.Game
         private float _duration;
         private float _age;
 
-        /// <summary>生成の直後に、1回だけ呼ぶ。code は敵の下に出ていた符号で、このオブジェクトが引き取る。浮かべないなら null</summary>
-        public void Play(char letter, LineRenderer strokePrefab, Transform code, GameTuning tuning)
+        /// <summary>生成の直後に、1回だけ呼ぶ。code は敵の下に出ていた符号で、このオブジェクトが引き取る。浮かべないなら null。thickness は、線の太さの倍率</summary>
+        public void Play(char letter, LineRenderer strokePrefab, Transform code, GameTuning tuning, float thickness = 1)
         {
             _duration = tuning.ShatterTime;
             foreach (var (from, to) in LineShapes.Split(LineShapes.Letter(letter), PieceLength))
@@ -35,6 +35,7 @@ namespace Morshoot.Game
                 var line = Instantiate(strokePrefab, transform);
                 line.transform.localPosition = center;
                 line.SetShape(new[] { from - center, to - center });
+                line.widthMultiplier *= thickness;
                 line.sortingOrder = SortingOrder;
 
                 // 弾に突き上げられたように、外側と少し上へ散らす。左右で逆に回す

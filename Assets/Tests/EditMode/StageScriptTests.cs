@@ -191,6 +191,32 @@ namespace Morshoot.Tests
             Assert.That(() => StageScript.Parse("2 TITAN boss\n3 E straight 0.5"), Throws.TypeOf<FormatException>().With.Message.Contains("2行目"));
         }
 
+        [TestCase(1, 0)]
+        [TestCase(7, 0)]
+        [TestCase(8, 1.8f)]
+        public void もとの領域に収まらない単語のときだけ決めた幅で揺れられるまで広げる(int letters, float extra)
+        {
+            var tuning = ScriptableObject.CreateInstance<GameTuning>();
+            try
+            {
+                Assert.That(Boss.Widening(letters, tuning), Is.EqualTo(extra).Within(0.001f));
+                tuning.Widening = Boss.Widening(letters, tuning);
+                Assert.That(Boss.Widening(letters, tuning), Is.EqualTo(extra).Within(0.001f), "広げた後に計算しても変わらない");
+                Assert.That(extra == 0 || Mathf.Abs(Boss.SwayWidth(letters, tuning) - tuning.BossWideSwayWidth) < 0.001f, Is.True);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(tuning);
+            }
+        }
+
+        [TestCase("MORSHOOT")]
+        [TestCase("PHOENIX")]
+        public void ボスの単語は8文字まで書ける(string word)
+        {
+            Assert.That(StageScript.Parse($"0 {word} boss\n{word} next").Boss.Value.Phases, Has.Count.EqualTo(2));
+        }
+
         [Test]
         public void ボスの後に次の段階の単語を続けて書ける()
         {
@@ -203,7 +229,7 @@ namespace Morshoot.Tests
         [TestCase("2 GOLEM boss\n3 E straight 0.5")]
         [TestCase("2 GOLEM boss\nGARAGE")]
         [TestCase("2 GOLEM boss\nGARAG5 next")]
-        [TestCase("2 GOLEM boss\nGARAGEGA next")]
+        [TestCase("2 GOLEM boss\nGARAGEGAR next")]
         [TestCase("1 E straight 0.5\nGARAGE next")]
         public void 次の段階の書き方の誤りは行番号で知らせる(string text)
         {
@@ -390,7 +416,7 @@ namespace Morshoot.Tests
             var bosses = new[]
             {
                 "TITAN NATION", "STORM MONSTER", "GOLEM GARAGE STORAGE", "VIPER VAMPIRE", "BLITZ BLAZE",
-                "HYDRA DRAGON", "CYCLE CYCLONE", "PROXY PARADOX", "GLYPH SPHINX PHARAOH", "PHOENIX ASHES PHOENIX",
+                "HYDRA DRAGON", "CYCLE CYCLONE", "PROXY PARADOX", "GLYPH SPHINX PHARAOH", "PHOENIX ASHES MORSHOOT",
             };
             var paces = new[]
             {

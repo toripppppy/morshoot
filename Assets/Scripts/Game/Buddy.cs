@@ -31,6 +31,9 @@ namespace Morshoot.Game
         private const float StatusGap = 50;
         private const float Margin = 20;
 
+        // 得点の表示の、一番長い行(3桁のコンボ)が入る幅
+        private const float StatusRoom = 230;
+
         // これより狭いところには出さない
         private const float SmallestSize = 64;
 
@@ -164,9 +167,16 @@ namespace Morshoot.Game
             {
                 // 切り下げた後の大きさで、左端と下の表示を合わせる
                 var shown = WholeDots(size);
-                var left = Mathf.Max((screen.x / 2) - CornerLeft, (field / 2) + Margin);
+                var home = (screen.x / 2) - CornerLeft;
+
+                // 枠が広がったら、同じだけ右へ動かす
+                var outward = FieldCamera.OutwardOnCanvas(_tuning, _camera, _canvas);
+                var left = Mathf.Min(Mathf.Max(home + outward, (field / 2) + Margin), (screen.x / 2) - Margin - shown);
                 Place(new Vector2(left + (shown / 2), (screen.y / 2) - CornerTop), size);
-                _status.anchoredPosition = new Vector2(_statusHome.x, -(CornerTop + shown + StatusGap));
+
+                // 得点の表示も左端をそろえる。ただし、文字が画面の右にはみ出すところまでは動かさない
+                var shift = Mathf.Clamp(left - home, 0, CornerLeft - Margin - StatusRoom);
+                _status.anchoredPosition = new Vector2(_statusHome.x + shift, -(CornerTop + shown + StatusGap));
             }
         }
 

@@ -42,8 +42,10 @@ namespace Morshoot.Tests
             yield return OpenMenu();
             Assert.That(Labels(), Is.EquivalentTo(new[] { "START", "TUTORIAL", "SETTINGS" }));
 
-            // 題名は、画面の中に線の文字で並ぶ
+            // 題名は、回りながら現れた後、画面の中に線の文字で並ぶ
             var logo = Object.FindAnyObjectByType<LineWord>();
+            var tuning = Resources.FindObjectsOfTypeAll<GameTuning>().Single();
+            yield return Frames(Mathf.CeilToInt((tuning.TitlePause + tuning.BossChangeTime) * 60));
             Assert.That(string.Concat(logo.transform.Cast<Transform>().Select(letter => letter.name)), Is.EqualTo("MORSHOOT"));
             foreach (var aspect in new[] { 21f / 9, 16f / 9, 1, 9f / 16 })
             {

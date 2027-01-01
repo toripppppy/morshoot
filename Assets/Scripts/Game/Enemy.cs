@@ -10,12 +10,9 @@ namespace Morshoot.Game
         public const float HalfHeight = 0.5f;
 
         /// <summary>隣の文字の符号とつながって見えないよう、符号の間に空ける幅。符号の中の隙間より広く取る。</summary>
-        private const float CodeSeparation = 0.28f;
+        public const float CodeSeparation = 0.28f;
 
         private const float HalfWidth = 0.4f;
-
-        /// <summary>縮んだ線の太さの下限。これより細いと、小さな画面で線が欠ける。</summary>
-        private const float MinLineWidth = 0.03f;
 
         [SerializeField] private GameTuning _tuning;
         [SerializeField] private LineRenderer _strokePrefab;
@@ -35,8 +32,7 @@ namespace Morshoot.Game
         private float _sinceShot;
 
         // 縮み始めたときの線と、もとの太さ
-        private LineRenderer[] _lines;
-        private float[] _widths;
+        private SizedLines _lines;
         private float _shrinkAge;
 
         public char Letter { get; private set; }
@@ -287,21 +283,13 @@ namespace Morshoot.Game
 
         private void RememberLines()
         {
-            _lines = GetComponentsInChildren<LineRenderer>(true);
-            _widths = System.Array.ConvertAll(_lines, line => line.widthMultiplier);
+            _lines = new SizedLines(this);
         }
 
         private void Resize(float scale)
         {
             transform.localScale = Vector3.one * scale;
-            for (var i = 0; i < _lines.Length; i++)
-            {
-                // 線の太さは、大きさを変えても付いてこない。赤い弾の表示は、途中で消えることがある
-                if (_lines[i] != null)
-                {
-                    _lines[i].widthMultiplier = Mathf.Max(_widths[i] * scale, Mathf.Min(_widths[i], MinLineWidth));
-                }
-            }
+            _lines.Resize(scale);
         }
 
         private void StayAndShoot()

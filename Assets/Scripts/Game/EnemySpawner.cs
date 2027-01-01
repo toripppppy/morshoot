@@ -17,6 +17,7 @@ namespace Morshoot.Game
         [SerializeField] private WordBonusDisplay _bonus;
         [SerializeField] private ScoreDropDisplay _drops;
         [SerializeField] private LineRenderer _linePrefab;
+        [SerializeField] private FieldWidening _widening;
 
         private readonly List<Enemy> _enemies = new();
         private StageScript _script;
@@ -176,6 +177,12 @@ namespace Morshoot.Game
             {
                 enemy.Dismiss();
             }
+        }
+
+        /// <summary>ボスの長い単語が収まるよう、プレイ領域をもとの幅より extra だけ広げる。</summary>
+        public void WidenField(float extra)
+        {
+            _widening.Widen(extra);
         }
 
         /// <summary>ボスの予告や印の線を描く。parent が null なら、このオブジェクトに付ける。</summary>

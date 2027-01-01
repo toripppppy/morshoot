@@ -13,20 +13,11 @@ namespace Morshoot.Game
     /// </summary>
     public sealed class Boss : MonoBehaviour
     {
-        // 組み変わる時間のうち、輪に広がり終える時点、新しい文字が現れる間、並びに収まり始める時点
-        private const float Gathered = 0.25f;
-        private const float NewLetterFrom = 0.3f;
-        private const float NewLetterTo = 0.6f;
-        private const float Leaving = 0.7f;
-
         /// <summary>次に打つ文字の印を出す、文字の中心からの高さ</summary>
         private const float PointerHeight = 0.85f;
 
         // 文字の一部に見えないよう、色を変える
         private static readonly Color _pointerColor = new(1, 0.85f, 0);
-
-        /// <summary>組み変わる間に輪が回る数</summary>
-        private const float Turns = 1.5f;
 
         private GameTuning _tuning;
         private EnemyShots _shots;
@@ -72,6 +63,7 @@ namespace Morshoot.Game
             _pointer = spawner.DrawLine(transform, LineShapes.Pointer());
             _pointer.name = "Pointer";
             _pointer.SetColor(_pointerColor);
+            MakeRoom();
             BeginPhase();
         }
 
@@ -80,6 +72,14 @@ namespace Morshoot.Game
         {
             var reach = StageScript.FormationOffset(letters - 1, letters) + Enemy.HalfHeight;
             return Mathf.Clamp(tuning.Field.xMax - reach, 0, tuning.BossSwayWidth);
+        }
+
+        /// <summary>もとのプレイ領域に収まらない長い単語のために、領域を広げる長さ。収まるなら0</summary>
+        public static float Widening(int letters, GameTuning tuning)
+        {
+            var reach = StageScript.FormationOffset(letters - 1, letters) + Enemy.HalfHeight;
+            var width = tuning.Field.width - tuning.Widening;
+            return 2 * reach <= width ? 0 : (2 * (reach + tuning.BossWideSwayWidth)) - width;
         }
 
         private BossPhase Current => _phases[Phase];
@@ -133,6 +133,11 @@ namespace Morshoot.Game
             }
         }
 
+        private void MakeRoom()
+        {
+            _spawner.WidenField(Current.IsCircle ? 0 : Widening(Current.Letters.Length, _tuning));
+        }
+
         /// <summary>並びと打つ順と攻撃を、いまの段階のものにする。</summary>
         private void BeginPhase()
         {
@@ -166,15 +171,8 @@ namespace Morshoot.Game
         {
             var count = Current.Letters.Length;
             return Current.IsCircle
-                ? OnCircle(((float)i / count) + (_circleTime / _tuning.BossCirclePeriod)) * _tuning.BossCircleRadius
+                ? WordRing.OnCircle(((float)i / count) + (_circleTime / _tuning.BossCirclePeriod)) * _tuning.BossCircleRadius
                 : new Vector3(StageScript.FormationOffset(i, count), 0);
-        }
-
-        /// <summary>輪の上の位置。0が真上で、1で時計回りに1周する。</summary>
-        private static Vector3 OnCircle(float turn)
-        {
-            var angle = 2 * Mathf.PI * (0.25f - turn);
-            return new Vector3(Mathf.Cos(angle), Mathf.Sin(angle));
         }
 
         /// <summary>前の単語の文字のうち、次も使うものを残し、ほかは散らす。</summary>
@@ -189,6 +187,7 @@ namespace Morshoot.Game
             _attacks.Stop();
             _shots.Clear();
             _circleTime = 0;
+            MakeRoom();
             SoundPlayer.Play(Sound.WordBreak);
 
             // 残る文字も、符号を最初から打ち直せるよう、同じ場所に作り直す
@@ -232,13 +231,8 @@ namespace Morshoot.Game
             var parts = _word.Parts;
             for (var i = 0; i < parts.Count; i++)
             {
-                var ring = OnCircle(((float)i / parts.Count) + (Turns * progress)) * _tuning.BossChangeRadius;
-                var goal = Slot(i);
-                var start = _isNew[i] ? ring : Vector3.Lerp(_from[i], ring, Mathf.SmoothStep(0, 1, progress / Gathered));
-                parts[i].transform.localPosition = Vector3.Lerp(start, goal, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(Leaving, 1, progress)));
-                parts[i].Regrow(_isNew[i]
-                    ? Mathf.InverseLerp(NewLetterFrom, NewLetterTo, progress)
-                    : Mathf.Lerp(_tuning.FallenScale, 1, progress / Gathered));
+                parts[i].transform.localPosition = WordRing.Position(progress, (float)i / parts.Count, Vector2.one * _tuning.BossChangeRadius, _isNew[i] ? null : _from[i], Slot(i));
+                parts[i].Regrow(WordRing.Size(progress, _isNew[i], _tuning.FallenScale));
 
                 // 組み変わり終わるまで、符号は見せない
                 parts[i].ShowCode(progress >= 1);

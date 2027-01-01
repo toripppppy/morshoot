@@ -143,7 +143,7 @@ shotinterval  0.6
       ASHES   next
       rain    1.8 2.4
       fan     2.2 1
-      PHOENIX next
+      MORSHOOT next
       spiral  0.17 2
       fan     2.2 3
       wall    6 ***Q**__ __**J*** *Z****__
